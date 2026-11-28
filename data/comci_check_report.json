@@ -1,0 +1,407 @@
+{
+  "checkedAt": "2026-11-29 01:49:18 KST",
+  "school": "서전고등학교",
+  "week": "26-11-30 ~ 26-12-05",
+  "comciUpdatedAt": "수정일: 2026-11-27 15:58:34",
+  "classesChecked": 30,
+  "mismatchCount": 44,
+  "appliedCount": 44,
+  "mismatches": [
+    {
+      "classKey": "1-1",
+      "day": "화",
+      "period": 4,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "1-10",
+      "day": "금",
+      "period": 6,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "1-2",
+      "day": "금",
+      "period": 6,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "1-3",
+      "day": "화",
+      "period": 7,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "1-4",
+      "day": "월",
+      "period": 2,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "1-4",
+      "day": "화",
+      "period": 5,
+      "neis": "진로와 직업",
+      "comciRaw": "수학2",
+      "resolved": "공통수학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-4",
+      "day": "수",
+      "period": 2,
+      "neis": "공통수학2",
+      "comciRaw": "진직",
+      "resolved": "진로와 직업",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-5",
+      "day": "월",
+      "period": 4,
+      "neis": "공통수학2",
+      "comciRaw": "통과2",
+      "resolved": "통합과학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-5",
+      "day": "월",
+      "period": 5,
+      "neis": "통합과학2",
+      "comciRaw": "수학2",
+      "resolved": "공통수학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-5",
+      "day": "화",
+      "period": 4,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "1-6",
+      "day": "월",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "1-7",
+      "day": "월",
+      "period": 4,
+      "neis": "공통국어2",
+      "comciRaw": "수학2",
+      "resolved": "공통수학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-7",
+      "day": "월",
+      "period": 5,
+      "neis": "공통수학2",
+      "comciRaw": "국어2",
+      "resolved": "공통국어2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-7",
+      "day": "화",
+      "period": 3,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "1-8",
+      "day": "월",
+      "period": 3,
+      "neis": "공통영어2",
+      "comciRaw": "국어2",
+      "resolved": "공통국어2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-8",
+      "day": "월",
+      "period": 6,
+      "neis": "공통국어2",
+      "comciRaw": "영어2",
+      "resolved": "공통영어2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-8",
+      "day": "화",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "1-9",
+      "day": "월",
+      "period": 3,
+      "neis": "공통수학2",
+      "comciRaw": "영어2",
+      "resolved": "공통영어2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-9",
+      "day": "월",
+      "period": 6,
+      "neis": "공통영어2",
+      "comciRaw": "수학2",
+      "resolved": "공통수학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-9",
+      "day": "금",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "2-1",
+      "day": "월",
+      "period": 4,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "2-1",
+      "day": "월",
+      "period": 5,
+      "neis": "미적분Ⅰ",
+      "comciRaw": "화언",
+      "resolved": "화법과 언어",
+      "changedFlag": true
+    },
+    {
+      "classKey": "2-1",
+      "day": "수",
+      "period": 1,
+      "neis": "화법과 언어",
+      "comciRaw": "미적",
+      "resolved": "미적분Ⅰ",
+      "changedFlag": true
+    },
+    {
+      "classKey": "2-10",
+      "day": "금",
+      "period": 3,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "2-2",
+      "day": "수",
+      "period": 3,
+      "neis": "화법과 언어",
+      "comciRaw": "지가",
+      "resolved": "지속 가능 발전 탐구",
+      "changedFlag": true
+    },
+    {
+      "classKey": "2-2",
+      "day": "금",
+      "period": 2,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "2-2",
+      "day": "금",
+      "period": 3,
+      "neis": "지속 가능 발전 탐구",
+      "comciRaw": "화언",
+      "resolved": "화법과 언어",
+      "changedFlag": true
+    },
+    {
+      "classKey": "2-3",
+      "day": "금",
+      "period": 3,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "2-4",
+      "day": "화",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "2-5",
+      "day": "목",
+      "period": 4,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "2-6",
+      "day": "금",
+      "period": 3,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "2-7",
+      "day": "목",
+      "period": 4,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "2-8",
+      "day": "목",
+      "period": 4,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "2-9",
+      "day": "목",
+      "period": 4,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-1",
+      "day": "목",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-10",
+      "day": "목",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-2",
+      "day": "목",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-3",
+      "day": "목",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-4",
+      "day": "목",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-5",
+      "day": "목",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-6",
+      "day": "목",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-7",
+      "day": "목",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-8",
+      "day": "목",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-9",
+      "day": "목",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    }
+  ]
+}

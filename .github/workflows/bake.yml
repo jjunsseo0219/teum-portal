@@ -3,6 +3,7 @@ name: Bake Teum Portal Data
 on:
   schedule:
     - cron: '0 21 * * 0-4'  # 월~금 오전 06:00 KST
+    - cron: '30 22 * * 0-4' # 월~금 오전 07:30 KST
     - cron: '10 23 * * 0-4' # 월~금 오전 08:10 KST
     - cron: '30 3 * * 1-5'  # 월~금 오후 12:30 KST
   workflow_dispatch:
@@ -22,14 +23,19 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install optional image compressor (Pillow)
-        run: pip install pillow
+      - name: Install optional image compressor (Pillow) & Playwright
+        run: |
+          pip install pillow playwright
+          python -m playwright install chromium --with-deps
 
       - name: Bake data.js, archives, and WebP thumbnails
         env:
           NEIS_API_KEY: ${{ secrets.NEIS_API_KEY }}
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: python scripts/bake_data.py
+
+      - name: Verify & sync timetable against Comci via Playwright
+        run: python scripts/check_comci_timetable.py --apply
 
       - name: Commit updated data if changed
         run: |
