@@ -17,14 +17,14 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./style.css?v=35">
+  <link rel="stylesheet" href="./style.css?v=36">
 </head>
 <body>
   <div class="app-shell">
     <header class="top-bar" id="topBar">
       <div class="top-bar-row">
         <div class="brand-group">
-          <h1 class="brand-mark" id="brandTitle">틈.</h1>
+          <h1 class="brand-mark" id="brandTitle" role="button" tabindex="0" aria-expanded="true" title="사이드바 접기/펼치기">틈.</h1>
         </div>
         <div class="top-actions">
           <button type="button" class="school-pill" id="schoolClassPill" aria-label="우리 반 설정으로 이동">서전고 1-1</button>
@@ -50,9 +50,11 @@
         <span>일정</span>
       </button>
       <div class="nav-sub-group" id="scheduleSubNav" aria-label="일정 하위 메뉴">
-        <button type="button" class="nav-sub-btn" data-sched-view="tasks">할 일</button>
-        <button type="button" class="nav-sub-btn" data-sched-view="calendar">달력</button>
-        <button type="button" class="nav-sub-btn" data-sched-view="logs">기록</button>
+        <div class="nav-sub-inner">
+          <button type="button" class="nav-sub-btn" data-sched-view="tasks">할 일</button>
+          <button type="button" class="nav-sub-btn" data-sched-view="calendar">달력</button>
+          <button type="button" class="nav-sub-btn" data-sched-view="logs">기록</button>
+        </div>
       </div>
       <button type="button" class="nav-btn" data-tab="explore" aria-label="탐색">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -105,6 +107,6 @@
   <script src="./sync-config.js?v=3"></script>
   <script src="./sync.js?v=2"></script>
   <script src="./schedule.js?v=3"></script>
-  <script src="./app.js?v=30"></script>
+  <script src="./app.js?v=31"></script>
 </body>
 </html>

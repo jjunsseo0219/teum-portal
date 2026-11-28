@@ -3298,6 +3298,23 @@
     schoolPillBtn.addEventListener('click', () => switchTab('my'));
   }
 
+  const brandTitleBtn = document.getElementById('brandTitle');
+  const appShellEl = document.querySelector('.app-shell');
+  function toggleDesktopSidebar() {
+    if (!isDesktopLayout() || !appShellEl || !brandTitleBtn) return;
+    const collapsed = appShellEl.classList.toggle('is-sidebar-collapsed');
+    brandTitleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  }
+  if (brandTitleBtn) {
+    brandTitleBtn.addEventListener('click', toggleDesktopSidebar);
+    brandTitleBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleDesktopSidebar();
+      }
+    });
+  }
+
   window.addEventListener('message', (event) => {
     if (event.origin !== window.location.origin && event.origin !== 'null') return;
     const msg = event.data;
