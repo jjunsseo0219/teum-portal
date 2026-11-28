@@ -1601,10 +1601,9 @@ dialog.sheet[open]:where(:not([data-closing])) {
 
 @media (prefers-reduced-motion: reduce) {
   dialog.sheet, dialog.sheet::backdrop { transition-duration: 0.1s; }
-  .widget-card, .snap-slide, .blog-row, .forest-row, .article-cta-btn, .action-btn, .nav-btn,
-  .app-shell, .top-bar, .bottom-nav, .top-actions, .nav-sub-group, .brand-mark, .teum-toast, .pulse-dot {
-    transition: none !important;
-    animation: none !important;
+  .widget-card, .snap-slide, .blog-row, .forest-row, .article-cta-btn, .action-btn, .nav-btn, .teum-toast, .pulse-dot {
+    transition: none;
+    animation: none;
   }
 }
 
