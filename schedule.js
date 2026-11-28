@@ -55,6 +55,47 @@
     return `D+${Math.abs(diff)}`;
   }
 
+  function calcNeisBytes(text) {
+    let bytes = 0;
+    for (const ch of String(text || '')) {
+      const code = ch.charCodeAt(0);
+      if (code > 127) bytes += 3;
+      else if (ch === '\n') bytes += 2;
+      else bytes += 1;
+    }
+    return bytes;
+  }
+
+  function calcCharStats(text) {
+    const s = String(text || '');
+    return {
+      chars: s.length,
+      charsNoSpace: s.replace(/\s/g, '').length,
+      bytes: calcNeisBytes(s)
+    };
+  }
+
+  async function copyDraftText(text, btn, defaultLabel) {
+    const val = String(text || '').trim();
+    if (!val) return;
+    try {
+      await navigator.clipboard.writeText(val);
+      if (btn) {
+        btn.textContent = '복사됨!';
+        setTimeout(() => {
+          btn.textContent = defaultLabel || '복사';
+        }, 1400);
+      }
+    } catch (e) {
+      if (btn) {
+        btn.textContent = '복사 실패';
+        setTimeout(() => {
+          btn.textContent = defaultLabel || '복사';
+        }, 1400);
+      }
+    }
+  }
+
   function computeNextDueDate(dateStr, recurrence) {
     if (!recurrence || recurrence === 'none') return '';
     const base = parseLocalDate(dateStr) || new Date();
@@ -346,7 +387,9 @@
     if (seed.subject && !subjects.includes(seed.subject)) subjects.unshift(seed.subject);
 
     let localHighlight = seed.highlight;
-    let localMetrics = seed.metrics.map((m) => ({ ...m }));
+    const initialContent = seed.reflection && !seed.content.includes(seed.reflection)
+      ? [seed.content, seed.reflection].filter(Boolean).join('\n\n')
+      : seed.content;
 
     const dateInput = el('input', { type: 'date', className: 'planner-input', value: seed.date });
     const catSelect = el('select', { className: 'planner-input' },
@@ -359,26 +402,27 @@
       type: 'text',
       className: 'planner-input',
       value: seed.title,
-      placeholder: '활동명 또는 도서명 (예: 『코스모스』 읽고 물리학Ⅰ 세특 탐구)',
+      placeholder: '활동명 또는 도서명 (예: 물리학Ⅰ 세특 탐구 / 코스모스 독서)',
       maxLength: 100
     });
     const contentInput = el('textarea', {
-      className: 'planner-input sched-textarea',
-      placeholder: '수행평가 주제, 읽은 핵심 내용, 실험/탐구 과정을 정리하세요...',
-      maxLength: 2000
-    }, seed.content);
-    const reflectInput = el('textarea', {
-      className: 'planner-input sched-textarea',
-      placeholder: '배운 점, 교과 개념과 연결된 인사이트, 심화 질문을 적어두면 세특 작성 때 큰 도움이 됩니다.',
-      maxLength: 2000
-    }, seed.reflection);
-    const nextPlanInput = el('input', {
-      type: 'text',
-      className: 'planner-input',
-      value: seed.nextPlan,
-      placeholder: '다음 후속 탐구 / 보완할 점 (선택)',
-      maxLength: 300
-    });
+      className: 'planner-input sched-log-textarea',
+      placeholder: '리로스쿨에 바로 복붙할 내용을 자유롭게 작성하세요...',
+      maxLength: 3000
+    }, initialContent);
+
+    const charCountLeft = el('span', null, '');
+    const charCountRight = el('span', null, '');
+    const charCounterEl = el('div', { className: 'sched-char-counter' }, charCountLeft, charCountRight);
+
+    function updateCounter() {
+      const stats = calcCharStats(contentInput.value);
+      charCountLeft.textContent = `공백 포함 ${stats.chars}자 (공백 제외 ${stats.charsNoSpace}자)`;
+      charCountRight.textContent = `NEIS 기준 ${stats.bytes.toLocaleString()} / 1,500 B`;
+      charCounterEl.className = `sched-char-counter ${stats.bytes > 1500 ? 'is-over' : ''}`.trim();
+    }
+    contentInput.addEventListener('input', updateCounter);
+    updateCounter();
 
     const hlBtn = el('button', {
       type: 'button',
@@ -386,51 +430,15 @@
       onClick: () => {
         localHighlight = !localHighlight;
         hlBtn.className = `planner-mini-btn sched-star-toggle ${localHighlight ? 'is-primary' : ''}`.trim();
-        hlBtn.textContent = localHighlight ? '★ 세특 핵심 기록' : '☆ 세특 핵심 지정';
+        hlBtn.textContent = localHighlight ? '★ 핵심 기록' : '☆ 핵심 지정';
       }
-    }, localHighlight ? '★ 세특 핵심 기록' : '☆ 세특 핵심 지정');
+    }, localHighlight ? '★ 핵심 기록' : '☆ 핵심 지정');
 
-    const metricsWrap = el('div', { className: 'sched-sublist' });
-    function renderMetrics() {
-      if (localMetrics.length === 0) {
-        metricsWrap.replaceChildren(
-          el('p', { className: 'sched-muted-hint' }, '예: 저자/출판사, 읽은 쪽수, 발표 시간, 실험 결과 수치 등')
-        );
-        return;
-      }
-      metricsWrap.replaceChildren(
-        ...localMetrics.map((m, idx) =>
-          el('div', { className: 'sched-metric-row' },
-            el('input', {
-              type: 'text',
-              className: 'planner-input',
-              value: m.label,
-              placeholder: '항목명 (예: 도서 저자)',
-              maxLength: 30,
-              onInput: (e) => { localMetrics[idx].label = e.target.value; }
-            }),
-            el('input', {
-              type: 'text',
-              className: 'planner-input',
-              value: m.value,
-              placeholder: '내용/수치 (예: 칼 세이건)',
-              maxLength: 30,
-              onInput: (e) => { localMetrics[idx].value = e.target.value; }
-            }),
-            el('button', {
-              type: 'button',
-              className: 'planner-del-btn',
-              'aria-label': '근거 행 삭제',
-              onClick: () => {
-                localMetrics.splice(idx, 1);
-                renderMetrics();
-              }
-            }, '✕')
-          )
-        )
-      );
-    }
-    renderMetrics();
+    const copyBtn = el('button', {
+      type: 'button',
+      className: 'planner-mini-btn',
+      onClick: () => copyDraftText(contentInput.value || titleInput.value, copyBtn, '내용 복사')
+    }, '내용 복사');
 
     const form = el('form', {
       className: 'planner-form sched-detail-form',
@@ -450,9 +458,9 @@
           highlight: localHighlight,
           title,
           content: contentInput.value.trim(),
-          reflection: reflectInput.value.trim(),
-          nextPlan: nextPlanInput.value.trim(),
-          metrics: localMetrics.filter((m) => m.label.trim() || m.value.trim()),
+          reflection: '',
+          nextPlan: '',
+          metrics: [],
           createdAt: isEdit ? seed.createdAt : Date.now(),
           updatedAt: Date.now()
         });
@@ -461,7 +469,7 @@
       }
     },
       el('div', { className: 'sched-detail-top-row' },
-        hlBtn,
+        el('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } }, hlBtn, copyBtn),
         isEdit ? el('button', {
           type: 'button',
           className: 'planner-mini-btn is-danger',
@@ -471,29 +479,13 @@
           }
         }, '삭제') : null
       ),
-      el('label', { className: 'planner-field-label' }, '활동 / 도서 제목', titleInput),
+      el('label', { className: 'planner-field-label' }, '제목 / 도서명', titleInput),
       el('div', { className: 'planner-form-grid' },
         el('label', { className: 'planner-field-label' }, '날짜', dateInput),
         el('label', { className: 'planner-field-label' }, '분류', catSelect)
       ),
-      el('label', { className: 'planner-field-label' }, '연계 과목 (내 시간표 연동)', subjSelect),
-      el('label', { className: 'planner-field-label' }, '활동 · 독서 내용', contentInput),
-      el('label', { className: 'planner-field-label' }, '배운 점 · 세특 연계 포인트', reflectInput),
-      el('div', { className: 'planner-field-label' },
-        el('div', { className: 'sched-detail-top-row' },
-          el('span', null, '근거 · 수치 · 서지 정보'),
-          el('button', {
-            type: 'button',
-            className: 'planner-mini-btn',
-            onClick: () => {
-              localMetrics.push({ label: '', value: '' });
-              renderMetrics();
-            }
-          }, '+ 행 추가')
-        ),
-        metricsWrap
-      ),
-      el('label', { className: 'planner-field-label' }, '다음 탐구 계획', nextPlanInput),
+      el('label', { className: 'planner-field-label' }, '과목 (내 시간표 연동)', subjSelect),
+      el('label', { className: 'planner-field-label' }, '내용 (리로스쿨 복붙 초안)', contentInput, charCounterEl),
       el('button', { type: 'submit', className: 'cta-btn', style: { width: '100%', backgroundColor: 'var(--accent)' } }, isEdit ? '기록 수정 저장' : '기록 저장하기')
     );
 
@@ -617,8 +609,7 @@
                 el('div', { className: 'sched-hl-card' },
                   el('div', { className: 'sched-log-meta' }, `${l.date} · ${l.subject} · ${l.category}`),
                   el('div', { className: 'sched-hl-title' }, l.title),
-                  l.content ? el('p', { className: 'sched-hl-body' }, l.content) : null,
-                  l.reflection ? el('p', { className: 'sched-hl-reflect' }, `💡 ${l.reflection}`) : null
+                  l.content ? el('p', { className: 'sched-hl-body' }, l.content) : null
                 )
               )
             )
@@ -638,11 +629,7 @@
             ];
             (highlightLogs.length ? highlightLogs : filteredLogs).forEach((l, i) => {
               lines.push(`${i + 1}. [${l.date}][${l.subject}/${l.category}] ${l.title}`);
-              if (l.content) lines.push(`   - 내용: ${l.content}`);
-              if (l.reflection) lines.push(`   - 배운 점: ${l.reflection}`);
-              if (l.metrics.length) {
-                lines.push(`   - 근거: ${l.metrics.map((m) => `${m.label}: ${m.value}`).join(', ')}`);
-              }
+              if (l.content) lines.push(`   ${l.content}`);
             });
             if (filteredDoneTasks.length) {
               lines.push('', '■ 완료한 수행/할 일');
@@ -663,12 +650,12 @@
           className: 'planner-mini-btn',
           onClick: () => {
             const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-            const rows = [['구분', '날짜', '과목', '분류', '핵심여부', '제목', '내용/메모', '배운점/다음계획']];
+            const rows = [['구분', '날짜', '과목', '분류', '핵심여부', '제목', '내용']];
             filteredLogs.forEach((l) => {
-              rows.push(['일지', l.date, l.subject, l.category, l.highlight ? 'Y' : '', l.title, l.content, l.reflection || l.nextPlan]);
+              rows.push(['일지', l.date, l.subject, l.category, l.highlight ? 'Y' : '', l.title, l.content]);
             });
             filteredDoneTasks.forEach((t) => {
-              rows.push(['완료일정', t.dueDate || '', t.subject, t.category, t.important ? 'Y' : '', t.title, t.memo || '', '']);
+              rows.push(['완료일정', t.dueDate || '', t.subject, t.category, t.important ? 'Y' : '', t.title, t.memo || '']);
             });
             const csv = '\uFEFF' + rows.map((r) => r.map(esc).join(',')).join('\n');
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1300,25 +1287,38 @@
       }
 
       listHost.replaceChildren(
-        ...filtered.map((l) =>
-          el('button', {
+        ...filtered.map((l) => {
+          const bodyText = l.content || (l.reflection ? l.reflection : '');
+          const stats = calcCharStats(bodyText);
+          const cardCopyBtn = el('button', {
             type: 'button',
-            className: `sched-log-card ${l.highlight ? 'is-highlight' : ''}`.trim(),
-            onClick: () => openLogEditorSheet(l, ctx)
-          },
-            el('div', { className: 'sched-log-card-top' },
-              el('span', { className: 'badge-pill' }, `${l.category} · ${l.subject}`),
-              l.highlight ? el('span', { className: 'badge-pill is-live' }, '★ 세특 핵심') : null,
-              el('span', { className: 'sched-log-date' }, l.date)
+            className: 'planner-mini-btn',
+            onClick: (e) => {
+              e.stopPropagation();
+              copyDraftText(bodyText || l.title, cardCopyBtn, '복사');
+            }
+          }, '복사');
+
+          return el('div', { className: `sched-log-card ${l.highlight ? 'is-highlight' : ''}`.trim() },
+            el('button', {
+              type: 'button',
+              className: 'sched-log-card-body',
+              onClick: () => openLogEditorSheet(l, ctx)
+            },
+              el('div', { className: 'sched-log-card-top' },
+                el('span', { className: 'badge-pill' }, `${l.category} · ${l.subject}`),
+                l.highlight ? el('span', { className: 'badge-pill is-live' }, '★ 핵심') : null,
+                el('span', { className: 'sched-log-date' }, l.date)
+              ),
+              el('div', { className: 'sched-log-title' }, l.title),
+              bodyText ? el('p', { className: 'sched-log-preview' }, bodyText) : null
             ),
-            el('div', { className: 'sched-log-title' }, l.title),
-            l.content ? el('p', { className: 'sched-log-preview' }, l.content) : null,
-            l.reflection ? el('p', { className: 'sched-log-reflect' }, `💡 ${l.reflection}`) : null,
-            l.metrics.length > 0 ? el('div', { className: 'sched-log-metrics' },
-              l.metrics.map((m) => el('span', { className: 'sched-metric-chip' }, `${m.label}: ${m.value}`))
-            ) : null
-          )
-        )
+            el('div', { className: 'sched-log-card-foot' },
+              el('span', { className: 'sched-muted-hint' }, `${stats.chars}자 · ${stats.bytes} B`),
+              cardCopyBtn
+            )
+          );
+        })
       );
     }
 
