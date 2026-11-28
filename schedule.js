@@ -1228,8 +1228,7 @@
       el('section', { className: 'widget-card sched-section-card' },
         calHeader,
         legend,
-        grid,
-        selPanel
+        el('div', { className: 'sched-cal-split' }, grid, selPanel)
       )
     );
   }

@@ -1934,6 +1934,8 @@ dialog.sheet[open]:where(:not([data-closing])) {
   .forest-list,
   .empty-state,
   .ticker-card,
+  .sched-top-card,
+  .sched-section-card,
   .widget-card:has(.snap-carousel),
   .widget-card:has(.planner-list),
   .widget-card:has(.text-body) {
@@ -2061,7 +2063,9 @@ dialog.sheet[open]:where(:not([data-closing])) {
     grid-column: span 2;
   }
 
-  .widget-card.sync-card {
+  .widget-card.sync-card,
+  .widget-card.sched-top-card,
+  .widget-card.sched-section-card {
     grid-column: 1 / -1;
   }
 
@@ -3985,4 +3989,75 @@ dialog.sheet[open]:where(:not([data-closing])) {
   cursor: pointer;
   padding: 2px 4px;
   white-space: nowrap;
+}
+
+/* Schedule Filter Chips & Responsive Desktop Enhancements */
+.chip-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--surface-subtle);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.chip-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.chip-btn.is-active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.sched-cal-split {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .sched-cal-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .sched-day-panel {
+    margin-top: 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background-color: var(--surface-subtle);
+  }
+
+  .sched-cal-cell {
+    min-height: 88px;
+    padding: 6px;
+  }
+
+  .sched-cal-pill {
+    font-size: 0.7rem;
+    padding: 2px 5px;
+  }
+
+  .sched-log-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .sched-log-list > .empty-state {
+    grid-column: 1 / -1;
+  }
 }
