@@ -2103,12 +2103,16 @@ dialog.sheet[open]:where(:not([data-closing])) {
   }
 
   .nav-sub-group {
-    display: flex;
+    display: none;
     flex-direction: column;
     gap: 2px;
     margin: 0 0 6px 20px;
     padding-left: 10px;
     border-left: 1.5px solid var(--border);
+  }
+
+  .nav-btn[data-tab="schedule"][aria-current="page"] + .nav-sub-group {
+    display: flex;
   }
 
   .nav-sub-btn {
