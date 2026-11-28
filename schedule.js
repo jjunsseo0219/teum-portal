@@ -753,9 +753,9 @@
       )
     );
 
-    const topPanel = el('section', { className: 'widget-card sched-top-card' },
+    const topPanel = el('section', { className: 'sched-top-card' },
       el('div', { className: 'sched-top-head' },
-        el('h2', { className: 'card-title' }, '일정 · 탐구 워크스페이스'),
+        el('h2', { className: 'card-title' }, '내 일정'),
         segSwitch
       ),
       kpiStrip,

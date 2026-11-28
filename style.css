@@ -1601,9 +1601,10 @@ dialog.sheet[open]:where(:not([data-closing])) {
 
 @media (prefers-reduced-motion: reduce) {
   dialog.sheet, dialog.sheet::backdrop { transition-duration: 0.1s; }
-  .widget-card, .snap-slide, .blog-row, .forest-row, .article-cta-btn, .action-btn, .nav-btn {
-    transition: none;
-    animation: none;
+  .widget-card, .snap-slide, .blog-row, .forest-row, .article-cta-btn, .action-btn, .nav-btn,
+  .app-shell, .top-bar, .bottom-nav, .top-actions, .nav-sub-group, .brand-mark, .teum-toast, .pulse-dot {
+    transition: none !important;
+    animation: none !important;
   }
 }
 
@@ -1742,7 +1743,7 @@ dialog.sheet[open]:where(:not([data-closing])) {
   font-size: 0.75rem;
   font-weight: 800;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
   background-color: var(--chip-bg);
   color: var(--text-muted);
   flex-shrink: 0;
@@ -3273,11 +3274,14 @@ dialog.sheet[open]:where(:not([data-closing])) {
   color: var(--accent);
 }
 
-/* Upgraded Schedule Tab Workspace */
 .sched-top-card {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  background: transparent;
+  border: 0;
+  padding: 2px 0 6px;
+  border-radius: 0;
 }
 
 .sched-top-head {
@@ -3320,32 +3324,39 @@ dialog.sheet[open]:where(:not([data-closing])) {
 .sched-kpi-strip {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .sched-kpi-pill {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.8rem;
   font-weight: 700;
-  background-color: var(--surface-subtle);
+  background-color: transparent;
   color: var(--text-muted);
-  border: 1px solid var(--border);
+  border: 0;
+}
+
+.sched-kpi-pill + .sched-kpi-pill::before {
+  content: '·';
+  margin-right: 8px;
+  color: var(--text-muted);
+  opacity: 0.5;
 }
 
 .sched-kpi-pill.is-accent {
-  background-color: var(--accent-weak);
-  color: var(--accent);
+  background-color: transparent;
+  color: var(--live-text);
   border-color: transparent;
 }
 
 .sched-kpi-pill.is-danger {
-  background-color: rgba(239, 68, 68, 0.12);
-  color: #dc2626;
-  border-color: rgba(239, 68, 68, 0.25);
+  background-color: transparent;
+  color: var(--warn-text);
+  border-color: transparent;
 }
 
 .sched-quick-bar {
@@ -3495,7 +3506,7 @@ dialog.sheet[open]:where(:not([data-closing])) {
   font-size: 0.7rem;
   font-weight: 700;
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: 6px;
   background-color: var(--surface);
   color: var(--text-muted);
   border: 1px solid var(--border);
@@ -3511,7 +3522,13 @@ dialog.sheet[open]:where(:not([data-closing])) {
   color: var(--text-muted);
   font-size: 1.05rem;
   line-height: 1;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 4px;
+  border-radius: 8px;
   cursor: pointer;
 }
 
@@ -3740,8 +3757,8 @@ dialog.sheet[open]:where(:not([data-closing])) {
 }
 
 .sched-cal-pill.is-neis {
-  background-color: rgba(16, 185, 129, 0.18);
-  color: #10b981;
+  background-color: var(--live-bg);
+  color: var(--live-text);
   font-weight: 700;
 }
 
@@ -4193,8 +4210,27 @@ dialog.sheet[open]:where(:not([data-closing])) {
 }
 
 .sched-char-counter.is-over {
-  color: #dc2626;
+  color: var(--warn-text);
   font-weight: 700;
+}
+
+:is(.nav-sub-btn, .sched-seg-btn, .sched-mini-tab, .chip-btn, .sched-task-body, .sched-star-btn, .sched-cal-cell, .sched-log-card-body, .planner-main-btn, .planner-mini-btn, .tt-cell-btn):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.tt-cell-btn {
+  min-height: 44px;
+}
+
+@media (max-width: 719px) {
+  .chip-btn,
+  .sched-mini-tab,
+  .planner-mini-btn {
+    min-height: 40px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
 }
 
 .sched-log-card-body {

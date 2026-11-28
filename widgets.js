@@ -860,7 +860,7 @@
           ),
           widget.sheet?.body ? el('p', { style: { margin: '14px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' } }, widget.sheet.body) : null
         );
-        ctx.openHalfSheet('반 시트 빠른 확인 · NEIS', widget.sheet?.title || '오늘의 급식 상세', detailWrap);
+        ctx.openHalfSheet('오늘 급식 · NEIS', widget.sheet?.title || '오늘의 급식 상세', detailWrap);
       });
       return card;
     },
@@ -915,7 +915,7 @@
             );
           })
         );
-        ctx.openHalfSheet(`반 시트 빠른 확인 · ${ctx.classKey}반`, widget.sheet?.title || '오늘 시간표 상세', sheetList);
+        ctx.openHalfSheet(`${ctx.classKey}반 시간표`, widget.sheet?.title || '오늘 시간표 상세', sheetList);
       });
       return card;
     },
@@ -945,7 +945,7 @@
             )
           )
         );
-        ctx.openHalfSheet('반 시트 빠른 확인', widget.sheet?.title || '학사 일정', list);
+        ctx.openHalfSheet('학사일정', widget.sheet?.title || '학사 일정', list);
       };
 
       const mainBtn = el('button', {

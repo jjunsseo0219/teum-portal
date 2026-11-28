@@ -1608,12 +1608,12 @@
       el('label', { className: 'planner-field-label' }, '일정 / 할 일 제목', titleInput),
       el('div', { className: 'planner-form-grid' },
         el('label', { className: 'planner-field-label' }, '마감 날짜', dateInput),
-        el('label', { className: 'planner-field-label' }, '과목 · 분류 (시간표 자동 매칭)', subjectSelect)
+        el('label', { className: 'planner-field-label' }, '과목 · 분류', subjectSelect)
       ),
       el('button', { type: 'submit', className: 'cta-btn', style: { width: '100%', backgroundColor: 'var(--accent)' } }, '내 일정에 추가')
     );
 
-    openHalfSheet('반 시트 빠른 입력 · 폰 로컬 저장', '새 개인 일정 추가', form);
+    openHalfSheet('빠른 일정 추가', '새 개인 일정 추가', form);
   }
 
   function openAssessmentPicker(assessments) {
@@ -1682,7 +1682,7 @@
     }
 
     renderPicker();
-    openHalfSheet('수행평가 · 학급 일정 보드', '내 일정으로 1초 담기', bodyWrap);
+    openHalfSheet('수행평가 · 학급 일정 보드', '내 일정에 담기', bodyWrap);
   }
 
   function openAllTasksSheet() {
@@ -2387,7 +2387,7 @@
     const card = el('section', { className: 'widget-card sync-card' },
       el('div', { className: 'card-head' },
         el('div', { className: 'card-title-wrap' },
-          el('h2', { className: 'card-title' }, '실시간 기기 연동 (코드)'),
+          el('h2', { className: 'card-title' }, '기기 동기화'),
           el('p', { className: 'card-subtitle' }, '로그인 없이 8자리 코드로 폰·태블릿·PC 설정과 일정을 맞춥니다')
         ),
         el('span', { className: `badge-pill ${badgeInfo.cls}`.trim() }, badgeInfo.text)
@@ -2506,7 +2506,7 @@
             onClick: async () => {
               if (!syncApi) return;
               const res = await syncApi.forceSyncNow();
-              setFeedback(res.ok ? '지금 클라우드에 반영했습니다.' : (res.error || '동기화 실패'), !res.ok);
+              setFeedback(res.ok ? '동기화를 완료했습니다.' : (res.error || '동기화 실패'), !res.ok);
             }
           }, '지금 동기화') : el('button', {
             type: 'button',
@@ -2516,12 +2516,12 @@
               const url = syncApi.buildSnapshotUrl();
               try {
                 await navigator.clipboard.writeText(url);
-                setFeedback('현재 상태 1회용 스냅샷 링크를 복사했습니다.', false);
+                setFeedback('현재 상태 공유 링크를 복사했습니다.', false);
               } catch (e) {
                 setFeedback('복사에 실패했습니다.', true);
               }
             }
-          }, '스냅샷 링크 복사'),
+          }, '공유 링크 복사'),
           el('button', {
             type: 'button',
             className: 'planner-mini-btn',
@@ -2539,9 +2539,9 @@
       if (!status.cloudConfigured) {
         card.appendChild(
           el('div', { className: 'sync-notice' },
-            '현재는 같은 기기 탭 실시간 동기화 · 1회용 스냅샷 링크로 동작 중입니다. ',
+            '현재는 같은 기기 탭 동기화와 공유 링크로 동작 중입니다. ',
             el('code', null, 'sync-config.js'),
-            '에 무료 Firebase 키를 입력하면 폰·태블릿·PC 간 클라우드 실시간 푸시가 즉시 활성화됩니다.'
+            '에 Firebase 키를 입력하면 다른 기기와도 실시간 동기화됩니다.'
           )
         );
       }
@@ -2766,7 +2766,7 @@
     }
     card.appendChild(
       el('div', { className: 'settings-group' },
-        el('span', { className: 'settings-label' }, `데이터 파이프라인 상태 · ${bakedAt}`),
+        el('span', { className: 'settings-label' }, `학교 데이터 업데이트 · ${bakedAt}`),
         apiList
       )
     );
