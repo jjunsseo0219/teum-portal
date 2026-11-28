@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./style.css?v=32">
+  <link rel="stylesheet" href="./style.css?v=34">
 </head>
 <body>
   <div class="app-shell">
@@ -49,6 +49,11 @@
         </svg>
         <span>일정</span>
       </button>
+      <div class="nav-sub-group" id="scheduleSubNav" aria-label="일정 하위 메뉴">
+        <button type="button" class="nav-sub-btn" data-sched-view="tasks">할 일</button>
+        <button type="button" class="nav-sub-btn" data-sched-view="calendar">달력</button>
+        <button type="button" class="nav-sub-btn" data-sched-view="logs">기록</button>
+      </div>
       <button type="button" class="nav-btn" data-tab="explore" aria-label="탐색">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
@@ -100,6 +105,6 @@
   <script src="./sync-config.js?v=3"></script>
   <script src="./sync.js?v=2"></script>
   <script src="./schedule.js?v=3"></script>
-  <script src="./app.js?v=29"></script>
+  <script src="./app.js?v=30"></script>
 </body>
 </html>

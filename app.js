@@ -3216,6 +3216,7 @@
       return;
     }
 
+    syncScheduleSubNav();
     if (state.tab === 'explore') {
       renderExploreArchive(container);
     } else if (state.tab === 'schedule' && window.TEUM_SCHEDULE) {
@@ -3260,6 +3261,13 @@
     }
   }
 
+  function syncScheduleSubNav() {
+    document.querySelectorAll('.nav-sub-btn').forEach((btn) => {
+      const isMatch = state.tab === 'schedule' && btn.dataset.schedView === state.schedule.view;
+      btn.classList.toggle('is-active', isMatch);
+    });
+  }
+
   function switchTab(tabName) {
     state.tab = tabName;
     state.inlineDetail = null;
@@ -3268,12 +3276,21 @@
       if (btn.dataset.tab === tabName) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     });
+    syncScheduleSubNav();
     renderFeed();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   document.querySelectorAll('.nav-btn').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.querySelectorAll('.nav-sub-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const view = btn.dataset.schedView;
+      if (view) state.schedule.view = view;
+      switchTab('schedule');
+    });
   });
 
   const schoolPillBtn = document.getElementById('schoolClassPill');
