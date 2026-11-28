@@ -2089,8 +2089,11 @@
       {
         "category": "학교·학사",
         "title": "리로스쿨",
-        "desc": "서전고 리로스쿨 바로가기 · 공지 · 수행",
-        "url": "https://seojeonh.riroschool.kr/"
+        "desc": "서전고 리로스쿨 (모바일 앱 · PC 웹)",
+        "url": "https://seojeonh.riroschool.kr/",
+        "androidPackage": "com.rirosoft.riroschool",
+        "androidStoreUrl": "https://play.google.com/store/apps/details?id=com.rirosoft.riroschool",
+        "iosAppStoreUrl": "https://apps.apple.com/kr/app/id995221497"
       },
       {
         "category": "학교·학사",

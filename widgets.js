@@ -1424,18 +1424,40 @@
           gridWrap.replaceChildren(el('p', { className: 'card-subtitle' }, '선택한 사이트가 없습니다. [순서·선택]에서 켜 보세요.'));
           return;
         }
+        const ua = typeof navigator !== 'undefined' ? (navigator.userAgent || '') : '';
+        const isAndroid = /Android/i.test(ua);
+        const isIos = /iPhone|iPad|iPod/i.test(ua);
         gridWrap.replaceChildren(
           ...filtered.map((it) => {
             const safeHref = sanitizeUrl(it.url);
+            const hasMobileApp = Boolean(it.androidPackage || it.iosAppStoreUrl);
+            const arrowText = (hasMobileApp && (isAndroid || isIos)) ? '앱 ↗' : '↗';
             return el('a', {
               className: 'study-link-item',
               href: safeHref,
               target: '_blank',
-              rel: 'noopener noreferrer'
+              rel: 'noopener noreferrer',
+              onClick: (e) => {
+                if (!hasMobileApp) return;
+                if (isAndroid && /^[a-zA-Z0-9._]+$/.test(String(it.androidPackage || ''))) {
+                  e.preventDefault();
+                  const pkg = String(it.androidPackage);
+                  const fallback = sanitizeUrl(it.androidStoreUrl || '') || `https://play.google.com/store/apps/details?id=${encodeURIComponent(pkg)}`;
+                  let hostAndPath = 'seojeonh.riroschool.kr/';
+                  try {
+                    const parsed = new URL(safeHref);
+                    hostAndPath = `${parsed.host}${parsed.pathname}${parsed.search}`;
+                  } catch (err) {}
+                  window.location.href = `intent://${hostAndPath}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${encodeURIComponent(fallback)};end`;
+                } else if (isIos && sanitizeUrl(it.iosAppStoreUrl || '')) {
+                  e.preventDefault();
+                  window.location.href = sanitizeUrl(it.iosAppStoreUrl);
+                }
+              }
             },
               el('div', { className: 'study-link-top' },
                 el('span', { className: 'study-link-cat' }, it.category || '추천'),
-                el('span', { className: 'study-link-arrow', 'aria-hidden': 'true' }, '↗')
+                el('span', { className: 'study-link-arrow', 'aria-hidden': 'true' }, arrowText)
               ),
               el('strong', { className: 'study-link-title' }, it.title || ''),
               it.desc ? el('span', { className: 'study-link-desc' }, it.desc) : null
