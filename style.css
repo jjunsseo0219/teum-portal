@@ -1936,6 +1936,7 @@ dialog.sheet[open]:where(:not([data-closing])) {
   .forest-list,
   .empty-state,
   .ticker-card,
+  .pwa-install-bar,
   .sched-top-card,
   .sched-section-card,
   .widget-card:has(.snap-carousel),
@@ -2112,7 +2113,8 @@ dialog.sheet[open]:where(:not([data-closing])) {
 
   .widget-card.sync-card,
   .widget-card.sched-top-card,
-  .widget-card.sched-section-card {
+  .widget-card.sched-section-card,
+  .pwa-install-bar {
     grid-column: 1 / -1;
   }
 
@@ -4254,4 +4256,79 @@ dialog.sheet[open]:where(:not([data-closing])) {
   padding-top: 8px;
   margin-top: 2px;
   border-top: 1px solid var(--border);
+}
+
+/* PWA Install Bar & Guide Sheet */
+.pwa-install-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.pwa-install-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pwa-install-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.pwa-install-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.pwa-install-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pwa-dismiss-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pwa-guide-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pwa-guide-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.pwa-guide-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background-color: var(--surface-subtle);
+  padding: 10px 12px;
+  border-radius: 10px;
 }

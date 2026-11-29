@@ -2751,6 +2751,25 @@
       )
     );
 
+    card.appendChild(
+      el('div', { className: 'settings-group' },
+        el('span', { className: 'settings-label' }, '앱으로 설치 (홈 화면 바로가기)'),
+        isStandaloneApp()
+          ? el('div', { className: 'api-status-row' },
+              el('span', null, '홈 화면 앱으로 실행 중입니다.'),
+              el('span', { className: 'badge-pill is-live' }, '설치됨')
+            )
+          : el('div', { className: 'backup-row', style: { alignItems: 'center' } },
+              el('button', {
+                type: 'button',
+                className: 'planner-mini-btn is-primary',
+                onClick: () => triggerAppInstall()
+              }, '홈 화면에 앱 설치'),
+              el('span', { className: 'sched-muted-hint' }, '설치하면 주소창 없이 앱처럼 바로 열립니다.')
+            )
+      )
+    );
+
     const metaSources = (state.data._meta && state.data._meta.sources) || {};
     const bakedAt = (state.data._meta && state.data._meta.bakedAt) || '-';
     const apiList = el('div', { className: 'api-status-list' });
@@ -3189,6 +3208,10 @@
 
       container.appendChild(board);
 
+      if (!isAdminPreview && !isStandaloneApp() && !isInstallBannerDismissed()) {
+        container.appendChild(buildPwaInstallBanner());
+      }
+
       if (editActive) {
         const hiddenItems = allPool.filter((it) => hiddenSet.has(it.id));
         if (hiddenItems.length > 0) {
@@ -3355,6 +3378,114 @@
       }
     } catch (e) {}
   }
+
+  let deferredInstallPrompt = null;
+  function isStandaloneApp() {
+    return Boolean(
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function isInstallBannerDismissed() {
+    try {
+      return localStorage.getItem('teum_pwa_dismissed') === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function openInstallGuideSheet() {
+    const ua = typeof navigator !== 'undefined' ? (navigator.userAgent || '') : '';
+    const isKakao = /KAKAOTALK/i.test(ua);
+    const isIos = /iPhone|iPad|iPod/i.test(ua);
+    let steps = [];
+    let note = '';
+
+    if (isKakao) {
+      steps = [
+        '오른쪽 아래 [⋮] 또는 공유 아이콘을 누릅니다.',
+        '[다른 브라우저로 열기]를 눌러 Safari(아이폰) 또는 Chrome(갤럭시)으로 엽니다.',
+        '열린 브라우저에서 [홈 화면에 추가] 또는 [앱 설치]를 누릅니다.'
+      ];
+      note = '카카오톡 안에서는 보안 정책상 홈 화면 추가가 막혀 있어 기본 브라우저로 한 번만 옮겨 여시면 바로 설치할 수 있습니다.';
+    } else if (isIos) {
+      steps = [
+        'Safari 화면 아래 가운데 [공유 버튼(□↑)]을 누릅니다.',
+        '목록을 조금 내려 [홈 화면에 추가]를 누릅니다.',
+        '오른쪽 위 [추가]를 누르면 바탕화면에 "틈" 앱 아이콘이 생깁니다.'
+      ];
+      note = '아이폰·아이패드는 Safari에서만 홈 화면 앱 설치가 지원됩니다.';
+    } else {
+      steps = [
+        '브라우저 오른쪽 위 메뉴(⋮) 또는 주소창의 설치 아이콘을 누릅니다.',
+        '[앱 설치] 또는 [홈 화면에 추가]를 누릅니다.',
+        '설치를 누르면 바탕화면·홈 화면에 "틈" 앱이 생성됩니다.'
+      ];
+      note = '이미 설치되어 있다면 바탕화면이나 앱 서랍의 "틈" 아이콘으로 실행할 수 있습니다.';
+    }
+
+    const guideNode = el('div', { className: 'pwa-guide-wrap' },
+      el('ol', { className: 'pwa-guide-steps' }, steps.map((s) => el('li', null, s))),
+      el('p', { className: 'pwa-guide-note' }, note)
+    );
+    openHalfSheet('홈 화면에 앱 설치', '틈 앱으로 설치하기', guideNode);
+  }
+
+  async function triggerAppInstall() {
+    if (deferredInstallPrompt && typeof deferredInstallPrompt.prompt === 'function') {
+      try {
+        await deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          try { localStorage.setItem('teum_pwa_dismissed', '1'); } catch (e) {}
+        }
+        renderFeed();
+        return;
+      } catch (err) {
+        deferredInstallPrompt = null;
+      }
+    }
+    openInstallGuideSheet();
+  }
+
+  function buildPwaInstallBanner() {
+    return el('section', { className: 'pwa-install-bar', 'aria-label': '앱 설치 안내' },
+      el('div', { className: 'pwa-install-text' },
+        el('strong', { className: 'pwa-install-title' }, '틈을 앱처럼 홈 화면에 추가해 보세요'),
+        el('span', { className: 'pwa-install-sub' }, '주소창 없이 1초 만에 오늘 급식과 시간표를 엽니다')
+      ),
+      el('div', { className: 'pwa-install-actions' },
+        el('button', {
+          type: 'button',
+          className: 'planner-mini-btn is-primary',
+          onClick: () => triggerAppInstall()
+        }, '앱 설치'),
+        el('button', {
+          type: 'button',
+          className: 'pwa-dismiss-btn',
+          'aria-label': '설치 안내 닫기',
+          onClick: () => {
+            try { localStorage.setItem('teum_pwa_dismissed', '1'); } catch (e) {}
+            renderFeed();
+          }
+        }, '✕')
+      )
+    );
+  }
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (state.tab === 'home' || state.tab === 'my') renderFeed();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    try { localStorage.setItem('teum_pwa_dismissed', '1'); } catch (e) {}
+    renderFeed();
+  });
 
   if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
     const params = new URLSearchParams(window.location.search);

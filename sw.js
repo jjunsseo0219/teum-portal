@@ -1,4 +1,4 @@
-const CACHE_NAME = 'teum-shell-v28';
+const CACHE_NAME = 'teum-shell-v29';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,10 @@ const SHELL_ASSETS = [
   './sync.js',
   './schedule.js',
   './app.js',
-  './manifest.json'
+  './manifest.json',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
+  './assets/icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
