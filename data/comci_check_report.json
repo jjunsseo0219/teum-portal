@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-11-29 01:49:18 KST",
+  "checkedAt": "2026-11-30 11:30:58 KST",
   "school": "서전고등학교",
   "week": "26-11-30 ~ 26-12-05",
-  "comciUpdatedAt": "수정일: 2026-11-27 15:58:34",
+  "comciUpdatedAt": "수정일: 2026-11-30 10:46:17",
   "classesChecked": 30,
-  "mismatchCount": 44,
-  "appliedCount": 44,
+  "mismatchCount": 48,
+  "appliedCount": 48,
   "mismatches": [
     {
       "classKey": "1-1",
@@ -18,12 +18,30 @@
     },
     {
       "classKey": "1-10",
+      "day": "월",
+      "period": 5,
+      "neis": "체육2",
+      "comciRaw": "통과2",
+      "resolved": "통합과학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-10",
       "day": "금",
       "period": 6,
       "neis": "-",
       "comciRaw": "창체",
       "resolved": "창체",
       "changedFlag": false
+    },
+    {
+      "classKey": "1-10",
+      "day": "금",
+      "period": 7,
+      "neis": "통합과학2",
+      "comciRaw": "체육2",
+      "resolved": "체육2",
+      "changedFlag": true
     },
     {
       "classKey": "1-2",
@@ -176,6 +194,24 @@
       "neis": "공통영어2",
       "comciRaw": "수학2",
       "resolved": "공통수학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-9",
+      "day": "월",
+      "period": 7,
+      "neis": "체육2",
+      "comciRaw": "한국2",
+      "resolved": "한국사2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-9",
+      "day": "화",
+      "period": 1,
+      "neis": "한국사2",
+      "comciRaw": "체육2",
+      "resolved": "체육2",
       "changedFlag": true
     },
     {
