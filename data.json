@@ -1317,14 +1317,816 @@
         ]
       }
     },
-    "archive_posts": [],
+    "archive_posts": [
+      {
+        "id": "school-M010503-5892663",
+        "date": "2026-11-27",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 12월 일반학생 석식비 납입 가정통신문",
+        "excerpt": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5892663",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-11-27"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010503-5892662",
+        "date": "2026-11-27",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 12월 기숙사 운영비 납입 가정통신문 안내",
+        "excerpt": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5892662",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-11-27"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010503-5891839",
+        "date": "2026-11-26",
+        "dept": "서전고 가정통신문",
+        "title": "교육재정 상생안 공감 확산을 위한 가정통신문",
+        "excerpt": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5891839",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-11-26"
+            },
+            {
+              "label": "첨부파일",
+              "value": "없음"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010503-5885679",
+        "date": "2026-11-17",
+        "dept": "서전고 가정통신문",
+        "title": "2026학년도 고등학교 학점 이수 지원 미이수 과정 수강 독려 및 이수 기준 안내",
+        "excerpt": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5885679",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-11-17"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010501-5822115",
+        "date": "2026-08-25",
+        "dept": "서전고 공지사항",
+        "title": "본교 외부인 방문 및 출입에 관한 안내",
+        "excerpt": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "ocean",
+        "thumbIcon": "공지",
+        "tags": [
+          "#학교공지"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010501/view/5822115",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [공지사항]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 공지사항"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-08-25"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010501-5816105",
+        "date": "2026-08-14",
+        "dept": "서전고 공지사항",
+        "title": "2027학년도 대학수학능력시험 수능 원서 접수 안내",
+        "excerpt": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "ocean",
+        "thumbIcon": "공지",
+        "tags": [
+          "#학교공지"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010501/view/5816105",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [공지사항]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 공지사항"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-08-14"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010501-5806846",
+        "date": "2026-07-16",
+        "dept": "서전고 공지사항",
+        "title": "2026학년도 학생생활규정 제·개정 확정 공포",
+        "excerpt": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "ocean",
+        "thumbIcon": "공지",
+        "tags": [
+          "#학교공지"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010501/view/5806846",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [공지사항]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 공지사항"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-07-16"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010501-5673743",
+        "date": "2026-02-12",
+        "dept": "서전고 공지사항",
+        "title": "결석신고서(양식)",
+        "excerpt": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "ocean",
+        "thumbIcon": "공지",
+        "tags": [
+          "#학교공지"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010501/view/5673743",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [공지사항]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 공지사항"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-02-12"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010501-5673742",
+        "date": "2026-02-12",
+        "dept": "서전고 공지사항",
+        "title": "교외체험학습 안내(양식)",
+        "excerpt": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "ocean",
+        "thumbIcon": "공지",
+        "tags": [
+          "#학교공지"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010501/view/5673742",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [공지사항]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 공지사항"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-02-12"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010503-5427489",
+        "date": "2025-03-07",
+        "dept": "서전고 가정통신문",
+        "title": "2025학년도 나이스 교외체험학습 신청 안내 가정통신문",
+        "excerpt": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5427489",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2025-03-07"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      }
+    ],
     "forest_records": [],
     "assessments": [],
     "custom_api_demo": {
       "headline": "원하는 외부 REST API를 연결해 보세요",
       "body": "관리자 스튜디오의 [API 커넥터] 탭에서 URL과 추출 경로(extractPath)만 입력하면, 날씨·버스·도서관 등 어떤 JSON API든 코딩 없이 위젯에 꽂을 수 있습니다."
     },
-    "school_notices": [],
+    "school_notices": [
+      {
+        "id": "school-M010503-5892663",
+        "date": "2026-11-27",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 12월 일반학생 석식비 납입 가정통신문",
+        "excerpt": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5892663",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-11-27"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010503-5892662",
+        "date": "2026-11-27",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 12월 기숙사 운영비 납입 가정통신문 안내",
+        "excerpt": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5892662",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-11-27"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010503-5891839",
+        "date": "2026-11-26",
+        "dept": "서전고 가정통신문",
+        "title": "교육재정 상생안 공감 확산을 위한 가정통신문",
+        "excerpt": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5891839",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-11-26"
+            },
+            {
+              "label": "첨부파일",
+              "value": "없음"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010503-5885679",
+        "date": "2026-11-17",
+        "dept": "서전고 가정통신문",
+        "title": "2026학년도 고등학교 학점 이수 지원 미이수 과정 수강 독려 및 이수 기준 안내",
+        "excerpt": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5885679",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-11-17"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010501-5822115",
+        "date": "2026-08-25",
+        "dept": "서전고 공지사항",
+        "title": "본교 외부인 방문 및 출입에 관한 안내",
+        "excerpt": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "ocean",
+        "thumbIcon": "공지",
+        "tags": [
+          "#학교공지"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010501/view/5822115",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [공지사항]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 공지사항"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-08-25"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010501-5816105",
+        "date": "2026-08-14",
+        "dept": "서전고 공지사항",
+        "title": "2027학년도 대학수학능력시험 수능 원서 접수 안내",
+        "excerpt": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "ocean",
+        "thumbIcon": "공지",
+        "tags": [
+          "#학교공지"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010501/view/5816105",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [공지사항]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 공지사항"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-08-14"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010501-5806846",
+        "date": "2026-07-16",
+        "dept": "서전고 공지사항",
+        "title": "2026학년도 학생생활규정 제·개정 확정 공포",
+        "excerpt": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "ocean",
+        "thumbIcon": "공지",
+        "tags": [
+          "#학교공지"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010501/view/5806846",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [공지사항]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 공지사항"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-07-16"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010501-5673743",
+        "date": "2026-02-12",
+        "dept": "서전고 공지사항",
+        "title": "결석신고서(양식)",
+        "excerpt": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "ocean",
+        "thumbIcon": "공지",
+        "tags": [
+          "#학교공지"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010501/view/5673743",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [공지사항]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 공지사항"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-02-12"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010501-5673742",
+        "date": "2026-02-12",
+        "dept": "서전고 공지사항",
+        "title": "교외체험학습 안내(양식)",
+        "excerpt": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "ocean",
+        "thumbIcon": "공지",
+        "tags": [
+          "#학교공지"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010501/view/5673742",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [공지사항]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 공지사항"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-02-12"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010503-5427489",
+        "date": "2025-03-07",
+        "dept": "서전고 가정통신문",
+        "title": "2025학년도 나이스 교외체험학습 신청 안내 가정통신문",
+        "excerpt": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5427489",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2025-03-07"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      }
+    ],
     "study_links": [
       {
         "category": "학교·학사",
@@ -1390,7 +2192,148 @@
         "url": "https://en.dict.naver.com"
       }
     ],
-    "forest_all": []
+    "forest_all": [
+      {
+        "id": "notice-school-M010503-5892663",
+        "type": "notice",
+        "date": "2026-11-27",
+        "term": "10대 (2026)",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 12월 일반학생 석식비 납입 가정통신문",
+        "tags": [
+          "#가정통신문"
+        ],
+        "detail": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "linkedPostId": "school-M010503-5892663",
+        "attachment": ""
+      },
+      {
+        "id": "notice-school-M010503-5892662",
+        "type": "notice",
+        "date": "2026-11-27",
+        "term": "10대 (2026)",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 12월 기숙사 운영비 납입 가정통신문 안내",
+        "tags": [
+          "#가정통신문"
+        ],
+        "detail": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "linkedPostId": "school-M010503-5892662",
+        "attachment": ""
+      },
+      {
+        "id": "notice-school-M010503-5891839",
+        "type": "notice",
+        "date": "2026-11-26",
+        "term": "10대 (2026)",
+        "dept": "서전고 가정통신문",
+        "title": "교육재정 상생안 공감 확산을 위한 가정통신문",
+        "tags": [
+          "#가정통신문"
+        ],
+        "detail": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "linkedPostId": "school-M010503-5891839",
+        "attachment": ""
+      },
+      {
+        "id": "notice-school-M010503-5885679",
+        "type": "notice",
+        "date": "2026-11-17",
+        "term": "10대 (2026)",
+        "dept": "서전고 가정통신문",
+        "title": "2026학년도 고등학교 학점 이수 지원 미이수 과정 수강 독려 및 이수 기준 안내",
+        "tags": [
+          "#가정통신문"
+        ],
+        "detail": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "linkedPostId": "school-M010503-5885679",
+        "attachment": ""
+      },
+      {
+        "id": "notice-school-M010501-5822115",
+        "type": "notice",
+        "date": "2026-08-25",
+        "term": "10대 (2026)",
+        "dept": "서전고 공지사항",
+        "title": "본교 외부인 방문 및 출입에 관한 안내",
+        "tags": [
+          "#학교공지"
+        ],
+        "detail": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "linkedPostId": "school-M010501-5822115",
+        "attachment": ""
+      },
+      {
+        "id": "notice-school-M010501-5816105",
+        "type": "notice",
+        "date": "2026-08-14",
+        "term": "10대 (2026)",
+        "dept": "서전고 공지사항",
+        "title": "2027학년도 대학수학능력시험 수능 원서 접수 안내",
+        "tags": [
+          "#학교공지"
+        ],
+        "detail": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "linkedPostId": "school-M010501-5816105",
+        "attachment": ""
+      },
+      {
+        "id": "notice-school-M010501-5806846",
+        "type": "notice",
+        "date": "2026-07-16",
+        "term": "10대 (2026)",
+        "dept": "서전고 공지사항",
+        "title": "2026학년도 학생생활규정 제·개정 확정 공포",
+        "tags": [
+          "#학교공지"
+        ],
+        "detail": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "linkedPostId": "school-M010501-5806846",
+        "attachment": ""
+      },
+      {
+        "id": "notice-school-M010501-5673743",
+        "type": "notice",
+        "date": "2026-02-12",
+        "term": "10대 (2026)",
+        "dept": "서전고 공지사항",
+        "title": "결석신고서(양식)",
+        "tags": [
+          "#학교공지"
+        ],
+        "detail": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "linkedPostId": "school-M010501-5673743",
+        "attachment": ""
+      },
+      {
+        "id": "notice-school-M010501-5673742",
+        "type": "notice",
+        "date": "2026-02-12",
+        "term": "10대 (2026)",
+        "dept": "서전고 공지사항",
+        "title": "교외체험학습 안내(양식)",
+        "tags": [
+          "#학교공지"
+        ],
+        "detail": "서전고 공식 홈페이지 공지사항에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "linkedPostId": "school-M010501-5673742",
+        "attachment": ""
+      },
+      {
+        "id": "notice-school-M010503-5427489",
+        "type": "notice",
+        "date": "2025-03-07",
+        "term": "10대 (2025)",
+        "dept": "서전고 가정통신문",
+        "title": "2025학년도 나이스 교외체험학습 신청 안내 가정통신문",
+        "tags": [
+          "#가정통신문"
+        ],
+        "detail": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "linkedPostId": "school-M010503-5427489",
+        "attachment": ""
+      }
+    ]
   },
   "_sourcesConfig": {
     "neis_meal": {
@@ -1845,29 +2788,32 @@
     }
   },
   "_meta": {
-    "bakedAt": "2026-11-30 11:29:11 KST",
-    "archiveFiles": [],
+    "bakedAt": "2026-11-30 12:38:36 KST",
+    "archiveFiles": [
+      "data/archive_2025.json",
+      "data/archive_2026.json"
+    ],
     "sources": {
       "neis_meal": {
         "type": "neis_meal",
         "label": "NEIS 서전고 급식",
         "status": "live",
         "reason": "2026-11-30 NEIS 급식 연동",
-        "durationMs": 2516.5
+        "durationMs": 1890.4
       },
       "neis_schedule": {
         "type": "neis_schedule",
         "label": "NEIS 학사일정",
         "status": "live",
         "reason": "202611~202612 학사일정 2건 연동",
-        "durationMs": 2555.2
+        "durationMs": 1660.6
       },
       "timetable": {
         "type": "neis_timetable",
         "label": "NEIS 서전고 주간 시간표",
         "status": "live",
         "reason": "20261130~20261204 NEIS 시간표 30개 반 연동 · 컴시간 대조 48건 보정",
-        "durationMs": 2460.0
+        "durationMs": 1787.5
       },
       "archive_posts": {
         "type": "notion_db",
@@ -1900,9 +2846,9 @@
       "school_notices": {
         "type": "school_board",
         "label": "서전고 홈페이지 공지·가정통신문",
-        "status": "fallback",
-        "reason": "홈페이지 수집 실패 (M010501:<urlopen error timed out>, M010503:<urlopen error timed out>)",
-        "durationMs": 16860.0
+        "status": "live",
+        "reason": "서전고 홈페이지 10건 자동 수집",
+        "durationMs": 3215.6
       },
       "study_links": {
         "type": "static",
@@ -1915,7 +2861,7 @@
         "type": "synthesized",
         "label": "숲 통합 아카이브 (회계·회의록·공지·자료)",
         "status": "static",
-        "reason": "총 0건 자동 병합",
+        "reason": "총 10건 자동 병합",
         "durationMs": 0.0
       }
     }
