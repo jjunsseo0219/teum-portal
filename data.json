@@ -143,49 +143,41 @@
   },
   "sources": {
     "neis_meal": {
-      "date": "2026-12-01",
+      "date": "2026-12-02",
       "mealType": "중식",
-      "calories": "971.0 Kcal",
+      "calories": "703.0 Kcal",
       "dishes": [
         {
-          "name": "혼합잡곡밥",
+          "name": "밥(자율)",
+          "allergens": []
+        },
+        {
+          "name": "쌀국수",
           "allergens": [
-            5
+            5,
+            6,
+            15,
+            16,
+            18
           ]
         },
         {
-          "name": "고구마빵",
+          "name": "양상추사과샐러드+키위드레싱",
           "allergens": [
             1,
             2,
             5,
-            6
+            6,
+            13
           ]
         },
         {
-          "name": "호박두부된장국",
-          "allergens": [
-            5,
-            6
-          ]
-        },
-        {
-          "name": "돈육김치찜",
+          "name": "지파이+볼케이노소스",
           "allergens": [
             5,
             6,
-            9,
-            10,
-            13
-          ]
-        },
-        {
-          "name": "어묵채고추장볶음",
-          "allergens": [
-            1,
-            5,
-            6,
-            13
+            15,
+            16
           ]
         },
         {
@@ -193,63 +185,13 @@
           "allergens": [
             9
           ]
+        },
+        {
+          "name": "리치에이드",
+          "allergens": []
         }
       ],
       "days": {
-        "2026-12-01": {
-          "date": "2026-12-01",
-          "mealType": "중식",
-          "calories": "971.0 Kcal",
-          "dishes": [
-            {
-              "name": "혼합잡곡밥",
-              "allergens": [
-                5
-              ]
-            },
-            {
-              "name": "고구마빵",
-              "allergens": [
-                1,
-                2,
-                5,
-                6
-              ]
-            },
-            {
-              "name": "호박두부된장국",
-              "allergens": [
-                5,
-                6
-              ]
-            },
-            {
-              "name": "돈육김치찜",
-              "allergens": [
-                5,
-                6,
-                9,
-                10,
-                13
-              ]
-            },
-            {
-              "name": "어묵채고추장볶음",
-              "allergens": [
-                1,
-                5,
-                6,
-                13
-              ]
-            },
-            {
-              "name": "배추김치",
-              "allergens": [
-                9
-              ]
-            }
-          ]
-        },
         "2026-12-02": {
           "date": "2026-12-02",
           "mealType": "중식",
@@ -452,6 +394,65 @@
               "name": "요구르트",
               "allergens": [
                 2
+              ]
+            }
+          ]
+        },
+        "2026-12-08": {
+          "date": "2026-12-08",
+          "mealType": "중식",
+          "calories": "813.1 Kcal",
+          "dishes": [
+            {
+              "name": "사천자장덮밥",
+              "allergens": [
+                1,
+                5,
+                6,
+                10,
+                13,
+                16
+              ]
+            },
+            {
+              "name": "종합어묵국",
+              "allergens": [
+                1,
+                5,
+                6
+              ]
+            },
+            {
+              "name": "만다린샐러드",
+              "allergens": [
+                1,
+                2,
+                5,
+                6,
+                11,
+                12,
+                13
+              ]
+            },
+            {
+              "name": "배추김치",
+              "allergens": [
+                9
+              ]
+            },
+            {
+              "name": "소떡꼬치",
+              "allergens": [
+                1,
+                2,
+                5,
+                6,
+                10,
+                12,
+                13,
+                15,
+                16,
+                18
               ]
             }
           ]
@@ -3076,7 +3077,7 @@
     }
   },
   "_meta": {
-    "bakedAt": "2026-12-01 20:46:25 KST",
+    "bakedAt": "2026-12-02 06:51:50 KST",
     "archiveFiles": [
       "data/archive_2025.json",
       "data/archive_2026.json"
@@ -3086,22 +3087,22 @@
         "type": "neis_meal",
         "label": "NEIS 서전고 급식",
         "status": "live",
-        "reason": "2026-12-01 외 5일치 NEIS 급식 연동",
-        "durationMs": 3210.5
+        "reason": "2026-12-02 외 5일치 NEIS 급식 연동",
+        "durationMs": 1923.7
       },
       "neis_schedule": {
         "type": "neis_schedule",
         "label": "NEIS 학사일정",
         "status": "live",
         "reason": "202612~202701 학사일정 8건 연동",
-        "durationMs": 3231.6
+        "durationMs": 1652.1
       },
       "timetable": {
         "type": "neis_timetable",
         "label": "NEIS 서전고 주간 시간표",
         "status": "live",
         "reason": "20261130~20261204 NEIS 시간표 30개 반 연동 · 컴시간 대조 41건 보정",
-        "durationMs": 3091.9
+        "durationMs": 1710.1
       },
       "archive_posts": {
         "type": "notion_db",
@@ -3136,7 +3137,7 @@
         "label": "서전고 홈페이지 공지·가정통신문",
         "status": "live",
         "reason": "서전고 홈페이지 10건 자동 수집",
-        "durationMs": 4114.1
+        "durationMs": 2886.2
       },
       "study_links": {
         "type": "static",
