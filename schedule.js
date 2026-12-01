@@ -649,7 +649,11 @@
           type: 'button',
           className: 'planner-mini-btn',
           onClick: () => {
-            const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const esc = (v) => {
+              let s = String(v ?? '');
+              if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+              return `"${s.replace(/"/g, '""')}"`;
+            };
             const rows = [['구분', '날짜', '과목', '분류', '핵심여부', '제목', '내용']];
             filteredLogs.forEach((l) => {
               rows.push(['일지', l.date, l.subject, l.category, l.highlight ? 'Y' : '', l.title, l.content]);

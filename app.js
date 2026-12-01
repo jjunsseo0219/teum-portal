@@ -8,7 +8,9 @@
 
   function sendAdminAction(action, payload) {
     if (!isAdminPreview) return;
-    window.parent.postMessage({ type: 'TEUM_ADMIN_ACTION', action, ...(payload || {}) }, '*');
+    const targetOrigin = window.location.origin;
+    if (!targetOrigin || targetOrigin === 'null') return;
+    window.parent.postMessage({ type: 'TEUM_ADMIN_ACTION', action, ...(payload || {}) }, targetOrigin);
   }
 
   const DEFAULT_SEED_TASKS = [];
@@ -161,14 +163,18 @@
     try {
       localStorage.setItem('teum_custom_tt_v1', JSON.stringify(state.customTimetable || {}));
       notifyLocalChange();
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[Teum] saveCustomTimetable failed:', e);
+    }
   }
 
   function saveHomeLayout() {
     try {
       localStorage.setItem('teum_bento_v2', JSON.stringify(state.homeLayout));
       notifyLocalChange();
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[Teum] saveHomeLayout failed:', e);
+    }
   }
 
   function commitBentoItems(itemsMap) {
@@ -444,14 +450,18 @@
     try {
       localStorage.setItem('teum_personal_tasks', JSON.stringify(state.personalTasks));
       notifyLocalChange();
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[Teum] savePersonalTasks failed:', e);
+    }
   }
 
   function saveStudyLogs() {
     try {
       localStorage.setItem('teum_study_logs_v1', JSON.stringify(state.studyLogs || []));
       notifyLocalChange();
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[Teum] saveStudyLogs failed:', e);
+    }
   }
 
   function getStudentSubjects() {
@@ -830,7 +840,9 @@
       localStorage.setItem('teum_study_timer_v1', JSON.stringify(state.studyTimer));
       localStorage.setItem('teum_bento_v2', JSON.stringify(state.homeLayout));
       localStorage.setItem('teum_custom_tt_v1', JSON.stringify(state.customTimetable || {}));
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[Teum] applySyncSnapshot persist failed:', e);
+    }
 
     if (snap.studyLinks) applyStudyLinksPrefs(snap.studyLinks);
 
@@ -2332,7 +2344,7 @@
           onClick: async () => {
             try {
               await navigator.clipboard.writeText(code);
-              msgEl.textContent = '8자리 코드를 복사했습니다.';
+              msgEl.textContent = '동기화 코드를 복사했습니다.';
             } catch (e) {
               msgEl.textContent = `코드: ${code}`;
             }
@@ -2388,7 +2400,7 @@
       el('div', { className: 'card-head' },
         el('div', { className: 'card-title-wrap' },
           el('h2', { className: 'card-title' }, '기기 동기화'),
-          el('p', { className: 'card-subtitle' }, '로그인 없이 8자리 코드로 폰·태블릿·PC 설정과 일정을 맞춥니다')
+          el('p', { className: 'card-subtitle' }, '로그인 없이 동기화 코드로 폰·태블릿·PC 설정과 일정을 맞춥니다')
         ),
         el('span', { className: `badge-pill ${badgeInfo.cls}`.trim() }, badgeInfo.text)
       )
@@ -2398,7 +2410,7 @@
       const codeInput = el('input', {
         type: 'text',
         className: 'planner-input sync-code-input',
-        placeholder: '동기화 코드 (ABCD-2345) 또는 관리자 코드',
+        placeholder: '동기화 코드 (ABCD-2345-6789) 또는 관리자 코드',
         maxLength: 40,
         'aria-label': '동기화 또는 관리자 코드 입력',
         onInput: (e) => {
@@ -3342,7 +3354,7 @@
   }
 
   window.addEventListener('message', (event) => {
-    if (event.origin !== window.location.origin && event.origin !== 'null') return;
+    if (!window.location.origin || window.location.origin === 'null' || event.origin !== window.location.origin) return;
     const msg = event.data;
     if (!msg || msg.type !== 'TEUM_PREVIEW') return;
     if (msg.config) state.data.config = msg.config;

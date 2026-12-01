@@ -70,21 +70,23 @@
     lastSyncedAt = Number(ts) || Date.now();
     try {
       localStorage.setItem(LAST_SYNC_KEY, String(lastSyncedAt));
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[Teum Sync] saveLastSyncAt failed:', e);
+    }
   }
 
   function generateCode() {
-    const bytes = new Uint8Array(8);
+    const bytes = new Uint8Array(12);
     if (window.crypto && window.crypto.getRandomValues) {
       window.crypto.getRandomValues(bytes);
     } else {
-      for (let i = 0; i < 8; i++) bytes[i] = Math.floor(Math.random() * 256);
+      for (let i = 0; i < 12; i++) bytes[i] = Math.floor(Math.random() * 256);
     }
     let raw = '';
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 12; i++) {
       raw += ALPHABET[bytes[i] % ALPHABET.length];
     }
-    return `${raw.slice(0, 4)}-${raw.slice(4, 8)}`;
+    return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`;
   }
 
   function normalizeCode(raw) {
@@ -93,11 +95,14 @@
       .replace(/[\s-]+/g, '')
       .replace(/0/g, 'O')
       .replace(/1/g, 'I');
-    if (cleaned.length !== 8) return null;
+    if (cleaned.length !== 12 && cleaned.length !== 8) return null;
     for (let i = 0; i < cleaned.length; i++) {
       if (!ALLOWED_SET.has(cleaned[i])) return null;
     }
-    return `${cleaned.slice(0, 4)}-${cleaned.slice(4, 8)}`;
+    if (cleaned.length === 8) {
+      return `${cleaned.slice(0, 4)}-${cleaned.slice(4, 8)}`;
+    }
+    return `${cleaned.slice(0, 4)}-${cleaned.slice(4, 8)}-${cleaned.slice(8, 12)}`;
   }
 
   async function sha256Hex(str) {
@@ -208,7 +213,9 @@
   function emitStatus() {
     try {
       callbacks.onStatusChange(getStatus());
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[Teum Sync] emitStatus failed:', e);
+    }
   }
 
   function setStatus(nextState, nextMsg) {
@@ -310,7 +317,9 @@
     adminActive = false;
     try {
       localStorage.removeItem(ADMIN_HINT_KEY);
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[Teum Sync] remove admin hint failed:', e);
+    }
     try {
       if (authCtx && authCtx.auth && authCtx.fa) {
         await authCtx.fa.signOut(authCtx.auth);
@@ -318,7 +327,9 @@
         const { auth, fa } = await ensureAuth();
         await fa.signOut(auth);
       }
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[Teum Sync] signOutAdmin failed:', e);
+    }
     emitStatus();
   }
 
@@ -536,7 +547,7 @@
     }
     const norm = normalizeCode(raw);
     if (!norm) {
-      return { ok: false, error: '8자리 동기화 코드(예: ABCD-2345) 또는 관리자 코드를 확인해 주세요.' };
+      return { ok: false, error: '12자리 동기화 코드(예: ABCD-2345-6789) 또는 관리자 코드를 확인해 주세요.' };
     }
     return attachRoom(norm, { mode: 'join' });
   }
