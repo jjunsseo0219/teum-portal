@@ -2794,7 +2794,10 @@
   }
 
   function buildHomeTopHero(cfg, sources, classKey) {
-    const meal = sources.neis_meal && typeof sources.neis_meal === 'object' ? sources.neis_meal : {};
+    const rawMeal = sources.neis_meal && typeof sources.neis_meal === 'object' ? sources.neis_meal : {};
+    const meal = (window.TEUM_UI && typeof window.TEUM_UI.resolveTodayMeal === 'function')
+      ? window.TEUM_UI.resolveTodayMeal(rawMeal)
+      : rawMeal;
     const dishes = Array.isArray(meal.dishes) ? meal.dishes : [];
     const ttMap = sources.timetable && typeof sources.timetable === 'object' ? sources.timetable : {};
     const rawEntry = ttMap[classKey] || ttMap.default || [];

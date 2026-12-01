@@ -811,7 +811,7 @@
 
     meal(widget, data, ctx) {
       const card = createCardShell(widget);
-      const meal = data && typeof data === 'object' ? data : {};
+      const meal = resolveTodayMeal(data);
       const dishes = Array.isArray(meal.dishes) ? meal.dishes : [];
       const showCal = widget.props?.showCalories !== false;
       const rightText = [meal.date, showCal ? meal.calories : ''].filter(Boolean).join(' · ');
@@ -1488,10 +1488,25 @@
     }
   }
 
+  function resolveTodayMeal(rawMeal) {
+    const base = rawMeal && typeof rawMeal === 'object' ? rawMeal : {};
+    const days = base.days && typeof base.days === 'object' ? base.days : null;
+    if (!days) return base;
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    if (days[todayIso]) return days[todayIso];
+    const upcomingKey = Object.keys(days).sort().find((k) => k >= todayIso);
+    if (upcomingKey && days[upcomingKey]) {
+      const nextMeal = days[upcomingKey];
+      return { ...nextMeal, date: `${nextMeal.date || upcomingKey} (예정)` };
+    }
+    return base;
+  }
+
   window.TEUM_ALLERGENS = ALLERGENS;
   window.TEUM_WIDGET_META = WIDGET_META;
   window.TEUM_DOM = { el, sanitizeUrl, sanitizeImageUrl, formatKrw };
-  window.TEUM_UI = { THUMB_THEMES, WEEKDAYS, PERIOD_TIMES, getCurrentPeriodIndex, resolveWeekTimetable, matchSubjectTasks, buildBlogRow, buildArticleContent };
+  window.TEUM_UI = { THUMB_THEMES, WEEKDAYS, PERIOD_TIMES, getCurrentPeriodIndex, resolveWeekTimetable, resolveTodayMeal, matchSubjectTasks, buildBlogRow, buildArticleContent };
   window.TEUM_WIDGETS = RENDERERS;
   window.renderWidgetSafe = renderWidgetSafe;
 })();

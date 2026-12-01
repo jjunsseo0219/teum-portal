@@ -90,7 +90,7 @@ def _parse_dishes(raw_dish: str) -> List[Dict[str, Any]]:
 
 
 def fetch_meal(cfg: Dict[str, Any], env: Dict[str, str]) -> Tuple[Any, str, str]:
-    """Fetch school lunch from NEIS API (today or up to +4 days), falling back cleanly."""
+    """Fetch school lunch from NEIS API for today and the next 6 days, falling back cleanly."""
     fallback = cfg.get("fallback", {})
     office_code = str(cfg.get("officeCode", "M10")).strip()
     school_name = str(cfg.get("schoolName", "서전고등학교")).strip()
@@ -104,50 +104,67 @@ def fetch_meal(cfg: Dict[str, Any], env: Dict[str, str]) -> Tuple[Any, str, str]
         school_code = resolved
 
     today = datetime.now(KST).date()
-    last_reason = "급식 데이터 없음"
+    from_ymd = today.strftime("%Y%m%d")
+    to_ymd = (today + timedelta(days=6)).strftime("%Y%m%d")
 
-    for offset in range(0, 5):
-        target = today + timedelta(days=offset)
-        ymd = target.strftime("%Y%m%d")
-        params: Dict[str, str] = {
-            "ATPT_OFCDC_SC_CODE": office_code,
-            "SD_SCHUL_CODE": school_code,
-            "MLSV_YMD": ymd,
-        }
-        if api_key:
-            params["KEY"] = api_key
+    params: Dict[str, str] = {
+        "ATPT_OFCDC_SC_CODE": office_code,
+        "SD_SCHUL_CODE": school_code,
+        "MLSV_FROM_YMD": from_ymd,
+        "MLSV_TO_YMD": to_ymd,
+        "pSize": "100",
+    }
+    if api_key:
+        params["KEY"] = api_key
 
-        try:
-            payload = _request_neis("mealServiceDietInfo", params)
-            rows, err = _extract_rows(payload, "mealServiceDietInfo")
-            if err:
-                last_reason = err
-                continue
-            if not rows:
-                continue
+    try:
+        payload = _request_neis("mealServiceDietInfo", params)
+        rows, err = _extract_rows(payload, "mealServiceDietInfo")
+        if err:
+            return fallback, "fallback", err
+        if not rows:
+            return fallback, "fallback", "급식 데이터 없음"
 
-            # Prefer 중식 (MMEAL_SC_CODE == "2"), otherwise take first row
-            chosen = next((r for r in rows if str(r.get("MMEAL_SC_CODE", "")) == "2"), rows[0])
+        by_ymd: Dict[str, List[Dict[str, Any]]] = {}
+        for r in rows:
+            ymd = str(r.get("MLSV_YMD", "")).strip()
+            if len(ymd) == 8:
+                by_ymd.setdefault(ymd, []).append(r)
+
+        days_map: Dict[str, Dict[str, Any]] = {}
+        for ymd in sorted(by_ymd.keys()):
+            day_rows = by_ymd[ymd]
+            chosen = next((r for r in day_rows if str(r.get("MMEAL_SC_CODE", "")) == "2"), day_rows[0])
             dishes = _parse_dishes(str(chosen.get("DDISH_NM", "")))
             if not dishes:
                 continue
-
-            date_label = target.strftime("%Y-%m-%d")
-            if offset > 0:
-                date_label = f"{date_label} (예정)"
-
-            result = {
-                "date": date_label,
+            date_iso = f"{ymd[:4]}-{ymd[4:6]}-{ymd[6:8]}"
+            days_map[date_iso] = {
+                "date": date_iso,
                 "mealType": str(chosen.get("MMEAL_SC_NM", "중식")).strip() or "중식",
                 "calories": str(chosen.get("CAL_INFO", "")).strip(),
                 "dishes": dishes,
             }
-            return result, "live", f"{target.strftime('%Y-%m-%d')} NEIS 급식 연동"
-        except Exception as exc:
-            last_reason = f"NEIS 호출 실패 ({exc})"
-            break
 
-    return fallback, "fallback", last_reason
+        if not days_map:
+            return fallback, "fallback", "급식 데이터 없음"
+
+        first_key = sorted(days_map.keys())[0]
+        first_entry = days_map[first_key]
+        date_label = first_entry["date"]
+        if first_key != today.strftime("%Y-%m-%d"):
+            date_label = f"{date_label} (예정)"
+
+        result = {
+            "date": date_label,
+            "mealType": first_entry["mealType"],
+            "calories": first_entry["calories"],
+            "dishes": first_entry["dishes"],
+            "days": days_map,
+        }
+        return result, "live", f"{first_key} 외 {len(days_map)}일치 NEIS 급식 연동"
+    except Exception as exc:
+        return fallback, "fallback", f"NEIS 호출 실패 ({exc})"
 
 
 def fetch_schedule(cfg: Dict[str, Any], env: Dict[str, str]) -> Tuple[Any, str, str]:
