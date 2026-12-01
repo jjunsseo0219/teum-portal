@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-12-01 10:27:09 KST",
+  "checkedAt": "2026-12-01 18:47:32 KST",
   "school": "서전고등학교",
   "week": "26-11-30 ~ 26-12-05",
-  "comciUpdatedAt": "수정일: 2026-11-30 10:46:17",
+  "comciUpdatedAt": "수정일: 2026-12-01 16:24:35",
   "classesChecked": 30,
-  "mismatchCount": 32,
-  "appliedCount": 32,
+  "mismatchCount": 41,
+  "appliedCount": 41,
   "mismatches": [
     {
       "classKey": "1-1",
@@ -19,11 +19,29 @@
     {
       "classKey": "1-10",
       "day": "금",
-      "period": 6,
-      "neis": "-",
+      "period": 2,
+      "neis": "한국사2",
       "comciRaw": "창체",
       "resolved": "창체",
-      "changedFlag": false
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-10",
+      "day": "금",
+      "period": 6,
+      "neis": "-",
+      "comciRaw": "한국2",
+      "resolved": "한국사2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-2",
+      "day": "수",
+      "period": 2,
+      "neis": "통합사회2",
+      "comciRaw": "통과2",
+      "resolved": "통합과학2",
+      "changedFlag": true
     },
     {
       "classKey": "1-2",
@@ -32,6 +50,15 @@
       "neis": "[보강]공통수학2",
       "comciRaw": "수학2",
       "resolved": "공통수학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-2",
+      "day": "금",
+      "period": 4,
+      "neis": "통합과학2",
+      "comciRaw": "통사2",
+      "resolved": "통합사회2",
       "changedFlag": true
     },
     {
@@ -62,6 +89,42 @@
       "changedFlag": false
     },
     {
+      "classKey": "1-4",
+      "day": "수",
+      "period": 1,
+      "neis": "통합사회2",
+      "comciRaw": "통과2",
+      "resolved": "통합과학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-4",
+      "day": "금",
+      "period": 4,
+      "neis": "통합사회2",
+      "comciRaw": "한국2",
+      "resolved": "한국사2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-4",
+      "day": "금",
+      "period": 5,
+      "neis": "한국사2",
+      "comciRaw": "통사2",
+      "resolved": "통합사회2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-4",
+      "day": "금",
+      "period": 6,
+      "neis": "통합과학2",
+      "comciRaw": "통사2",
+      "resolved": "통합사회2",
+      "changedFlag": true
+    },
+    {
       "classKey": "1-5",
       "day": "화",
       "period": 4,
@@ -78,6 +141,24 @@
       "comciRaw": "창체",
       "resolved": "창체",
       "changedFlag": false
+    },
+    {
+      "classKey": "1-6",
+      "day": "금",
+      "period": 4,
+      "neis": "한국사2",
+      "comciRaw": "수학2",
+      "resolved": "공통수학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-6",
+      "day": "금",
+      "period": 5,
+      "neis": "공통수학2",
+      "comciRaw": "한국2",
+      "resolved": "한국사2",
+      "changedFlag": true
     },
     {
       "classKey": "1-7",
