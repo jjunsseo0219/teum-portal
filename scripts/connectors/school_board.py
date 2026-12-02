@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import html as html_lib
 import re
+import time
 import urllib.request
 from typing import Any, Dict, List, Tuple
 
@@ -109,12 +110,20 @@ def fetch_school_board(cfg: Dict[str, Any], env: Dict[str, str]) -> Tuple[Any, s
             list_url,
             headers={"User-Agent": "Mozilla/5.0 (compatible; TeumPortal/3.0)"},
         )
-        try:
-            with urllib.request.urlopen(req, timeout=6.0) as resp:
-                raw_html = resp.read().decode("utf-8", errors="ignore")
-            collected.extend(_parse_board_rows(raw_html, base_url, board, limit))
-        except Exception as exc:
-            errors.append(f"{code}:{exc}")
+        last_exc: Exception | None = None
+        for attempt in range(2):
+            try:
+                with urllib.request.urlopen(req, timeout=12.0) as resp:
+                    raw_html = resp.read().decode("utf-8", errors="ignore")
+                collected.extend(_parse_board_rows(raw_html, base_url, board, limit))
+                last_exc = None
+                break
+            except Exception as exc:
+                last_exc = exc
+                if attempt == 0:
+                    time.sleep(1.0)
+        if last_exc is not None:
+            errors.append(f"{code}:{last_exc}")
 
     if not collected:
         reason = f"홈페이지 수집 실패 ({', '.join(errors)})" if errors else "수집된 게시물 없음"

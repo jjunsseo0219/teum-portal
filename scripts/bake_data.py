@@ -126,6 +126,16 @@ def bake(root_dir: Path | None = None) -> Dict[str, Any]:
     env = _load_dotenv(root)
     env["TEUM_ROOT_DIR"] = str(root)
 
+    prev_sources: Dict[str, Any] = {}
+    prev_data_path = root / "data.json"
+    if prev_data_path.exists():
+        try:
+            prev_doc = json.loads(prev_data_path.read_text(encoding="utf-8"))
+            if isinstance(prev_doc, dict) and isinstance(prev_doc.get("sources"), dict):
+                prev_sources = prev_doc["sources"]
+        except Exception:
+            prev_sources = {}
+
     baked_sources: Dict[str, Any] = {}
     sources_meta: Dict[str, Dict[str, Any]] = {}
 
@@ -149,6 +159,15 @@ def bake(root_dir: Path | None = None) -> Dict[str, Any]:
                 status = "fallback"
                 reason = f"커넥터 예외 격리: {exc}"
         duration_ms = round((time.perf_counter() - started) * 1000, 1)
+
+        if (
+            status == "fallback"
+            and ctype in ("school_board", "neis_meal", "neis_schedule", "neis_timetable")
+            and not data
+            and prev_sources.get(key)
+        ):
+            data = prev_sources[key]
+            reason = f"{reason} (이전 캐시 유지)"
 
         baked_sources[key] = data
         sources_meta[key] = {
