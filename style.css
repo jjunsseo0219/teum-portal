@@ -5,16 +5,16 @@
   --accent: light-dark(var(--accent-light), var(--accent-dark));
   --accent-fg: light-dark(#FFFFFF, #FFFFFF);
   --accent-weak: light-dark(rgba(0, 122, 255, 0.12), rgba(10, 132, 255, 0.2));
-  --bg: light-dark(#EEF3FA, #0B0F19);
-  --surface: light-dark(rgba(255, 255, 255, 0.72), rgba(26, 32, 48, 0.68));
-  --surface-solid: light-dark(#FFFFFF, #161C2C);
-  --surface-subtle: light-dark(rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.06));
-  --text: light-dark(#111827, #F8FAFC);
-  --text-muted: light-dark(#64748B, #94A3B8);
-  --border: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.12));
+  --bg: light-dark(#EEF3FA, #050507);
+  --surface: light-dark(rgba(255, 255, 255, 0.72), rgba(28, 28, 32, 0.76));
+  --surface-solid: light-dark(#FFFFFF, #141416);
+  --surface-subtle: light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.07));
+  --text: light-dark(#111827, #F5F5F7);
+  --text-muted: light-dark(#64748B, #8E8E93);
+  --border: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.09));
   --border-hairline: light-dark(rgba(15, 23, 42, 0.06), rgba(255, 255, 255, 0.08));
-  --chip-bg: light-dark(rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.08));
-  --shadow: light-dark(0 12px 32px rgba(15, 23, 42, 0.06), 0 16px 36px rgba(0, 0, 0, 0.36));
+  --chip-bg: light-dark(rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.09));
+  --shadow: 0 12px 32px light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.55));
   --warn-bg: light-dark(rgba(255, 59, 48, 0.1), rgba(255, 69, 58, 0.16));
   --warn-text: light-dark(#FF3B30, #FF453A);
   --live-bg: light-dark(rgba(0, 122, 255, 0.1), rgba(10, 132, 255, 0.18));
@@ -4347,18 +4347,10 @@ dialog.sheet[open]:where(:not([data-closing])) {
 
 html, body {
   background-color: var(--bg);
-  background-image: light-dark(
-    radial-gradient(at 15% 10%, rgba(186, 214, 255, 0.55) 0px, transparent 52%),
-    radial-gradient(at 15% 10%, rgba(30, 58, 138, 0.35) 0px, transparent 52%)
-  ),
-  light-dark(
-    radial-gradient(at 88% 18%, rgba(216, 208, 255, 0.45) 0px, transparent 48%),
-    radial-gradient(at 88% 18%, rgba(67, 56, 202, 0.28) 0px, transparent 48%)
-  ),
-  light-dark(
-    linear-gradient(180deg, #F3F6FB 0%, #E7EFF9 55%, #EFF3FA 100%),
-    linear-gradient(180deg, #0B0F19 0%, #101728 55%, #131B2E 100%)
-  );
+  background-image:
+    radial-gradient(at 15% 10%, light-dark(rgba(186, 214, 255, 0.55), rgba(56, 189, 248, 0.08)) 0px, transparent 52%),
+    radial-gradient(at 88% 18%, light-dark(rgba(216, 208, 255, 0.45), rgba(255, 255, 255, 0.04)) 0px, transparent 48%),
+    linear-gradient(180deg, light-dark(#F3F6FB, #050507) 0%, light-dark(#E7EFF9, #0B0B0E) 55%, light-dark(#EFF3FA, #08080A) 100%);
   background-attachment: fixed;
 }
 
@@ -4462,14 +4454,11 @@ html, body {
   height: 64px;
   padding: 6px 10px;
   border-radius: 9999px;
-  background: light-dark(rgba(255, 255, 255, 0.78), rgba(22, 28, 44, 0.78));
+  background: light-dark(rgba(255, 255, 255, 0.78), rgba(24, 24, 27, 0.84));
   backdrop-filter: blur(28px) saturate(190%);
   -webkit-backdrop-filter: blur(28px) saturate(190%);
   border: 1px solid var(--border);
-  box-shadow: light-dark(
-    0 12px 32px rgba(15, 23, 42, 0.1),
-    0 16px 40px rgba(0, 0, 0, 0.45)
-  );
+  box-shadow: 0 14px 36px light-dark(rgba(15, 23, 42, 0.1), rgba(0, 0, 0, 0.65));
 }
 
 .nav-btn {
@@ -4492,7 +4481,7 @@ dialog.sheet::backdrop {
 }
 
 dialog.sheet .sheet-inner {
-  background: light-dark(rgba(255, 255, 255, 0.88), rgba(20, 26, 40, 0.9));
+  background: light-dark(rgba(255, 255, 255, 0.88), rgba(20, 20, 23, 0.92));
   backdrop-filter: blur(32px) saturate(180%);
   -webkit-backdrop-filter: blur(32px) saturate(180%);
   border: 1px solid var(--border);
