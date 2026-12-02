@@ -945,6 +945,11 @@
   wireSheetDialog(fullSheet, document.getElementById('fullCloseBtn'));
 
   function openHalfSheet(kicker, title, bodyNode) {
+    if (fullSheet.open) {
+      fullSheet.removeAttribute('data-closing');
+      fullSheet.close();
+    }
+    halfSheet.removeAttribute('data-closing');
     document.getElementById('halfKicker').textContent = kicker || '';
     document.getElementById('halfTitle').textContent = title || '빠른 확인';
     const bodyEl = document.getElementById('halfBody');
@@ -953,6 +958,7 @@
     } else {
       bodyEl.replaceChildren(bodyNode);
     }
+    bodyEl.scrollTop = 0;
     if (!halfSheet.open) halfSheet.showModal();
   }
 
@@ -973,16 +979,11 @@
       ? bodyNode
       : () => (typeof bodyNode === 'string' ? el('div', null, bodyNode) : bodyNode);
 
-    if (isDesktopLayout()) {
-      state.inlineDetail = {
-        kicker: kicker || '',
-        title: title || '상세 보기',
-        renderBody: renderFn
-      };
-      renderFeed();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
+    if (halfSheet.open) {
+      halfSheet.removeAttribute('data-closing');
+      halfSheet.close();
     }
+    fullSheet.removeAttribute('data-closing');
 
     document.getElementById('fullKicker').textContent = kicker || '';
     document.getElementById('fullTitle').textContent = title || '상세 보기';
@@ -993,6 +994,7 @@
     } else {
       bodyEl.replaceChildren(rendered);
     }
+    bodyEl.scrollTop = 0;
     if (!fullSheet.open) fullSheet.showModal();
   }
 
