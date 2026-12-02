@@ -5,8 +5,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F4F5F7",
-  "theme_color": "#257A54",
+  "background_color": "#EEF3FA",
+  "theme_color": "#007AFF",
   "lang": "ko",
   "description": "서전고 오늘 급식 · 시간표 · 일정 · 학교 공지",
   "icons": [
