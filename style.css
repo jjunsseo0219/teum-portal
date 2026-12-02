@@ -4589,6 +4589,7 @@ dialog.sheet .sheet-inner {
   dialog.sheet.is-full {
     position: fixed;
     inset: var(--drawer-gap) var(--drawer-gap) var(--drawer-gap) auto;
+    z-index: 50;
     margin: 0;
     width: var(--drawer-w);
     max-width: calc(100vw - var(--drawer-gap) * 2);
@@ -4616,7 +4617,7 @@ dialog.sheet .sheet-inner {
     opacity: 1;
     @starting-style { opacity: 0; }
     &::backdrop {
-      background-color: light-dark(rgba(15, 23, 42, 0.08), rgba(0, 0, 0, 0.28));
+      background-color: transparent;
       @starting-style { background-color: transparent; }
     }
   }
