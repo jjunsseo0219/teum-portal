@@ -4570,6 +4570,10 @@ dialog.sheet .sheet-inner {
     --drawer-push: calc(var(--drawer-w) + var(--drawer-gap) + 12px);
   }
 
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     overflow-x: clip;
     padding-right: 0;
