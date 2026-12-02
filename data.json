@@ -1,8 +1,8 @@
 {
   "config": {
-    "siteTitle": "틈.",
+    "siteTitle": "틈",
     "schoolName": "서전고",
-    "accentColor": "#257A54",
+    "accentColor": "#007AFF",
     "liveBarText": "점심시간까지 카운트다운 · 서전고 일상 허브",
     "tabs": {
       "home": [
@@ -143,105 +143,56 @@
   },
   "sources": {
     "neis_meal": {
-      "date": "2026-12-02",
+      "date": "2026-12-03",
       "mealType": "중식",
-      "calories": "703.0 Kcal",
+      "calories": "830.9 Kcal",
       "dishes": [
         {
-          "name": "밥(자율)",
-          "allergens": []
-        },
-        {
-          "name": "쌀국수",
+          "name": "혼합잡곡밥",
           "allergens": [
-            5,
-            6,
-            15,
-            16,
-            18
+            5
           ]
         },
         {
-          "name": "양상추사과샐러드+키위드레싱",
-          "allergens": [
-            1,
-            2,
-            5,
-            6,
-            13
-          ]
-        },
-        {
-          "name": "지파이+볼케이노소스",
+          "name": "쇠고기무국",
           "allergens": [
             5,
             6,
-            15,
             16
           ]
         },
         {
-          "name": "배추김치",
+          "name": "멸치견과류볶음",
+          "allergens": [
+            4,
+            5,
+            6,
+            13,
+            14
+          ]
+        },
+        {
+          "name": "치즈닭갈비",
+          "allergens": [
+            2,
+            5,
+            6,
+            13,
+            15
+          ]
+        },
+        {
+          "name": "파김치",
           "allergens": [
             9
           ]
         },
         {
-          "name": "리치에이드",
+          "name": "파인애플(생과)",
           "allergens": []
         }
       ],
       "days": {
-        "2026-12-02": {
-          "date": "2026-12-02",
-          "mealType": "중식",
-          "calories": "703.0 Kcal",
-          "dishes": [
-            {
-              "name": "밥(자율)",
-              "allergens": []
-            },
-            {
-              "name": "쌀국수",
-              "allergens": [
-                5,
-                6,
-                15,
-                16,
-                18
-              ]
-            },
-            {
-              "name": "양상추사과샐러드+키위드레싱",
-              "allergens": [
-                1,
-                2,
-                5,
-                6,
-                13
-              ]
-            },
-            {
-              "name": "지파이+볼케이노소스",
-              "allergens": [
-                5,
-                6,
-                15,
-                16
-              ]
-            },
-            {
-              "name": "배추김치",
-              "allergens": [
-                9
-              ]
-            },
-            {
-              "name": "리치에이드",
-              "allergens": []
-            }
-          ]
-        },
         "2026-12-03": {
           "date": "2026-12-03",
           "mealType": "중식",
@@ -453,6 +404,63 @@
                 15,
                 16,
                 18
+              ]
+            }
+          ]
+        },
+        "2026-12-09": {
+          "date": "2026-12-09",
+          "mealType": "중식",
+          "calories": "543.8 Kcal",
+          "dishes": [
+            {
+              "name": "김치볶음밥(햄)",
+              "allergens": [
+                1,
+                2,
+                5,
+                6,
+                9,
+                10,
+                13,
+                15,
+                16
+              ]
+            },
+            {
+              "name": "달걀파국",
+              "allergens": [
+                1,
+                5,
+                6
+              ]
+            },
+            {
+              "name": "세발나물무침",
+              "allergens": []
+            },
+            {
+              "name": "오꼬노미야끼",
+              "allergens": [
+                1,
+                5,
+                6,
+                10,
+                13,
+                17
+              ]
+            },
+            {
+              "name": "깍두기",
+              "allergens": [
+                9
+              ]
+            },
+            {
+              "name": "제주감귤주스120",
+              "allergens": [
+                2,
+                13
               ]
             }
           ]
@@ -1608,6 +1616,46 @@
     },
     "archive_posts": [
       {
+        "id": "school-M010503-5896255",
+        "date": "2026-12-02",
+        "dept": "서전고 가정통신문",
+        "title": "2026학년도 겨울학기 공동교육과정 수강신청 안내 가정통신문",
+        "excerpt": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5896255",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-02"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
         "id": "school-M010501-5895191",
         "date": "2026-12-01",
         "dept": "서전고 공지사항",
@@ -1802,46 +1850,6 @@
             {
               "label": "첨부파일",
               "value": "있음 (원문에서 다운로드)"
-            }
-          ],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010503-5891839",
-        "date": "2026-11-26",
-        "dept": "서전고 가정통신문",
-        "title": "교육재정 상생안 공감 확산을 위한 가정통신문",
-        "excerpt": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "forest",
-        "thumbIcon": "가정",
-        "tags": [
-          "#가정통신문"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5891839",
-        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
-        "article": {
-          "sections": [
-            {
-              "heading": "공식 게시판 안내",
-              "body": "서전고등학교 공식 홈페이지 [가정통신문]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
-            }
-          ],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 가정통신문"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-11-26"
-            },
-            {
-              "label": "첨부파일",
-              "value": "없음"
             }
           ],
           "attachment": ""
@@ -2016,6 +2024,46 @@
     },
     "school_notices": [
       {
+        "id": "school-M010503-5896255",
+        "date": "2026-12-02",
+        "dept": "서전고 가정통신문",
+        "title": "2026학년도 겨울학기 공동교육과정 수강신청 안내 가정통신문",
+        "excerpt": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5896255",
+        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
+        "article": {
+          "sections": [
+            {
+              "heading": "공식 게시판 안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
+            }
+          ],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-02"
+            },
+            {
+              "label": "첨부파일",
+              "value": "있음 (원문에서 다운로드)"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
         "id": "school-M010501-5895191",
         "date": "2026-12-01",
         "dept": "서전고 공지사항",
@@ -2210,46 +2258,6 @@
             {
               "label": "첨부파일",
               "value": "있음 (원문에서 다운로드)"
-            }
-          ],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010503-5891839",
-        "date": "2026-11-26",
-        "dept": "서전고 가정통신문",
-        "title": "교육재정 상생안 공감 확산을 위한 가정통신문",
-        "excerpt": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "forest",
-        "thumbIcon": "가정",
-        "tags": [
-          "#가정통신문"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5891839",
-        "ctaLabel": "서전고 홈페이지 원문 · 첨부파일 보기 ↗",
-        "article": {
-          "sections": [
-            {
-              "heading": "공식 게시판 안내",
-              "body": "서전고등학교 공식 홈페이지 [가정통신문]에서 자동 수집된 게시물입니다.\n원문 본문과 첨부파일(HWP·PDF)은 아래 공식 링크에서 바로 열람할 수 있습니다."
-            }
-          ],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 가정통신문"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-11-26"
-            },
-            {
-              "label": "첨부파일",
-              "value": "없음"
             }
           ],
           "attachment": ""
@@ -2483,6 +2491,20 @@
     ],
     "forest_all": [
       {
+        "id": "notice-school-M010503-5896255",
+        "type": "notice",
+        "date": "2026-12-02",
+        "term": "10대 (2026)",
+        "dept": "서전고 가정통신문",
+        "title": "2026학년도 겨울학기 공동교육과정 수강신청 안내 가정통신문",
+        "tags": [
+          "#가정통신문"
+        ],
+        "detail": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
+        "linkedPostId": "school-M010503-5896255",
+        "attachment": ""
+      },
+      {
         "id": "notice-school-M010501-5895191",
         "type": "notice",
         "date": "2026-12-01",
@@ -2550,20 +2572,6 @@
         ],
         "detail": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
         "linkedPostId": "school-M010503-5892662",
-        "attachment": ""
-      },
-      {
-        "id": "notice-school-M010503-5891839",
-        "type": "notice",
-        "date": "2026-11-26",
-        "term": "10대 (2026)",
-        "dept": "서전고 가정통신문",
-        "title": "교육재정 상생안 공감 확산을 위한 가정통신문",
-        "tags": [
-          "#가정통신문"
-        ],
-        "detail": "서전고 공식 홈페이지 가정통신문에 등록된 게시물입니다. 아래 버튼에서 원문과 첨부파일을 바로 확인할 수 있습니다.",
-        "linkedPostId": "school-M010503-5891839",
         "attachment": ""
       },
       {
@@ -3077,7 +3085,7 @@
     }
   },
   "_meta": {
-    "bakedAt": "2026-12-02 06:51:50 KST",
+    "bakedAt": "2026-12-03 01:37:28 KST",
     "archiveFiles": [
       "data/archive_2025.json",
       "data/archive_2026.json"
@@ -3087,22 +3095,22 @@
         "type": "neis_meal",
         "label": "NEIS 서전고 급식",
         "status": "live",
-        "reason": "2026-12-02 외 5일치 NEIS 급식 연동",
-        "durationMs": 1923.7
+        "reason": "2026-12-03 외 5일치 NEIS 급식 연동",
+        "durationMs": 2530.2
       },
       "neis_schedule": {
         "type": "neis_schedule",
         "label": "NEIS 학사일정",
         "status": "live",
         "reason": "202612~202701 학사일정 8건 연동",
-        "durationMs": 1652.1
+        "durationMs": 1931.6
       },
       "timetable": {
         "type": "neis_timetable",
         "label": "NEIS 서전고 주간 시간표",
         "status": "live",
         "reason": "20261130~20261204 NEIS 시간표 30개 반 연동 · 컴시간 대조 41건 보정",
-        "durationMs": 1710.1
+        "durationMs": 2435.8
       },
       "archive_posts": {
         "type": "notion_db",
@@ -3137,7 +3145,7 @@
         "label": "서전고 홈페이지 공지·가정통신문",
         "status": "live",
         "reason": "서전고 홈페이지 10건 자동 수집",
-        "durationMs": 2886.2
+        "durationMs": 3465.6
       },
       "study_links": {
         "type": "static",
