@@ -1806,9 +1806,6 @@
       document.documentElement.style.setProperty('--accent', accent);
       document.documentElement.style.setProperty('--accent-weak', `color-mix(in srgb, ${accent} 14%, transparent)`);
     }
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.content = accent;
-
     const brandEl = document.getElementById('brandTitle');
     const classEl = document.getElementById('schoolClassPill');
     const clockEl = document.getElementById('liveClockPill');
