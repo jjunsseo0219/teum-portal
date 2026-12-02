@@ -8,13 +8,12 @@
   --bg: light-dark(#EEF3FA, #050507);
   --surface: light-dark(rgba(255, 255, 255, 0.72), rgba(28, 28, 32, 0.76));
   --surface-solid: light-dark(#FFFFFF, #141416);
-  --surface-subtle: light-dark(rgba(15, 23, 42, 0.055), rgba(255, 255, 255, 0.08));
+  --surface-subtle: light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.07));
   --text: light-dark(#111827, #F5F5F7);
   --text-muted: light-dark(#64748B, #8E8E93);
-  --border: light-dark(rgba(15, 23, 42, 0.10), rgba(255, 255, 255, 0.12));
-  --glass-border: light-dark(rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.10));
-  --border-hairline: light-dark(rgba(15, 23, 42, 0.08), rgba(255, 255, 255, 0.10));
-  --chip-bg: light-dark(rgba(15, 23, 42, 0.06), rgba(255, 255, 255, 0.10));
+  --border: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.09));
+  --border-hairline: light-dark(rgba(15, 23, 42, 0.06), rgba(255, 255, 255, 0.08));
+  --chip-bg: light-dark(rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.09));
   --shadow: 0 12px 32px light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.55));
   --warn-bg: light-dark(rgba(255, 59, 48, 0.1), rgba(255, 69, 58, 0.16));
   --warn-text: light-dark(#FF3B30, #FF453A);
@@ -4420,7 +4419,7 @@ html, body {
   background: var(--surface);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: 26px;
   box-shadow: var(--shadow);
 }
@@ -4458,7 +4457,7 @@ html, body {
   background: light-dark(rgba(255, 255, 255, 0.78), rgba(24, 24, 27, 0.84));
   backdrop-filter: blur(28px) saturate(190%);
   -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   box-shadow: 0 14px 36px light-dark(rgba(15, 23, 42, 0.1), rgba(0, 0, 0, 0.65));
 }
 
@@ -4485,7 +4484,7 @@ dialog.sheet .sheet-inner {
   background: light-dark(rgba(255, 255, 255, 0.88), rgba(20, 20, 23, 0.92));
   backdrop-filter: blur(32px) saturate(180%);
   -webkit-backdrop-filter: blur(32px) saturate(180%);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: 28px 28px 0 0;
   box-shadow: var(--shadow);
 }
