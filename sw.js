@@ -1,4 +1,4 @@
-const CACHE_NAME = 'teum-shell-v42';
+const CACHE_NAME = 'teum-shell-v43';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const SHELL_ASSETS = [
   './sync-config.js',
   './sync.js',
   './schedule.js',
+  './clubs.js',
   './app.js',
   './manifest.json',
   './assets/icons/icon-192.png?v=2',

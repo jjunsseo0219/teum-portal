@@ -23,7 +23,16 @@
     bookmarks: [],
     likes: {},
     personalTasks: [...DEFAULT_SEED_TASKS],
-    explore: { query: '', month: 'all', tag: '전체' },
+    explore: {
+      query: '',
+      month: 'all',
+      tag: '전체',
+      subTab: 'posts',
+      clubCategory: '전체',
+      clubQuery: '',
+      clubRecruitOnly: false
+    },
+    clubOverrides: {},
     forest: { query: '', year: 'all', month: 'all', dept: 'all', type: 'all' },
     inlineDetail: null,
     homeEditMode: false,
@@ -498,18 +507,21 @@
       toast.setAttribute('role', 'status');
       document.body.appendChild(toast);
     }
-    toast.replaceChildren(
-      el('span', { className: 'teum-toast-msg' }, message),
-      onUndo ? el('button', {
-        type: 'button',
-        className: 'teum-toast-undo',
-        onClick: () => {
-          if (toastTimer) clearTimeout(toastTimer);
-          toast.classList.remove('is-visible');
-          onUndo();
-        }
-      }, '실행 취소') : null
-    );
+    const toastChildren = [el('span', { className: 'teum-toast-msg' }, message)];
+    if (onUndo) {
+      toastChildren.push(
+        el('button', {
+          type: 'button',
+          className: 'teum-toast-undo',
+          onClick: () => {
+            if (toastTimer) clearTimeout(toastTimer);
+            toast.classList.remove('is-visible');
+            onUndo();
+          }
+        }, '실행 취소')
+      );
+    }
+    toast.replaceChildren(...toastChildren);
     toast.classList.add('is-visible');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
@@ -544,6 +556,33 @@
     }
     savePersonalTasks();
     renderFeed();
+  }
+
+  function addClubEventToSchedule(club, ev) {
+    const title = String(ev?.title || '').trim() || '동아리 일정';
+    const dueDate = String(ev?.date || '').trim();
+    const taskId = `club-${club.id}-${title}-${dueDate}`;
+    if (hasTaskId(taskId)) {
+      showUndoToast('이미 내 일정에 담겨 있습니다.');
+      return;
+    }
+    state.personalTasks = [
+      {
+        id: taskId,
+        title: `[${club.name}] ${title}`,
+        dueDate: /^\d{4}-\d{2}-\d{2}$/.test(dueDate) ? dueDate : '',
+        subject: club.name,
+        category: '동아리',
+        memo: String(ev?.note || ''),
+        source: `서전고 동아리 · ${club.name}`,
+        done: false,
+        status: 'todo'
+      },
+      ...state.personalTasks
+    ];
+    savePersonalTasks();
+    renderFeed();
+    showUndoToast(`${club.name} 일정을 내 일정에 담았습니다.`);
   }
 
   function toggleTaskDone(id) {
@@ -1852,8 +1891,55 @@
     return tokens.every((tk) => text.includes(tk));
   }
 
-  // --- Built-in Explore Tab: Editorial Blog Archive ---
+  function getClubsCtx() {
+    const baseClubs = Array.isArray(state.data.sources?.clubs) ? state.data.sources.clubs : [];
+    const clubOverrides = (window.TEUM_SYNC && typeof window.TEUM_SYNC.getClubOverrides === 'function')
+      ? window.TEUM_SYNC.getClubOverrides()
+      : (state.clubOverrides || {});
+    return {
+      baseClubs,
+      clubOverrides,
+      exploreState: state.explore,
+      openFullSheet,
+      closeFullDetail,
+      showToast: (msg) => showUndoToast(msg),
+      canEditClub: (clubId) => Boolean(isAdminPreview || (window.TEUM_SYNC && typeof window.TEUM_SYNC.canEditClub === 'function' && window.TEUM_SYNC.canEditClub(clubId))),
+      addClubEventToSchedule
+    };
+  }
+
+  // --- Built-in Explore Tab: Editorial Blog Archive & 49 Clubs ---
   function renderExploreArchive(container) {
+    const baseClubs = Array.isArray(state.data.sources?.clubs) ? state.data.sources.clubs : [];
+    const segBar = el('div', { className: 'explore-seg-bar', role: 'tablist', 'aria-label': '탐색 영역 전환' },
+      el('button', {
+        type: 'button',
+        role: 'tab',
+        className: `explore-seg-btn ${state.explore.subTab !== 'clubs' ? 'is-active' : ''}`.trim(),
+        'aria-selected': state.explore.subTab !== 'clubs' ? 'true' : 'false',
+        onClick: () => {
+          state.explore.subTab = 'posts';
+          renderFeed();
+        }
+      }, '소식 · 공지'),
+      el('button', {
+        type: 'button',
+        role: 'tab',
+        className: `explore-seg-btn ${state.explore.subTab === 'clubs' ? 'is-active' : ''}`.trim(),
+        'aria-selected': state.explore.subTab === 'clubs' ? 'true' : 'false',
+        onClick: () => {
+          state.explore.subTab = 'clubs';
+          renderFeed();
+        }
+      }, `동아리 (${baseClubs.length || 49})`)
+    );
+    container.appendChild(segBar);
+
+    if (state.explore.subTab === 'clubs' && window.TEUM_CLUBS) {
+      window.TEUM_CLUBS.renderClubsView(container, getClubsCtx());
+      return;
+    }
+
     const posts = Array.isArray(state.data.sources?.archive_posts) ? state.data.sources.archive_posts : [];
     const months = Array.from(new Set(posts.map((p) => String(p.date || '').slice(0, 7)).filter((m) => /^\d{4}-\d{2}$/.test(m)))).sort().reverse();
     const tagCounts = new Map();
@@ -3539,10 +3625,26 @@
       },
       onPublicUpdate: (overrides) => {
         applyPublicOverrides(overrides);
+      },
+      onClubsUpdate: (overrides) => {
+        state.clubOverrides = overrides || {};
+        if (state.tab === 'explore' && state.explore.subTab === 'clubs') renderFeed();
       }
     });
   }
   renderHeader();
   renderFeed();
   syncServerStateIfAvailable();
+
+  const initialClubParam = new URLSearchParams(window.location.search).get('club');
+  if (initialClubParam && window.TEUM_CLUBS) {
+    const cCtx = getClubsCtx();
+    const mergedClubs = window.TEUM_CLUBS.mergeClubs(cCtx.baseClubs, cCtx.clubOverrides);
+    const matchedClub = mergedClubs.find((c) => c.id === initialClubParam);
+    if (matchedClub) {
+      state.explore.subTab = 'clubs';
+      switchTab('explore');
+      window.TEUM_CLUBS.openClubDetailDrawer(matchedClub, cCtx);
+    }
+  }
 })();

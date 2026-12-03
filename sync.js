@@ -7,6 +7,7 @@
   const DEVICE_ID_KEY = 'teum_sync_device_v1';
   const LAST_SYNC_KEY = 'teum_sync_last_at_v1';
   const ADMIN_HINT_KEY = 'teum_admin_hint_v1';
+  const CLUB_HINT_KEY = 'teum_club_auth_hint_v1';
   const CHANNEL_NAME = 'teum-sync-v1';
   const SNAPSHOT_HASH_PREFIX = '#teum-snap=';
   const PUSH_DEBOUNCE_MS = 450;
@@ -15,7 +16,8 @@
     getSnapshot: () => ({}),
     applySnapshot: () => {},
     onStatusChange: () => {},
-    onPublicUpdate: () => {}
+    onPublicUpdate: () => {},
+    onClubsUpdate: () => {}
   };
 
   let deviceId = '';
@@ -29,11 +31,15 @@
   let pushTimer = null;
   let unsubscribeRemote = null;
   let unsubscribePublic = null;
+  let unsubscribeClubs = null;
   let channel = null;
   let firebaseApp = null;
   let firestoreCtx = null;
   let authCtx = null;
   let adminActive = false;
+  let activeClubId = '';
+  let clubOverrides = {};
+  let authListenerBound = false;
   let publicOverrides = {
     posts: [],
     deletedPostIds: [],
@@ -232,10 +238,24 @@
       mode: isCloudConfigured() ? 'cloud' : 'local-only',
       cloudConfigured: isCloudConfigured(),
       adminActive,
+      activeClubId,
       lastSyncedAt,
       message: statusMessage,
       deviceId
     };
+  }
+
+  function isValidClubId(clubId) {
+    return typeof clubId === 'string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(clubId);
+  }
+
+  function getClubsCollectionName() {
+    const cfg = window.TEUM_SYNC_CONFIG || {};
+    return String(cfg.clubsCollection || 'teum_clubs').trim() || 'teum_clubs';
+  }
+
+  function getClubEmail(clubId) {
+    return `club.${clubId}@teum.seojeon`;
   }
 
   function normalizePublicDoc(data) {
@@ -269,26 +289,61 @@
     } catch (e) {}
   }
 
-  async function restoreAdminIfHinted() {
-    if (!isCloudConfigured()) return;
+  async function subscribeClubs() {
+    if (!isCloudConfigured() || unsubscribeClubs) return;
+    try {
+      const { db, fs } = await ensureFirestore();
+      const colRef = fs.collection(db, getClubsCollectionName());
+      unsubscribeClubs = fs.onSnapshot(
+        colRef,
+        (snap) => {
+          const next = {};
+          snap.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && typeof data === 'object') {
+              next[docSnap.id] = data;
+            }
+          });
+          clubOverrides = next;
+          try {
+            callbacks.onClubsUpdate(clubOverrides);
+          } catch (e) {}
+        },
+        () => {}
+      );
+    } catch (e) {}
+  }
+
+  async function restoreAuthIfHinted() {
+    if (!isCloudConfigured() || authListenerBound) return;
     let hinted = false;
     try {
-      hinted = localStorage.getItem(ADMIN_HINT_KEY) === '1';
+      hinted = localStorage.getItem(ADMIN_HINT_KEY) === '1' || Boolean(localStorage.getItem(CLUB_HINT_KEY));
     } catch (e) {}
     if (!hinted) return;
     try {
+      authListenerBound = true;
       const { auth, fa } = await ensureAuth();
       fa.onAuthStateChanged(auth, (user) => {
-        const nextActive = Boolean(user);
-        if (nextActive !== adminActive) {
-          adminActive = nextActive;
-          if (!nextActive) {
+        const email = String(user && user.email ? user.email : '').trim().toLowerCase();
+        const isAdminEmail = Boolean(user && email === getAdminEmail().toLowerCase());
+        const clubMatch = !isAdminEmail && user ? email.match(/^club\.([a-z0-9-]+)@teum\.seojeon$/) : null;
+        const nextClubId = clubMatch && isValidClubId(clubMatch[1]) ? clubMatch[1] : '';
+        if (isAdminEmail !== adminActive || nextClubId !== activeClubId) {
+          adminActive = isAdminEmail;
+          activeClubId = nextClubId;
+          if (!isAdminEmail) {
             try { localStorage.removeItem(ADMIN_HINT_KEY); } catch (e) {}
+          }
+          if (!nextClubId) {
+            try { localStorage.removeItem(CLUB_HINT_KEY); } catch (e) {}
           }
           emitStatus();
         }
       });
-    } catch (e) {}
+    } catch (e) {
+      authListenerBound = false;
+    }
   }
 
   async function activateAdmin(raw) {
@@ -303,8 +358,10 @@
       const { auth, fa } = await ensureAuth();
       await fa.signInWithEmailAndPassword(auth, getAdminEmail(), adminCode);
       adminActive = true;
+      activeClubId = '';
       try {
         localStorage.setItem(ADMIN_HINT_KEY, '1');
+        localStorage.removeItem(CLUB_HINT_KEY);
       } catch (e) {}
       emitStatus();
       return { ok: true, admin: true };
@@ -315,8 +372,10 @@
 
   async function signOutAdmin() {
     adminActive = false;
+    activeClubId = '';
     try {
       localStorage.removeItem(ADMIN_HINT_KEY);
+      localStorage.removeItem(CLUB_HINT_KEY);
     } catch (e) {
       console.warn('[Teum Sync] remove admin hint failed:', e);
     }
@@ -335,6 +394,130 @@
 
   function isAdminActive() {
     return adminActive;
+  }
+
+  function getActiveClubId() {
+    return activeClubId;
+  }
+
+  function getClubOverrides() {
+    return clubOverrides;
+  }
+
+  function canEditClub(clubId) {
+    return Boolean(isValidClubId(clubId) && (adminActive || activeClubId === clubId));
+  }
+
+  async function activateClub(clubId, rawCode) {
+    if (!isValidClubId(clubId)) {
+      return { ok: false, error: '올바른 동아리 식별자가 아닙니다.' };
+    }
+    const secret = String(rawCode || '').trim();
+    if (secret.length < 6) {
+      return { ok: false, error: '동아리 편집 코드는 6자 이상이어야 합니다.' };
+    }
+    if (!isCloudConfigured()) {
+      return { ok: false, error: '클라우드 연결이 설정되지 않았습니다.' };
+    }
+    try {
+      const { auth, fa } = await ensureAuth();
+      await fa.signInWithEmailAndPassword(auth, getClubEmail(clubId), secret);
+      activeClubId = clubId;
+      adminActive = false;
+      try {
+        localStorage.setItem(CLUB_HINT_KEY, clubId);
+        localStorage.removeItem(ADMIN_HINT_KEY);
+      } catch (e) {}
+      emitStatus();
+      return { ok: true, clubId };
+    } catch (err) {
+      return { ok: false, error: '동아리 편집 코드가 올바르지 않습니다.' };
+    }
+  }
+
+  async function signOutClub() {
+    activeClubId = '';
+    try {
+      localStorage.removeItem(CLUB_HINT_KEY);
+    } catch (e) {
+      console.warn('[Teum Sync] remove club hint failed:', e);
+    }
+    try {
+      if (authCtx && authCtx.auth && authCtx.fa) {
+        await authCtx.fa.signOut(authCtx.auth);
+      } else if (isCloudConfigured()) {
+        const { auth, fa } = await ensureAuth();
+        await fa.signOut(auth);
+      }
+    } catch (e) {
+      console.warn('[Teum Sync] signOutClub failed:', e);
+    }
+    emitStatus();
+  }
+
+  function sanitizeClubSavePayload(clubId, raw) {
+    const d = raw && typeof raw === 'object' ? raw : {};
+    const validHex = /^#[0-9a-fA-F]{6}$/.test(String(d.accentColor || '').trim())
+      ? String(d.accentColor).trim()
+      : '#007AFF';
+    const allowedBanner = ['mesh', 'solid', 'glass', 'image'];
+    const allowedRecruit = ['open', 'always', 'closed', 'preparing'];
+    const cleanUrl = (u) => {
+      const s = String(u || '').trim();
+      return /^https:\/\/.{1,392}$/.test(s) ? s : '';
+    };
+    return {
+      id: clubId,
+      name: String(d.name || '').trim().slice(0, 40),
+      tagline: String(d.tagline || '').trim().slice(0, 100),
+      accentColor: validHex,
+      bannerStyle: allowedBanner.includes(d.bannerStyle) ? d.bannerStyle : 'mesh',
+      bannerImageUrl: cleanUrl(d.bannerImageUrl),
+      logoEmoji: String(d.logoEmoji || '').trim().slice(0, 12),
+      logoImageUrl: cleanUrl(d.logoImageUrl),
+      recruitStatus: allowedRecruit.includes(d.recruitStatus) ? d.recruitStatus : 'preparing',
+      recruitNote: String(d.recruitNote || '').trim().slice(0, 200),
+      schedule: String(d.schedule || '').trim().slice(0, 100),
+      tags: Array.isArray(d.tags) ? d.tags.map((t) => String(t || '').trim().slice(0, 24)).filter(Boolean).slice(0, 8) : [],
+      stats: Array.isArray(d.stats)
+        ? d.stats
+            .filter((s) => s && (s.label || s.value))
+            .map((s) => ({
+              label: String(s.label || '').trim().slice(0, 24),
+              value: String(s.value || '').trim().slice(0, 24)
+            }))
+            .slice(0, 4)
+        : [],
+      blocks: Array.isArray(d.blocks) ? d.blocks.slice(0, 15) : [],
+      updatedAt: Date.now(),
+      version: 1
+    };
+  }
+
+  async function saveClubProfile(clubId, payload) {
+    if (!canEditClub(clubId)) {
+      return { ok: false, error: '해당 동아리의 편집 권한이 필요합니다.' };
+    }
+    if (!isCloudConfigured()) {
+      return { ok: false, error: '클라우드 연결이 설정되지 않았습니다.' };
+    }
+    try {
+      const { db, fs } = await ensureFirestore();
+      const docRef = fs.doc(db, getClubsCollectionName(), clubId);
+      const clean = sanitizeClubSavePayload(clubId, payload);
+      await fs.setDoc(docRef, clean);
+      clubOverrides = { ...clubOverrides, [clubId]: clean };
+      try {
+        callbacks.onClubsUpdate(clubOverrides);
+      } catch (e) {}
+      return { ok: true, data: clean };
+    } catch (err) {
+      return { ok: false, error: (err && err.message) || '저장에 실패했습니다.' };
+    }
+  }
+
+  function getClubShareUrl(clubId) {
+    return `${getBaseUrl()}?club=${encodeURIComponent(String(clubId || ''))}`;
   }
 
   function getPublicOverrides() {
@@ -644,13 +827,15 @@
       getSnapshot: (opts && opts.getSnapshot) || (() => ({})),
       applySnapshot: (opts && opts.applySnapshot) || (() => {}),
       onStatusChange: (opts && opts.onStatusChange) || (() => {}),
-      onPublicUpdate: (opts && opts.onPublicUpdate) || (() => {})
+      onPublicUpdate: (opts && opts.onPublicUpdate) || (() => {}),
+      onClubsUpdate: (opts && opts.onClubsUpdate) || (() => {})
     };
     deviceId = loadDeviceId();
     lastSyncedAt = loadLastSyncAt();
 
     subscribePublicPortal();
-    restoreAdminIfHinted();
+    subscribeClubs();
+    restoreAuthIfHinted();
 
     if ('BroadcastChannel' in window) {
       try {
@@ -709,6 +894,13 @@
     activateAdmin,
     signOutAdmin,
     isAdminActive,
+    getActiveClubId,
+    getClubOverrides,
+    canEditClub,
+    activateClub,
+    signOutClub,
+    saveClubProfile,
+    getClubShareUrl,
     getPublicOverrides,
     savePublicOverrides,
     schedulePush,

@@ -34,6 +34,26 @@ rules_version = '2';
 //   - updatedAt: number (required, > 0)
 //   - version: int (optional, must equal 1 if present)
 //
+// Collection: teum_clubs
+// Document ID: {clubId} (1..40 lowercase alphanumeric or hyphen chars, starting with [a-z0-9])
+// Publicly readable club profile & showcase page, writable by admin UID or club.{clubId}@teum.seojeon:
+//   - id: string (required, must equal clubId)
+//   - name: string (optional, length <= 40)
+//   - tagline: string (optional, length <= 100)
+//   - accentColor: string (optional, hex color ^#[0-9a-fA-F]{6}$)
+//   - bannerStyle: string (optional, one of ['mesh', 'solid', 'glass', 'image'])
+//   - bannerImageUrl: string (optional, '' or https:// URL length <= 400)
+//   - logoEmoji: string (optional, length <= 12)
+//   - logoImageUrl: string (optional, '' or https:// URL length <= 400)
+//   - recruitStatus: string (optional, one of ['open', 'always', 'closed', 'preparing'])
+//   - recruitNote: string (optional, length <= 200)
+//   - schedule: string (optional, length <= 100)
+//   - tags: list (optional, max 8 items)
+//   - stats: list (optional, max 4 items)
+//   - blocks: list (optional, max 15 items)
+//   - updatedAt: number (required, > 0)
+//   - version: int (required, must equal 1)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -45,6 +65,19 @@ service cloud.firestore {
 
     function isValidRoomId(roomId) {
       return roomId is string && roomId.matches('^[a-f0-9]{64}$');
+    }
+
+    function isValidClubId(clubId) {
+      return clubId is string && clubId.matches('^[a-z0-9][a-z0-9-]{0,39}$');
+    }
+
+    function isClubEditor(clubId) {
+      return request.auth != null && (
+        request.auth.uid == 'JTEgBNJCGTV1xqugpWdzf30ekli2' ||
+        ('email' in request.auth.token &&
+          request.auth.token.email is string &&
+          request.auth.token.email == ('club.' + clubId + '@teum.seojeon'))
+      );
     }
 
     function hasOnlyAllowedFields(data, fields) {
@@ -68,6 +101,11 @@ service cloud.firestore {
     function isValidOptionalMapSize(mapData, key, maxKeys) {
       return !(key in mapData) ||
         (mapData[key] is map && mapData[key].keys().size() <= maxKeys);
+    }
+
+    function isValidOptionalString(mapData, key, maxLen) {
+      return !(key in mapData) ||
+        (mapData[key] is string && mapData[key].size() <= maxLen);
     }
 
     // ===============================================================
@@ -157,6 +195,44 @@ service cloud.firestore {
         isValidOptionalList(data, 'deletedForestIds', 300);
     }
 
+    function isValidClubDoc(data, clubId) {
+      return hasOnlyAllowedFields(data, [
+          'id',
+          'name',
+          'tagline',
+          'accentColor',
+          'bannerStyle',
+          'bannerImageUrl',
+          'logoEmoji',
+          'logoImageUrl',
+          'recruitStatus',
+          'recruitNote',
+          'schedule',
+          'tags',
+          'stats',
+          'blocks',
+          'updatedAt',
+          'version'
+        ]) &&
+        hasRequiredFields(data, ['id', 'updatedAt', 'version']) &&
+        data.id is string && data.id == clubId &&
+        data.version is int && data.version == 1 &&
+        data.updatedAt is number && data.updatedAt > 0 &&
+        isValidOptionalString(data, 'name', 40) &&
+        isValidOptionalString(data, 'tagline', 100) &&
+        isValidOptionalString(data, 'schedule', 100) &&
+        isValidOptionalString(data, 'recruitNote', 200) &&
+        isValidOptionalString(data, 'logoEmoji', 12) &&
+        (!('accentColor' in data) || (data.accentColor is string && data.accentColor.matches('^#[0-9a-fA-F]{6}$'))) &&
+        (!('bannerStyle' in data) || (data.bannerStyle is string && data.bannerStyle in ['mesh', 'solid', 'glass', 'image'])) &&
+        (!('recruitStatus' in data) || (data.recruitStatus is string && data.recruitStatus in ['open', 'always', 'closed', 'preparing'])) &&
+        (!('bannerImageUrl' in data) || (data.bannerImageUrl is string && (data.bannerImageUrl == '' || data.bannerImageUrl.matches('^https://.{1,392}$')))) &&
+        (!('logoImageUrl' in data) || (data.logoImageUrl is string && (data.logoImageUrl == '' || data.logoImageUrl.matches('^https://.{1,392}$')))) &&
+        isValidOptionalList(data, 'tags', 8) &&
+        isValidOptionalList(data, 'stats', 4) &&
+        isValidOptionalList(data, 'blocks', 15);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -188,6 +264,19 @@ service cloud.firestore {
       allow create, update: if request.auth != null &&
         request.auth.uid == 'JTEgBNJCGTV1xqugpWdzf30ekli2' &&
         isValidPublicPortalDoc(request.resource.data);
+    }
+
+    match /teum_clubs/{clubId} {
+      // Club pages and directory are publicly readable
+      allow get, list: if true;
+
+      // Prevent remote deletion
+      allow delete: if false;
+
+      // Only the designated admin UID or the matching club editor email may create or update
+      allow create, update: if isValidClubId(clubId) &&
+        isClubEditor(clubId) &&
+        isValidClubDoc(request.resource.data, clubId);
     }
 
     // Explicit default deny for all other paths and subcollections
