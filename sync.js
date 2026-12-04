@@ -45,6 +45,8 @@
     deletedPostIds: [],
     forest: [],
     deletedForestIds: [],
+    clubs: [],
+    deletedClubIds: [],
     updatedAt: 0
   };
   let qrFactoryPromise = null;
@@ -265,6 +267,8 @@
       deletedPostIds: Array.isArray(d.deletedPostIds) ? d.deletedPostIds : [],
       forest: Array.isArray(d.forest) ? d.forest : [],
       deletedForestIds: Array.isArray(d.deletedForestIds) ? d.deletedForestIds : [],
+      clubs: Array.isArray(d.clubs) ? d.clubs : [],
+      deletedClubIds: Array.isArray(d.deletedClubIds) ? d.deletedClubIds : [],
       updatedAt: Number(d.updatedAt || 0)
     };
   }
@@ -535,10 +539,12 @@
       const { db, fs } = await ensureFirestore();
       const docRef = fs.doc(db, getPublicCollectionName(), getPublicDocId());
       const clean = {
-        posts: Array.isArray(next.posts) ? next.posts : [],
-        deletedPostIds: Array.isArray(next.deletedPostIds) ? next.deletedPostIds : [],
-        forest: Array.isArray(next.forest) ? next.forest : [],
-        deletedForestIds: Array.isArray(next.deletedForestIds) ? next.deletedForestIds : [],
+        posts: Array.isArray(next.posts) ? next.posts : (publicOverrides.posts || []),
+        deletedPostIds: Array.isArray(next.deletedPostIds) ? next.deletedPostIds : (publicOverrides.deletedPostIds || []),
+        forest: Array.isArray(next.forest) ? next.forest : (publicOverrides.forest || []),
+        deletedForestIds: Array.isArray(next.deletedForestIds) ? next.deletedForestIds : (publicOverrides.deletedForestIds || []),
+        clubs: Array.isArray(next.clubs) ? next.clubs : (publicOverrides.clubs || []),
+        deletedClubIds: Array.isArray(next.deletedClubIds) ? next.deletedClubIds : (publicOverrides.deletedClubIds || []),
         updatedAt: Date.now(),
         version: 1
       };

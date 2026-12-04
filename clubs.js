@@ -355,7 +355,36 @@
         }, canEdit ? '✏️ 내 동아리 꾸미기' : '🔐 동아리 대표 편집')
       : null;
 
-    wrap.appendChild(el('div', { className: 'club-detail-actions' }, copyBtn, qrBtn, editBtn));
+    let hideArmed = false;
+    let hideTimer = null;
+    const hideBtn = (ctx.isAdmin && !opts.previewDraft && typeof ctx.deleteClub === 'function')
+      ? el('button', {
+          type: 'button',
+          className: 'planner-mini-btn',
+          onClick: async () => {
+            if (!hideArmed) {
+              hideArmed = true;
+              hideBtn.textContent = '정말 숨길까요? (확인)';
+              hideTimer = setTimeout(() => {
+                hideArmed = false;
+                hideBtn.textContent = '폐부·숨김';
+              }, 4000);
+              return;
+            }
+            if (hideTimer) clearTimeout(hideTimer);
+            hideBtn.disabled = true;
+            const res = await ctx.deleteClub(club.id);
+            hideBtn.disabled = false;
+            if (!res || !res.ok) {
+              hideArmed = false;
+              hideBtn.textContent = '폐부·숨김';
+              if (typeof ctx.showToast === 'function') ctx.showToast((res && res.error) || '숨김 처리에 실패했습니다.');
+            }
+          }
+        }, '폐부·숨김')
+      : null;
+
+    wrap.appendChild(el('div', { className: 'club-detail-actions' }, copyBtn, qrBtn, editBtn, hideBtn));
     wrap.appendChild(qrWrap);
 
     if (Array.isArray(club.stats) && club.stats.length > 0) {
@@ -902,6 +931,98 @@
     ctx.openFullSheet(`${club.name} · 미니 페이지 빌더`, '동아리 페이지 커스텀', root);
   }
 
+  function openAddClubDrawer(ctx) {
+    const draft = {
+      name: '',
+      id: '',
+      category: '학술',
+      subCategory: '',
+      logoEmoji: '✨',
+      accentColor: '#007AFF',
+      tagline: ''
+    };
+    const msgEl = el('p', { className: 'club-builder-status' }, '');
+    const catSelect = el('select', {
+      className: 'filter-select',
+      onChange: (e) => { draft.category = e.target.value; }
+    }, ['학술', '미디어', '예체능', '실습·노작'].map((c) => el('option', { value: c }, c)));
+
+    const form = el('form', {
+      className: 'club-builder-wrap',
+      onSubmit: async (e) => {
+        e.preventDefault();
+        if (typeof ctx.createClub !== 'function') return;
+        msgEl.textContent = '새 동아리 등록 중...';
+        const res = await ctx.createClub(draft);
+        if (!res || !res.ok) {
+          msgEl.textContent = (res && res.error) || '등록에 실패했습니다.';
+          return;
+        }
+        if (typeof ctx.showToast === 'function') ctx.showToast(`${res.club.name} 동아리가 등록되었습니다.`);
+        openClubDetailDrawer(res.club, ctx);
+      }
+    },
+      el('section', { className: 'club-builder-section' },
+        el('h3', { className: 'club-block-heading' }, '새 동아리 기본 정보'),
+        makeFieldRow('동아리 이름 (필수)', el('input', {
+          type: 'text',
+          className: 'search-input',
+          required: true,
+          maxLength: 40,
+          placeholder: '예: AI 탐구랩',
+          onInput: (e) => { draft.name = e.target.value; }
+        })),
+        makeFieldRow('동아리 ID (영문 소문자·숫자·하이픈)', el('input', {
+          type: 'text',
+          className: 'search-input',
+          required: true,
+          maxLength: 40,
+          placeholder: '예: ai-lab',
+          onInput: (e) => { draft.id = e.target.value; }
+        })),
+        el('div', { className: 'club-two-col' },
+          makeFieldRow('분야', catSelect),
+          makeFieldRow('세부 분야', el('input', {
+            type: 'text',
+            className: 'search-input',
+            maxLength: 30,
+            placeholder: '예: IT·인공지능',
+            onInput: (e) => { draft.subCategory = e.target.value; }
+          }))
+        ),
+        el('div', { className: 'club-two-col' },
+          makeFieldRow('아이콘 이모지', el('input', {
+            type: 'text',
+            className: 'search-input',
+            maxLength: 8,
+            value: draft.logoEmoji,
+            onInput: (e) => { draft.logoEmoji = e.target.value; }
+          })),
+          makeFieldRow('대표 컬러', el('input', {
+            type: 'color',
+            className: 'club-color-picker',
+            value: draft.accentColor,
+            onInput: (e) => { draft.accentColor = e.target.value; }
+          }))
+        ),
+        makeFieldRow('한 줄 소개', el('input', {
+          type: 'text',
+          className: 'search-input',
+          maxLength: 100,
+          placeholder: '예: 인공지능과 데이터 프로젝트를 함께 연구합니다',
+          onInput: (e) => { draft.tagline = e.target.value; }
+        })),
+        el('p', { className: 'card-subtitle' }, '저장 즉시 전교생 목록에 반영됩니다. 동아리 대표가 직접 편집 코드를 쓰려면 Firebase Authentication에 club.<ID>@teum.seojeon 계정을 추가해 주세요.')
+      ),
+      msgEl,
+      el('div', { className: 'club-builder-footer' },
+        el('button', { type: 'submit', className: 'cta-btn' }, '새 동아리 등록')
+      )
+    );
+
+    ctx.openFullSheet('관리자 · 동아리 개설', '새 동아리 추가', form);
+  }
+
   function renderClubsView(container, ctx) {
     const clubs = mergeClubs(ctx.baseClubs, ctx.clubOverrides);
     const categories = ['전체', '학술', '미디어', '예체능', '실습·노작'];
@@ -912,6 +1033,13 @@
 
     const exploreState = ctx.exploreState;
     const countBadge = el('span', { className: 'badge-pill' }, `${clubs.length}개`);
+    const addClubBtn = (ctx.isAdmin && typeof ctx.createClub === 'function')
+      ? el('button', {
+          type: 'button',
+          className: 'planner-mini-btn is-primary',
+          onClick: () => openAddClubDrawer(ctx)
+        }, '+ 새 동아리')
+      : null;
 
     const controls = el('section', { className: 'archive-controls' },
       el('div', { className: 'archive-head-row' },
@@ -919,7 +1047,7 @@
           el('h2', { className: 'section-heading' }, '서전고 공식 동아리'),
           el('p', { className: 'card-subtitle', style: { marginTop: '4px' } }, '각 동아리 대표가 전용 코드로 직접 페이지를 꾸미고 모집 안내를 올릴 수 있습니다.')
         ),
-        countBadge
+        el('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '8px' } }, addClubBtn, countBadge)
       )
     );
 

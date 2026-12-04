@@ -60,7 +60,7 @@
       dailyLogs: {}
     },
     data: window.TEUM_DATA || { config: { tabs: {} }, sources: {}, _meta: {} },
-    publicOverrides: { posts: [], deletedPostIds: [], forest: [], deletedForestIds: [] },
+    publicOverrides: { posts: [], deletedPostIds: [], forest: [], deletedForestIds: [], clubs: [], deletedClubIds: [] },
     timers: []
   };
 
@@ -69,6 +69,9 @@
     : [];
   let baseForestRecords = Array.isArray(state.data.sources?.forest_all)
     ? JSON.parse(JSON.stringify(state.data.sources.forest_all))
+    : [];
+  let baseClubs = Array.isArray(state.data.sources?.clubs)
+    ? JSON.parse(JSON.stringify(state.data.sources.clubs))
     : [];
 
   function isInAppAdmin() {
@@ -87,13 +90,23 @@
     return [...overList, ...keptBase].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   }
 
+  function mergePortalClubs(baseArr, overrideArr, deletedIds) {
+    const delSet = new Set(Array.isArray(deletedIds) ? deletedIds : []);
+    const overList = Array.isArray(overrideArr) ? overrideArr.filter((it) => it && it.id && !delSet.has(it.id)) : [];
+    const overIds = new Set(overList.map((it) => it.id));
+    const keptBase = (Array.isArray(baseArr) ? baseArr : []).filter((it) => it && !delSet.has(it.id) && !overIds.has(it.id));
+    return [...overList, ...keptBase];
+  }
+
   function applyPublicOverrides(overrides) {
     const o = overrides && typeof overrides === 'object' ? overrides : {};
     state.publicOverrides = {
       posts: Array.isArray(o.posts) ? o.posts : [],
       deletedPostIds: Array.isArray(o.deletedPostIds) ? o.deletedPostIds : [],
       forest: Array.isArray(o.forest) ? o.forest : [],
-      deletedForestIds: Array.isArray(o.deletedForestIds) ? o.deletedForestIds : []
+      deletedForestIds: Array.isArray(o.deletedForestIds) ? o.deletedForestIds : [],
+      clubs: Array.isArray(o.clubs) ? o.clubs : [],
+      deletedClubIds: Array.isArray(o.deletedClubIds) ? o.deletedClubIds : []
     };
     if (!state.data.sources || typeof state.data.sources !== 'object') state.data.sources = {};
     state.data.sources.archive_posts = mergePortalLists(
@@ -105,6 +118,11 @@
       baseForestRecords,
       state.publicOverrides.forest,
       state.publicOverrides.deletedForestIds
+    );
+    state.data.sources.clubs = mergePortalClubs(
+      baseClubs,
+      state.publicOverrides.clubs,
+      state.publicOverrides.deletedClubIds
     );
     renderFeed();
   }
@@ -1891,6 +1909,84 @@
     return tokens.every((tk) => text.includes(tk));
   }
 
+  async function createAdminClub(rawClub) {
+    if (!canEditPortal()) return { ok: false, error: '관리자 권한이 필요합니다.' };
+    const id = String(rawClub?.id || '').trim().toLowerCase();
+    const name = String(rawClub?.name || '').trim().slice(0, 40);
+    const allowedCats = ['학술', '미디어', '예체능', '실습·노작'];
+    const category = allowedCats.includes(rawClub?.category) ? rawClub.category : '학술';
+    if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(id)) {
+      return { ok: false, error: '동아리 ID는 영문 소문자·숫자·하이픈(-)만 1~40자로 입력해 주세요.' };
+    }
+    if (!name) {
+      return { ok: false, error: '동아리 이름을 입력해 주세요.' };
+    }
+    const activeClubs = Array.isArray(state.data.sources?.clubs) ? state.data.sources.clubs : [];
+    if (activeClubs.some((c) => c && c.id === id)) {
+      return { ok: false, error: '이미 등록된 동아리 ID입니다.' };
+    }
+    const accentColor = /^#[0-9a-fA-F]{6}$/.test(String(rawClub?.accentColor || '').trim())
+      ? String(rawClub.accentColor).trim()
+      : '#007AFF';
+    const cleanClub = {
+      id,
+      name,
+      category,
+      subCategory: String(rawClub?.subCategory || '').trim().slice(0, 30) || category,
+      tagline: String(rawClub?.tagline || '').trim().slice(0, 100),
+      accentColor,
+      bannerStyle: 'mesh',
+      logoEmoji: String(rawClub?.logoEmoji || '').trim().slice(0, 12) || '✨',
+      recruitStatus: 'preparing',
+      schedule: '',
+      recruitNote: '',
+      tags: [category],
+      stats: [],
+      blocks: []
+    };
+    const cur = state.publicOverrides || { posts: [], deletedPostIds: [], forest: [], deletedForestIds: [], clubs: [], deletedClubIds: [] };
+    const nextOverrides = {
+      ...cur,
+      clubs: [cleanClub, ...(cur.clubs || []).filter((c) => c && c.id !== id)],
+      deletedClubIds: (cur.deletedClubIds || []).filter((cid) => cid !== id)
+    };
+    if (isAdminPreview) {
+      applyPublicOverrides(nextOverrides);
+      return { ok: true, club: cleanClub };
+    }
+    if (!window.TEUM_SYNC) return { ok: false, error: '동기화 모듈이 없습니다.' };
+    const res = await window.TEUM_SYNC.savePublicOverrides(nextOverrides);
+    if (!res || !res.ok) return { ok: false, error: (res && res.error) || '저장에 실패했습니다.' };
+    applyPublicOverrides(res.data);
+    return { ok: true, club: cleanClub };
+  }
+
+  async function deleteAdminClub(clubId) {
+    if (!canEditPortal()) return { ok: false, error: '관리자 권한이 필요합니다.' };
+    const id = String(clubId || '').trim();
+    if (!id) return { ok: false, error: '잘못된 동아리 ID입니다.' };
+    const cur = state.publicOverrides || { posts: [], deletedPostIds: [], forest: [], deletedForestIds: [], clubs: [], deletedClubIds: [] };
+    const nextDeleted = Array.from(new Set([...(cur.deletedClubIds || []), id]));
+    const nextOverrides = {
+      ...cur,
+      clubs: (cur.clubs || []).filter((c) => c && c.id !== id),
+      deletedClubIds: nextDeleted
+    };
+    if (isAdminPreview) {
+      applyPublicOverrides(nextOverrides);
+      closeFullDetail();
+      showUndoToast('동아리를 목록에서 숨겼습니다.');
+      return { ok: true };
+    }
+    if (!window.TEUM_SYNC) return { ok: false, error: '동기화 모듈이 없습니다.' };
+    const res = await window.TEUM_SYNC.savePublicOverrides(nextOverrides);
+    if (!res || !res.ok) return { ok: false, error: (res && res.error) || '숨김 처리에 실패했습니다.' };
+    applyPublicOverrides(res.data);
+    closeFullDetail();
+    showUndoToast('동아리를 목록에서 숨겼습니다.');
+    return { ok: true };
+  }
+
   function getClubsCtx() {
     const baseClubs = Array.isArray(state.data.sources?.clubs) ? state.data.sources.clubs : [];
     const clubOverrides = (window.TEUM_SYNC && typeof window.TEUM_SYNC.getClubOverrides === 'function')
@@ -1903,6 +1999,9 @@
       openFullSheet,
       closeFullDetail,
       showToast: (msg) => showUndoToast(msg),
+      isAdmin: canEditPortal(),
+      createClub: createAdminClub,
+      deleteClub: deleteAdminClub,
       canEditClub: (clubId) => Boolean(isAdminPreview || (window.TEUM_SYNC && typeof window.TEUM_SYNC.canEditClub === 'function' && window.TEUM_SYNC.canEditClub(clubId))),
       addClubEventToSchedule
     };
@@ -1910,7 +2009,7 @@
 
   // --- Built-in Explore Tab: Editorial Blog Archive & 49 Clubs ---
   function renderExploreArchive(container) {
-    const baseClubs = Array.isArray(state.data.sources?.clubs) ? state.data.sources.clubs : [];
+    const activeClubs = Array.isArray(state.data.sources?.clubs) ? state.data.sources.clubs : [];
     const segBar = el('div', { className: 'explore-seg-bar', role: 'tablist', 'aria-label': '탐색 영역 전환' },
       el('button', {
         type: 'button',
@@ -1931,7 +2030,7 @@
           state.explore.subTab = 'clubs';
           renderFeed();
         }
-      }, `동아리 (${baseClubs.length || 49})`)
+      }, `동아리 (${activeClubs.length})`)
     );
     container.appendChild(segBar);
 
@@ -3492,6 +3591,9 @@
           : [];
         baseForestRecords = Array.isArray(res.baked.sources?.forest_all)
           ? JSON.parse(JSON.stringify(res.baked.sources.forest_all))
+          : [];
+        baseClubs = Array.isArray(res.baked.sources?.clubs)
+          ? JSON.parse(JSON.stringify(res.baked.sources.clubs))
           : [];
         applyPublicOverrides(state.publicOverrides);
         renderHeader();

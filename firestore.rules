@@ -31,6 +31,8 @@ rules_version = '2';
 //   - deletedPostIds: list (optional, max 200 items)
 //   - forest: list (optional, max 300 items)
 //   - deletedForestIds: list (optional, max 300 items)
+//   - clubs: list (optional, max 100 items)
+//   - deletedClubIds: list (optional, max 100 items)
 //   - updatedAt: number (required, > 0)
 //   - version: int (optional, must equal 1 if present)
 //
@@ -183,6 +185,8 @@ service cloud.firestore {
           'deletedPostIds',
           'forest',
           'deletedForestIds',
+          'clubs',
+          'deletedClubIds',
           'updatedAt',
           'version'
         ]) &&
@@ -192,7 +196,9 @@ service cloud.firestore {
         isValidOptionalList(data, 'posts', 150) &&
         isValidOptionalList(data, 'deletedPostIds', 200) &&
         isValidOptionalList(data, 'forest', 300) &&
-        isValidOptionalList(data, 'deletedForestIds', 300);
+        isValidOptionalList(data, 'deletedForestIds', 300) &&
+        isValidOptionalList(data, 'clubs', 100) &&
+        isValidOptionalList(data, 'deletedClubIds', 100);
     }
 
     function isValidClubDoc(data, clubId) {
