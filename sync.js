@@ -286,11 +286,17 @@
             : normalizePublicDoc(null);
           try {
             callbacks.onPublicUpdate(publicOverrides);
-          } catch (e) {}
+          } catch (e) {
+            console.warn('[Teum Sync] onPublicUpdate callback error:', e);
+          }
         },
-        () => {}
+        (err) => {
+          console.warn('[Teum Sync] public portal snapshot error:', err);
+        }
       );
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[Teum Sync] subscribePublicPortal failed:', e);
+    }
   }
 
   async function subscribeClubs() {
@@ -298,8 +304,9 @@
     try {
       const { db, fs } = await ensureFirestore();
       const colRef = fs.collection(db, getClubsCollectionName());
+      const clubsQuery = fs.query(colRef, fs.limit(100));
       unsubscribeClubs = fs.onSnapshot(
-        colRef,
+        clubsQuery,
         (snap) => {
           const next = {};
           snap.forEach((docSnap) => {
@@ -311,11 +318,17 @@
           clubOverrides = next;
           try {
             callbacks.onClubsUpdate(clubOverrides);
-          } catch (e) {}
+          } catch (e) {
+            console.warn('[Teum Sync] onClubsUpdate callback error:', e);
+          }
         },
-        () => {}
+        (err) => {
+          console.warn('[Teum Sync] clubs snapshot error:', err);
+        }
       );
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[Teum Sync] subscribeClubs failed:', e);
+    }
   }
 
   async function restoreAuthIfHinted() {

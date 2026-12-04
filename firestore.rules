@@ -76,9 +76,13 @@ service cloud.firestore {
     function isClubEditor(clubId) {
       return request.auth != null && (
         request.auth.uid == 'JTEgBNJCGTV1xqugpWdzf30ekli2' ||
-        ('email' in request.auth.token &&
+        (
+          'email' in request.auth.token &&
           request.auth.token.email is string &&
-          request.auth.token.email == ('club.' + clubId + '@teum.seojeon'))
+          request.auth.token.email == ('club.' + clubId + '@teum.seojeon') &&
+          'email_verified' in request.auth.token &&
+          request.auth.token.email_verified == true
+        )
       );
     }
 
@@ -273,8 +277,9 @@ service cloud.firestore {
     }
 
     match /teum_clubs/{clubId} {
-      // Club pages and directory are publicly readable
-      allow get, list: if true;
+      // Club pages are publicly readable; directory listing is bounded to prevent unbounded scans
+      allow get: if true;
+      allow list: if request.query.limit <= 100;
 
       // Prevent remote deletion
       allow delete: if false;
