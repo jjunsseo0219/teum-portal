@@ -3305,10 +3305,13 @@ dialog.sheet[open]:where(:not([data-closing])) {
   display: inline-grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
-  padding: 3px;
-  border-radius: 10px;
-  background-color: var(--surface-subtle);
-  border: 1px solid var(--border);
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--surface);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 0;
+  box-shadow: var(--shadow);
 }
 
 .sched-seg-btn {
@@ -3316,18 +3319,19 @@ dialog.sheet[open]:where(:not([data-closing])) {
   background: transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  padding: 6px 12px;
-  border-radius: 7px;
+  padding: 6px 14px;
+  border-radius: 9999px;
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 .sched-seg-btn.is-active {
-  background-color: var(--surface);
-  color: var(--accent);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  background: var(--accent);
+  color: var(--accent-fg);
+  box-shadow: none;
 }
 
 .sched-kpi-strip {
@@ -4160,10 +4164,6 @@ dialog.sheet[open]:where(:not([data-closing])) {
 }
 
 @media (min-width: 1024px) {
-  .sched-seg-bar {
-    display: none;
-  }
-
   .sched-cal-split {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 300px;
