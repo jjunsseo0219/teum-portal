@@ -8,12 +8,12 @@
   --bg: light-dark(#EEF3FA, #050507);
   --surface: light-dark(rgba(255, 255, 255, 0.72), rgba(28, 28, 32, 0.76));
   --surface-solid: light-dark(#FFFFFF, #141416);
-  --surface-subtle: light-dark(rgba(15, 23, 42, 0.045), rgba(255, 255, 255, 0.07));
+  --surface-subtle: light-dark(rgba(242, 245, 250, 0.92), rgba(255, 255, 255, 0.07));
   --text: light-dark(#111827, #F5F5F7);
   --text-muted: light-dark(#64748B, #8E8E93);
   --border: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.09));
-  --border-hairline: light-dark(rgba(15, 23, 42, 0.08), rgba(255, 255, 255, 0.08));
-  --chip-bg: light-dark(rgba(15, 23, 42, 0.06), rgba(255, 255, 255, 0.09));
+  --border-hairline: light-dark(rgba(15, 23, 42, 0.05), rgba(255, 255, 255, 0.08));
+  --chip-bg: light-dark(rgba(233, 238, 246, 0.95), rgba(255, 255, 255, 0.09));
   --shadow: 0 12px 32px light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.55));
   --warn-bg: light-dark(rgba(255, 59, 48, 0.1), rgba(255, 69, 58, 0.16));
   --warn-text: light-dark(#FF3B30, #FF453A);
