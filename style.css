@@ -4420,7 +4420,6 @@ html, body {
 .archive-controls,
 .blog-row,
 .pwa-install-bar,
-.sched-top-card,
 .sched-section-card {
   background: var(--surface);
   backdrop-filter: blur(24px) saturate(180%);
