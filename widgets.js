@@ -1297,11 +1297,11 @@
         className: 'planner-mini-btn',
         onClick: () => {
           editing = !editing;
-          editBtn.textContent = editing ? '완료' : '순서·선택';
+          editBtn.textContent = editing ? '완료' : '편집';
           editBtn.classList.toggle('is-primary', editing);
           renderBody();
         }
-      }, '순서·선택');
+      }, '편집');
 
       card.appendChild(
         el('div', { className: 'card-head' },
@@ -1309,10 +1309,7 @@
             el('h2', { className: 'card-title' }, widget.title || '입시 · 학습 추천 사이트'),
             widget.subtitle ? el('p', { className: 'card-subtitle' }, widget.subtitle) : null
           ),
-          el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-            baseItems.length > 0 ? editBtn : null,
-            makeStatusBadge(ctx.sourceMeta)
-          )
+          baseItems.length > 0 ? el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } }, editBtn) : null
         )
       );
 
@@ -1421,7 +1418,7 @@
 
         const filtered = activeCat === '전체' ? visibleItems : visibleItems.filter((it) => it.category === activeCat);
         if (filtered.length === 0) {
-          gridWrap.replaceChildren(el('p', { className: 'card-subtitle' }, '선택한 사이트가 없습니다. [순서·선택]에서 켜 보세요.'));
+          gridWrap.replaceChildren(el('p', { className: 'card-subtitle' }, '선택한 사이트가 없습니다. [편집]에서 켜 보세요.'));
           return;
         }
         const ua = typeof navigator !== 'undefined' ? (navigator.userAgent || '') : '';
