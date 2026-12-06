@@ -5484,3 +5484,40 @@ dialog.sheet .sheet-inner {
 .club-builder-subitem {
   border: 0;
 }
+
+.study-custom-add-form {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface-subtle);
+}
+
+.study-custom-add-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.study-custom-add-row:last-of-type {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.study-custom-err {
+  font-size: 0.78rem;
+  color: var(--warn-text);
+  min-height: 0;
+}
+
+.study-custom-err:empty {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .study-custom-add-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1257,28 +1257,51 @@
       const baseItems = rawItems.slice(0, maxItems);
 
       const STORAGE_KEY = `teum_study_links_v1_${widget.id || 'default'}`;
+      const normalizeCustomUrl = (raw) => {
+        let s = String(raw || '').trim();
+        if (!s) return '';
+        if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) s = `https://${s}`;
+        const safe = sanitizeUrl(s);
+        return /^https?:\/\//i.test(safe) ? safe : '';
+      };
       const loadPrefs = () => {
         try {
           const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          const custom = Array.isArray(parsed.custom)
+            ? parsed.custom
+                .filter((c) => c && c.title && c.url)
+                .map((c) => ({
+                  id: String(c.id || `custom-${c.url}`),
+                  category: '내 링크',
+                  title: String(c.title).trim().slice(0, 30),
+                  desc: String(c.desc || '').trim().slice(0, 50),
+                  url: normalizeCustomUrl(c.url),
+                  isCustom: true
+                }))
+                .filter((c) => c.title && c.url)
+                .slice(0, 20)
+            : [];
           return {
             order: Array.isArray(parsed.order) ? parsed.order : [],
-            hidden: Array.isArray(parsed.hidden) ? parsed.hidden : []
+            hidden: Array.isArray(parsed.hidden) ? parsed.hidden : [],
+            custom
           };
         } catch (_e) {
-          return { order: [], hidden: [] };
+          return { order: [], hidden: [], custom: [] };
         }
       };
-      const savePrefs = (prefs) => {
+      const savePrefs = (nextPrefs) => {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextPrefs));
           window.dispatchEvent(new CustomEvent('teum:local-change', { detail: { source: 'study_links' } }));
         } catch (_e) {}
       };
-      const itemKey = (it) => String(it.url || it.title || '');
-      const getOrderedItems = (prefs) => {
-        const byKey = new Map(baseItems.map((it) => [itemKey(it), it]));
+      const itemKey = (it) => (it && it.isCustom && it.id ? String(it.id) : String((it && (it.url || it.title)) || ''));
+      const getOrderedItems = (curPrefs) => {
+        const combined = [...(curPrefs.custom || []), ...baseItems];
+        const byKey = new Map(combined.map((it) => [itemKey(it), it]));
         const ordered = [];
-        for (const k of prefs.order || []) {
+        for (const k of curPrefs.order || []) {
           if (byKey.has(k)) {
             ordered.push(byKey.get(k));
             byKey.delete(k);
@@ -1313,7 +1336,7 @@
         )
       );
 
-      if (baseItems.length === 0) {
+      if (baseItems.length === 0 && (!prefs.custom || prefs.custom.length === 0)) {
         card.appendChild(el('p', { className: 'card-subtitle' }, '등록된 추천 사이트가 없습니다.'));
         return card;
       }
@@ -1330,19 +1353,81 @@
         if (editing) {
           chipWrap.style.display = 'flex';
           chipWrap.replaceChildren(
-            el('span', { className: 'card-subtitle', style: { margin: 0, flex: 1 } }, '보일 사이트를 고르고 ▲▼로 순서를 바꾸세요.'),
+            el('span', { className: 'card-subtitle', style: { margin: 0, flex: 1 } }, '바로가기를 추가하거나 ▲▼로 순서를 바꾸세요.'),
             el('button', {
               type: 'button',
               className: 'planner-mini-btn',
               onClick: () => {
-                prefs = { order: [], hidden: [] };
+                prefs = { ...prefs, order: [], hidden: [] };
                 savePrefs(prefs);
                 renderBody();
               }
-            }, '초기화')
+            }, '순서 초기화')
+          );
+
+          const nameInput = el('input', {
+            type: 'text',
+            className: 'search-input',
+            placeholder: '사이트 이름 (예: 메가스터디)',
+            maxLength: 30
+          });
+          const urlInput = el('input', {
+            type: 'text',
+            className: 'search-input',
+            placeholder: '주소 (예: https://...)',
+            maxLength: 200
+          });
+          const descInput = el('input', {
+            type: 'text',
+            className: 'search-input',
+            placeholder: '한 줄 설명 (선택)',
+            maxLength: 50
+          });
+          const formErr = el('span', { className: 'study-custom-err' }, '');
+          const addForm = el('form', {
+            className: 'study-custom-add-form',
+            onSubmit: (e) => {
+              e.preventDefault();
+              const title = String(nameInput.value || '').trim().slice(0, 30);
+              const url = normalizeCustomUrl(urlInput.value);
+              const desc = String(descInput.value || '').trim().slice(0, 50);
+              if (!title) {
+                formErr.textContent = '사이트 이름을 입력해 주세요.';
+                return;
+              }
+              if (!url) {
+                formErr.textContent = '올바른 웹 주소(https://...)를 입력해 주세요.';
+                return;
+              }
+              const curCustom = Array.isArray(prefs.custom) ? prefs.custom : [];
+              if (curCustom.length >= 20) {
+                formErr.textContent = '내 링크는 최대 20개까지 추가할 수 있습니다.';
+                return;
+              }
+              const newItem = {
+                id: `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+                category: '내 링크',
+                title,
+                desc,
+                url,
+                isCustom: true
+              };
+              prefs.custom = [newItem, ...curCustom];
+              prefs.order = [newItem.id, ...(prefs.order && prefs.order.length ? prefs.order : ordered.map(itemKey))];
+              savePrefs(prefs);
+              renderBody();
+            }
+          },
+            el('div', { className: 'study-custom-add-row' }, nameInput, urlInput),
+            el('div', { className: 'study-custom-add-row' },
+              descInput,
+              el('button', { type: 'submit', className: 'planner-mini-btn is-primary' }, '+ 내 링크 추가')
+            ),
+            formErr
           );
 
           gridWrap.replaceChildren(
+            addForm,
             ...ordered.map((it, idx) => {
               const key = itemKey(it);
               const isHidden = hiddenSet.has(key);
@@ -1352,7 +1437,7 @@
               },
                 el('div', { className: 'study-link-top' },
                   el('span', { className: 'study-link-cat' }, it.category || '추천'),
-                  el('div', { style: { display: 'inline-flex', gap: '4px' } },
+                  el('div', { style: { display: 'inline-flex', gap: '4px', flexWrap: 'wrap', justifyContent: 'flex-end' } },
                     el('button', {
                       type: 'button',
                       className: 'planner-mini-btn',
@@ -1388,7 +1473,18 @@
                         savePrefs(prefs);
                         renderBody();
                       }
-                    }, isHidden ? '숨김' : '표시')
+                    }, isHidden ? '숨김' : '표시'),
+                    it.isCustom ? el('button', {
+                      type: 'button',
+                      className: 'planner-mini-btn',
+                      onClick: () => {
+                        prefs.custom = (prefs.custom || []).filter((c) => itemKey(c) !== key);
+                        prefs.order = (prefs.order || []).filter((k) => k !== key);
+                        prefs.hidden = (prefs.hidden || []).filter((k) => k !== key);
+                        savePrefs(prefs);
+                        renderBody();
+                      }
+                    }, '삭제') : null
                   )
                 ),
                 el('strong', { className: 'study-link-title' }, it.title || '')
