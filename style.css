@@ -8,12 +8,12 @@
   --bg: light-dark(#EEF3FA, #050507);
   --surface: light-dark(rgba(255, 255, 255, 0.72), rgba(28, 28, 32, 0.76));
   --surface-solid: light-dark(#FFFFFF, #141416);
-  --surface-subtle: light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.07));
+  --surface-subtle: light-dark(rgba(15, 23, 42, 0.045), rgba(255, 255, 255, 0.07));
   --text: light-dark(#111827, #F5F5F7);
   --text-muted: light-dark(#64748B, #8E8E93);
   --border: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.09));
-  --border-hairline: light-dark(rgba(15, 23, 42, 0.06), rgba(255, 255, 255, 0.08));
-  --chip-bg: light-dark(rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.09));
+  --border-hairline: light-dark(rgba(15, 23, 42, 0.08), rgba(255, 255, 255, 0.08));
+  --chip-bg: light-dark(rgba(15, 23, 42, 0.06), rgba(255, 255, 255, 0.09));
   --shadow: 0 12px 32px light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.55));
   --warn-bg: light-dark(rgba(255, 59, 48, 0.1), rgba(255, 69, 58, 0.16));
   --warn-text: light-dark(#FF3B30, #FF453A);
@@ -892,7 +892,7 @@ html, body {
   min-width: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-hairline);
   background-color: var(--surface-subtle);
   color: var(--text);
   font-family: inherit;
@@ -902,7 +902,7 @@ html, body {
 .filter-select {
   padding: 10px 10px;
   border-radius: 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-hairline);
   background-color: var(--surface-subtle);
   color: var(--text);
   font-family: inherit;
@@ -1680,8 +1680,8 @@ dialog.sheet[open]:where(:not([data-closing])) {
 }
 
 .planner-mini-btn {
-  border: 1px solid var(--border);
-  background-color: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--chip-bg);
   color: var(--text);
   padding: 5px 10px;
   border-radius: 999px;
