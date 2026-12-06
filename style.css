@@ -4467,12 +4467,18 @@ html, body {
   gap: 14px;
 }
 
-/* Soften inner dividers & pills inside glass cards */
+/* Borderless pills, chips & inner buttons inside glass cards */
 .badge-pill,
 .tag-chip,
-.filter-chip {
+.filter-chip,
+.chip-btn,
+.planner-mini-btn,
+.study-mode-btn,
+.study-subject-btn,
+.study-ctrl-btn {
   border-radius: 9999px;
-  border: 1px solid var(--border-hairline);
+  border: 0;
+  white-space: nowrap;
 }
 
 /* Single Floating Frosted Glass Bottom Navigation Bar */
