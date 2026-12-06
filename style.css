@@ -4406,7 +4406,7 @@ html, body {
   opacity: 0.6;
 }
 
-/* Frosted Glass Widgets & Cards */
+/* Frosted Glass Widgets & Cards (Borderless) */
 .widget-card,
 .explore-row,
 .my-card,
@@ -4415,13 +4415,29 @@ html, body {
 .schedule-panel,
 .schedule-card,
 .planner-card,
-.study-timer-card {
+.study-timer-card,
+.tds-now-strip,
+.archive-controls,
+.blog-row,
+.pwa-install-bar,
+.sched-top-card,
+.sched-section-card {
   background: var(--surface);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 26px;
   box-shadow: var(--shadow);
+}
+
+.study-link-item,
+.study-clock-box,
+.snap-slide,
+.sched-day-panel,
+.sched-task-card,
+.sched-log-card,
+.sync-code-box {
+  border: 0;
 }
 
 .widget-card {
@@ -4776,15 +4792,15 @@ dialog.sheet .sheet-inner {
   background: var(--surface);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--border);
+  border: 0;
   box-shadow: var(--shadow);
   cursor: pointer;
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, background-color 180ms ease;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
 }
 
 .club-card:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--club-accent, var(--accent)) 45%, var(--border));
+  background: var(--surface-subtle);
 }
 
 .club-card:active {
@@ -5427,4 +5443,20 @@ dialog.sheet .sheet-inner {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.club-stat-tile,
+.club-info-strip,
+.club-block-card,
+.club-empty-canvas,
+.club-auth-gate,
+.club-builder-section,
+.club-link-btn,
+.club-gallery-item,
+.club-event-row,
+.club-showcase-item,
+.club-faq-item,
+.club-builder-block-card,
+.club-builder-subitem {
+  border: 0;
 }
