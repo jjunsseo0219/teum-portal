@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-12-04 20:33:42 KST",
+  "checkedAt": "2026-12-07 11:19:50 KST",
   "school": "서전고등학교",
-  "week": "26-11-30 ~ 26-12-05",
+  "week": "26-12-07 ~ 26-12-12",
   "comciUpdatedAt": "수정일: 2026-12-04 12:31:31",
   "classesChecked": 30,
-  "mismatchCount": 34,
-  "appliedCount": 34,
+  "mismatchCount": 40,
+  "appliedCount": 40,
   "mismatches": [
     {
       "classKey": "1-1",
@@ -19,37 +19,10 @@
     {
       "classKey": "1-10",
       "day": "금",
-      "period": 2,
+      "period": 6,
       "neis": "-",
       "comciRaw": "창체",
       "resolved": "창체",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-2",
-      "day": "수",
-      "period": 2,
-      "neis": "통합사회2",
-      "comciRaw": "통과2",
-      "resolved": "통합과학2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-2",
-      "day": "수",
-      "period": 4,
-      "neis": "[보강]공통수학2",
-      "comciRaw": "수학2",
-      "resolved": "공통수학2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-2",
-      "day": "목",
-      "period": 2,
-      "neis": "통합과학2",
-      "comciRaw": "통사2",
-      "resolved": "통합사회2",
       "changedFlag": false
     },
     {
@@ -189,15 +162,6 @@
     },
     {
       "classKey": "2-7",
-      "day": "월",
-      "period": 2,
-      "neis": "[보강]음악",
-      "comciRaw": "음악",
-      "resolved": "음악",
-      "changedFlag": true
-    },
-    {
-      "classKey": "2-7",
       "day": "목",
       "period": 4,
       "neis": "-",
@@ -233,6 +197,15 @@
       "changedFlag": false
     },
     {
+      "classKey": "3-1",
+      "day": "금",
+      "period": 5,
+      "neis": "생명과학Ⅱ",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
       "classKey": "3-10",
       "day": "목",
       "period": 5,
@@ -242,8 +215,26 @@
       "changedFlag": false
     },
     {
+      "classKey": "3-10",
+      "day": "목",
+      "period": 6,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
       "classKey": "3-2",
       "day": "목",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-2",
+      "day": "금",
       "period": 5,
       "neis": "-",
       "comciRaw": "창체",
@@ -260,8 +251,26 @@
       "changedFlag": false
     },
     {
+      "classKey": "3-3",
+      "day": "금",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
       "classKey": "3-4",
       "day": "목",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-4",
+      "day": "금",
       "period": 5,
       "neis": "-",
       "comciRaw": "창체",
@@ -278,9 +287,27 @@
       "changedFlag": false
     },
     {
+      "classKey": "3-5",
+      "day": "금",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
       "classKey": "3-6",
       "day": "목",
       "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-6",
+      "day": "목",
+      "period": 6,
       "neis": "-",
       "comciRaw": "창체",
       "resolved": "창체",
@@ -296,7 +323,34 @@
       "changedFlag": false
     },
     {
+      "classKey": "3-7",
+      "day": "목",
+      "period": 6,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
       "classKey": "3-8",
+      "day": "목",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-8",
+      "day": "목",
+      "period": 6,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "3-9",
       "day": "목",
       "period": 5,
       "neis": "-",
@@ -307,7 +361,7 @@
     {
       "classKey": "3-9",
       "day": "목",
-      "period": 5,
+      "period": 6,
       "neis": "-",
       "comciRaw": "창체",
       "resolved": "창체",
