@@ -113,6 +113,52 @@
     return toLocalDateStr(next);
   }
 
+  function sortTasksManual(a, b) {
+    if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+    const ao = a.order !== null && a.order !== undefined ? a.order : Number.MAX_SAFE_INTEGER;
+    const bo = b.order !== null && b.order !== undefined ? b.order : Number.MAX_SAFE_INTEGER;
+    if (ao !== bo) return ao - bo;
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  }
+
+  function wireTaskDrag(node, taskId, opts) {
+    const cfg = opts || {};
+    node.setAttribute('draggable', 'true');
+    node.addEventListener('dragstart', (ev) => {
+      if (cfg.stopProp) ev.stopPropagation();
+      try {
+        ev.dataTransfer.effectAllowed = 'move';
+        ev.dataTransfer.setData('text/plain', taskId);
+      } catch (e) {}
+      node.classList.add('is-dragging');
+    });
+    node.addEventListener('dragend', () => {
+      node.classList.remove('is-dragging', 'is-drop-before', 'is-drop-after');
+    });
+    if (typeof cfg.onDrop === 'function') {
+      node.addEventListener('dragover', (ev) => {
+        if (cfg.canDropOver && !cfg.canDropOver(ev)) return;
+        ev.preventDefault();
+        if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move';
+        const rect = node.getBoundingClientRect();
+        const after = ev.clientY >= rect.top + rect.height / 2;
+        node.classList.toggle('is-drop-before', !after);
+        node.classList.toggle('is-drop-after', after);
+      });
+      node.addEventListener('dragleave', (ev) => {
+        if (node.contains(ev.relatedTarget)) return;
+        node.classList.remove('is-drop-before', 'is-drop-after');
+      });
+      node.addEventListener('drop', (ev) => {
+        const after = node.classList.contains('is-drop-after');
+        node.classList.remove('is-drop-before', 'is-drop-after');
+        const draggedId = ev.dataTransfer ? ev.dataTransfer.getData('text/plain') : '';
+        if (!draggedId || draggedId === taskId) return;
+        cfg.onDrop(ev, draggedId, after);
+      });
+    }
+  }
+
   function normalizeSubtasks(raw) {
     if (!Array.isArray(raw)) return [];
     return raw
@@ -151,7 +197,8 @@
       subtasks: normalizeSubtasks(t.subtasks),
       createdAt: Number(t.createdAt) || Date.now(),
       completedAt: t.completedAt ? Number(t.completedAt) : null,
-      archived: Boolean(t.archived)
+      archived: Boolean(t.archived),
+      order: t.order !== null && t.order !== undefined && Number.isFinite(Number(t.order)) ? Number(t.order) : null
     };
   }
 
@@ -831,7 +878,8 @@
       [
         { id: 'dueDate', label: '마감일순' },
         { id: 'priority', label: '우선순위순' },
-        { id: 'created', label: '최신순' }
+        { id: 'created', label: '최신순' },
+        { id: 'manual', label: '직접 정렬' }
       ].map((o) => el('option', { value: o.id, selected: ui.sort === o.id }, o.label))
     );
 
@@ -875,17 +923,21 @@
         return true;
       });
 
-      list.sort((a, b) => {
-        if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
-        if (Boolean(a.important) !== Boolean(b.important)) return a.important ? -1 : 1;
-        if (ui.sort === 'priority') {
-          const pr = (PRIORITY_RANK[a.priority] ?? 1) - (PRIORITY_RANK[b.priority] ?? 1);
-          if (pr !== 0) return pr;
-        } else if (ui.sort === 'created') {
-          return (b.createdAt || 0) - (a.createdAt || 0);
-        }
-        return String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
-      });
+      if (ui.sort === 'manual') {
+        list.sort(sortTasksManual);
+      } else {
+        list.sort((a, b) => {
+          if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+          if (Boolean(a.important) !== Boolean(b.important)) return a.important ? -1 : 1;
+          if (ui.sort === 'priority') {
+            const pr = (PRIORITY_RANK[a.priority] ?? 1) - (PRIORITY_RANK[b.priority] ?? 1);
+            if (pr !== 0) return pr;
+          } else if (ui.sort === 'created') {
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          }
+          return String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
+        });
+      }
       return list;
     }
 
@@ -911,7 +963,8 @@
               .filter(Boolean)
               .join(' · ');
 
-            return el('div', { className: `sched-task-card ${t.done ? 'is-done' : ''} ${isOverdue ? 'is-overdue' : ''}`.trim() },
+            const card = el('div', { className: `sched-task-card ${t.done ? 'is-done' : ''} ${isOverdue ? 'is-overdue' : ''}`.trim() },
+              el('span', { className: 'sched-drag-handle', 'aria-hidden': 'true', title: '드래그하여 순서 변경' }, '⋮⋮'),
               el('input', {
                 type: 'checkbox',
                 className: 'planner-check',
@@ -942,6 +995,15 @@
                 onClick: () => ctx.toggleTaskImportant(t.id)
               }, t.important ? '★' : '☆')
             );
+            wireTaskDrag(card, t.id, {
+              onDrop: (ev, draggedId, after) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                ui.sort = 'manual';
+                if (typeof ctx.reorderTask === 'function') ctx.reorderTask(draggedId, t.id, after);
+              }
+            });
+            return card;
           })
         )
       );
@@ -1066,11 +1128,14 @@
     });
 
     const tasksByDate = new Map();
+    const taskById = new Map();
     rawTasks.forEach((t) => {
+      taskById.set(t.id, t);
       if (!t.dueDate) return;
       if (!tasksByDate.has(t.dueDate)) tasksByDate.set(t.dueDate, []);
       tasksByDate.get(t.dueDate).push(t);
     });
+    tasksByDate.forEach((arr) => arr.sort(sortTasksManual));
 
     function shiftCursor(dir) {
       const next = new Date(cursorDate.getFullYear(), cursorDate.getMonth(), cursorDate.getDate());
@@ -1148,8 +1213,9 @@
         const dayTasks = tasksByDate.get(cell.dateStr) || [];
         const isToday = cell.dateStr === todayStr;
         const isSel = cell.dateStr === selectedDate;
-        const cellBtn = el('button', {
-          type: 'button',
+        const cellEl = el('div', {
+          role: 'button',
+          tabindex: '0',
           className: [
             'sched-cal-cell',
             cell.inMonth ? '' : 'is-out',
@@ -1159,21 +1225,52 @@
           onClick: () => {
             ui.selectedDate = cell.dateStr;
             ctx.rerender();
+          },
+          onKeydown: (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              ui.selectedDate = cell.dateStr;
+              ctx.rerender();
+            }
           }
         },
           el('span', { className: 'sched-cal-num' }, String(cell.date.getDate())),
           el('div', { className: 'sched-cal-dots' },
             dayNeis.slice(0, 2).map((n) => el('span', { className: 'sched-cal-pill is-neis', title: n.title }, n.title)),
-            dayTasks.slice(0, 2).map((t) => el('span', { className: `sched-cal-pill is-task ${t.done ? 'is-done' : ''}`.trim(), title: t.title }, t.title))
+            dayTasks.slice(0, 2).map((t) => {
+              const pill = el('span', { className: `sched-cal-pill is-task ${t.done ? 'is-done' : ''}`.trim(), title: t.title }, t.title);
+              wireTaskDrag(pill, t.id, {
+                stopProp: true,
+                onDrop: (ev, draggedId, after) => {
+                  const draggedTask = taskById.get(draggedId);
+                  if (draggedTask && draggedTask.dueDate === cell.dateStr) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    cellEl.classList.remove('is-drag-over');
+                    if (typeof ctx.reorderTask === 'function') ctx.reorderTask(draggedId, t.id, after);
+                  }
+                }
+              });
+              return pill;
+            })
           )
         );
-        cellBtn.addEventListener('dragover', (ev) => ev.preventDefault());
-        cellBtn.addEventListener('drop', (ev) => {
+        cellEl.addEventListener('dragover', (ev) => {
           ev.preventDefault();
+          if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move';
+          cellEl.classList.add('is-drag-over');
+        });
+        cellEl.addEventListener('dragleave', (ev) => {
+          if (cellEl.contains(ev.relatedTarget)) return;
+          cellEl.classList.remove('is-drag-over');
+        });
+        cellEl.addEventListener('drop', (ev) => {
+          ev.preventDefault();
+          cellEl.classList.remove('is-drag-over');
           const taskId = ev.dataTransfer ? ev.dataTransfer.getData('text/plain') : '';
           if (taskId) ctx.moveTaskDueDate(taskId, cell.dateStr);
         });
-        return cellBtn;
+        return cellEl;
       })
     );
 
@@ -1197,8 +1294,9 @@
       ),
       selTasks.length === 0 && selNeis.length === 0
         ? el('p', { className: 'sched-muted-hint' }, '선택한 날짜에 등록된 일정이 없습니다.')
-        : selTasks.map((t) =>
-            el('div', { className: `sched-day-task-row ${t.done ? 'is-done' : ''}`.trim() },
+        : selTasks.map((t) => {
+            const row = el('div', { className: `sched-day-task-row ${t.done ? 'is-done' : ''}`.trim() },
+              el('span', { className: 'sched-drag-handle', 'aria-hidden': 'true', title: '드래그하여 이동 또는 순서 변경' }, '⋮⋮'),
               el('input', {
                 type: 'checkbox',
                 className: 'planner-check',
@@ -1213,7 +1311,68 @@
                 el('span', { className: 'sched-task-title' }, `${t.important ? '★ ' : ''}${t.title}`),
                 el('span', { className: 'planner-meta' }, `${t.subject} · ${t.category}`)
               )
-            )
+            );
+            wireTaskDrag(row, t.id, {
+              onDrop: (ev, draggedId, after) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                const draggedTask = taskById.get(draggedId);
+                if (draggedTask && draggedTask.dueDate !== selectedDate) {
+                  ctx.moveTaskDueDate(draggedId, selectedDate);
+                } else if (typeof ctx.reorderTask === 'function') {
+                  ctx.reorderTask(draggedId, t.id, after);
+                }
+              }
+            });
+            return row;
+          })
+    );
+
+    const calTaskMode = ui.calTaskFilter === 'unscheduled' ? 'unscheduled' : 'all';
+    const sideTasks = rawTasks
+      .filter((t) => !t.done && !t.archived && (calTaskMode === 'all' || !t.dueDate))
+      .sort(sortTasksManual);
+
+    const sideTasksPanel = el('div', { className: 'sched-cal-tasks-panel' },
+      el('div', { className: 'sched-day-head' },
+        el('strong', null, `할 일 (${sideTasks.length})`),
+        el('div', { className: 'sched-mini-switch' },
+          el('button', {
+            type: 'button',
+            className: `sched-mini-tab ${calTaskMode === 'all' ? 'is-active' : ''}`.trim(),
+            onClick: () => { ui.calTaskFilter = 'all'; ctx.rerender(); }
+          }, '전체'),
+          el('button', {
+            type: 'button',
+            className: `sched-mini-tab ${calTaskMode === 'unscheduled' ? 'is-active' : ''}`.trim(),
+            onClick: () => { ui.calTaskFilter = 'unscheduled'; ctx.rerender(); }
+          }, '미배정')
+        )
+      ),
+      sideTasks.length === 0
+        ? el('p', { className: 'sched-muted-hint' }, calTaskMode === 'unscheduled' ? '날짜 미배정 할 일이 없습니다.' : '진행 중인 할 일이 없습니다.')
+        : el('div', { className: 'sched-cal-tasks-list' },
+            sideTasks.map((t) => {
+              const item = el('div', { className: 'sched-cal-task-item' },
+                el('span', { className: 'sched-drag-handle', 'aria-hidden': 'true', title: '달력으로 끌어 날짜 지정' }, '⋮⋮'),
+                el('button', {
+                  type: 'button',
+                  className: 'sched-task-body',
+                  onClick: () => openTaskDetailSheet(t, null, ctx)
+                },
+                  el('span', { className: 'sched-task-title' }, `${t.important ? '★ ' : ''}${t.title}`)
+                ),
+                el('span', { className: 'sched-cal-task-date' }, t.dueDate ? t.dueDate.slice(5) : '미정')
+              );
+              wireTaskDrag(item, t.id, {
+                onDrop: (ev, draggedId, after) => {
+                  ev.preventDefault();
+                  ev.stopPropagation();
+                  if (typeof ctx.reorderTask === 'function') ctx.reorderTask(draggedId, t.id, after);
+                }
+              });
+              return item;
+            })
           )
     );
 
@@ -1221,7 +1380,7 @@
       el('section', { className: 'widget-card sched-section-card' },
         calHeader,
         legend,
-        el('div', { className: 'sched-cal-split' }, grid, selPanel)
+        el('div', { className: 'sched-cal-split' }, grid, el('div', { className: 'sched-cal-side' }, selPanel, sideTasksPanel))
       )
     );
   }

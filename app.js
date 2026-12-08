@@ -48,6 +48,7 @@
       calMode: 'month',
       calCursor: '',
       selectedDate: '',
+      calTaskFilter: 'all',
       logFilter: 'all',
       logQuery: ''
     },
@@ -730,6 +731,22 @@
     state.personalTasks = state.personalTasks.map((t) =>
       t.id === id ? Object.assign({}, t, { dueDate: nextDate }) : t
     );
+    state.schedule.selectedDate = nextDate;
+    savePersonalTasks();
+    renderFeed();
+  }
+
+  function reorderTask(draggedId, targetId, insertAfter) {
+    if (!draggedId || !targetId || draggedId === targetId) return;
+    const fromIdx = state.personalTasks.findIndex((t) => t.id === draggedId);
+    const toIdx = state.personalTasks.findIndex((t) => t.id === targetId);
+    if (fromIdx < 0 || toIdx < 0) return;
+    const next = [...state.personalTasks];
+    const [moved] = next.splice(fromIdx, 1);
+    let targetIdx = next.findIndex((t) => t.id === targetId);
+    if (insertAfter) targetIdx += 1;
+    next.splice(targetIdx, 0, moved);
+    state.personalTasks = next.map((t, idx) => Object.assign({}, t, { order: idx }));
     savePersonalTasks();
     renderFeed();
   }
@@ -786,6 +803,7 @@
       toggleTaskImportant,
       setTaskStatus,
       moveTaskDueDate,
+      reorderTask,
       clearCompletedTasks,
       upsertTask,
       deleteTask,
