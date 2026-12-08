@@ -150,7 +150,8 @@
       memo: String(t.memo || '').slice(0, 1000),
       subtasks: normalizeSubtasks(t.subtasks),
       createdAt: Number(t.createdAt) || Date.now(),
-      completedAt: t.completedAt ? Number(t.completedAt) : null
+      completedAt: t.completedAt ? Number(t.completedAt) : null,
+      archived: Boolean(t.archived)
     };
   }
 
@@ -834,7 +835,7 @@
       ].map((o) => el('option', { value: o.id, selected: ui.sort === o.id }, o.label))
     );
 
-    const doneTotal = rawTasks.filter((t) => t.done).length;
+    const doneTotal = rawTasks.filter((t) => t.done && !t.archived).length;
     const clearDoneBtn = doneTotal > 0 ? el('button', {
       type: 'button',
       className: 'planner-mini-btn',
@@ -858,13 +859,14 @@
       })();
 
       let list = rawTasks.filter((t) => {
-        if (ui.filter === 'today' && (t.done || t.dueDate !== todayStr)) return false;
-        if (ui.filter === 'upcoming' && (t.done || !t.dueDate || t.dueDate < todayStr || t.dueDate > weekAhead)) return false;
-        if (ui.filter === 'overdue' && (t.done || !t.dueDate || t.dueDate >= todayStr)) return false;
-        if (ui.filter === 'important' && (t.done || !t.important)) return false;
-        if (ui.filter === 'done' && !t.done) return false;
-        if (ui.filter === 'all' && ui.taskMode !== 'board' && t.done) {
-          // Keep completed tasks visible in 'all', sorted to bottom, so user sees progress & can uncheck
+        if (ui.filter === 'done') {
+          if (!t.done) return false;
+        } else {
+          if (t.archived) return false;
+          if (ui.filter === 'today' && (t.done || t.dueDate !== todayStr)) return false;
+          if (ui.filter === 'upcoming' && (t.done || !t.dueDate || t.dueDate < todayStr || t.dueDate > weekAhead)) return false;
+          if (ui.filter === 'overdue' && (t.done || !t.dueDate || t.dueDate >= todayStr)) return false;
+          if (ui.filter === 'important' && (t.done || !t.important)) return false;
         }
         if (q) {
           const hay = `${t.title} ${t.subject} ${t.category} ${t.memo} ${t.subtasks.map((s) => s.text).join(' ')}`.toLowerCase();

@@ -614,7 +614,8 @@
       return Object.assign({}, t, {
         done: nextDone,
         status: nextDone ? 'done' : 'todo',
-        completedAt: nextDone ? Date.now() : null
+        completedAt: nextDone ? Date.now() : null,
+        archived: nextDone ? Boolean(t.archived) : false
       });
     });
 
@@ -690,7 +691,12 @@
     const done = nextStatus === 'done';
     state.personalTasks = state.personalTasks.map((t) =>
       t.id === id
-        ? Object.assign({}, t, { status: nextStatus, done, completedAt: done ? Date.now() : null })
+        ? Object.assign({}, t, {
+            status: nextStatus,
+            done,
+            completedAt: done ? Date.now() : null,
+            archived: done ? Boolean(t.archived) : false
+          })
         : t
     );
     if (done && !target.done && target.recurrence && target.recurrence !== 'none' && window.TEUM_SCHEDULE) {
@@ -729,10 +735,12 @@
   }
 
   function clearCompletedTasks() {
-    const doneCount = state.personalTasks.filter((t) => t.done).length;
+    const doneCount = state.personalTasks.filter((t) => t.done && !t.archived).length;
     if (!doneCount) return;
     const prevSnapshot = JSON.parse(JSON.stringify(state.personalTasks));
-    state.personalTasks = state.personalTasks.filter((t) => !t.done);
+    state.personalTasks = state.personalTasks.map((t) =>
+      t.done && !t.archived ? Object.assign({}, t, { archived: true }) : t
+    );
     savePersonalTasks();
     renderFeed();
     showUndoToast(`완료 일정 ${doneCount}건 정리됨`, () => {
