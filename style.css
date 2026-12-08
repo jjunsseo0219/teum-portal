@@ -3856,49 +3856,22 @@ dialog.sheet[open]:where(:not([data-closing])) {
   box-shadow: 0 2px 0 0 var(--accent);
 }
 
-.sched-cal-side {
+.sched-unified-split {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sched-unified-col {
+  min-width: 0;
+}
+
+.sched-cal-stack {
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-}
-
-.sched-cal-tasks-panel {
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.sched-cal-tasks-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 320px;
-  overflow-y: auto;
-}
-
-.sched-cal-task-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 9px;
-  border-radius: 9px;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  font-size: 0.82rem;
-  cursor: grab;
-}
-
-.sched-cal-task-item:active {
-  cursor: grabbing;
-}
-
-.sched-cal-task-date {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  flex-shrink: 0;
 }
 
 /* Detail Sheet, Subtasks, Study Logs & Report */
@@ -4246,6 +4219,13 @@ dialog.sheet[open]:where(:not([data-closing])) {
 }
 
 @media (min-width: 1024px) {
+  .sched-unified-split:not(.is-board) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 16px;
+    align-items: start;
+  }
+
   .sched-cal-split {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 300px;
@@ -4253,8 +4233,7 @@ dialog.sheet[open]:where(:not([data-closing])) {
     align-items: start;
   }
 
-  .sched-day-panel,
-  .sched-cal-tasks-panel {
+  .sched-day-panel {
     margin-top: 0;
     padding: 14px;
     border: 1px solid var(--border);

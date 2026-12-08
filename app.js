@@ -48,7 +48,6 @@
       calMode: 'month',
       calCursor: '',
       selectedDate: '',
-      calTaskFilter: 'all',
       logFilter: 'all',
       logQuery: ''
     },

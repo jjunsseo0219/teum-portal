@@ -733,6 +733,7 @@
   function renderScheduleTab(container, ctx) {
     const el = getElHelper();
     const ui = ctx.uiState;
+    if (ui.view === 'calendar') ui.view = 'tasks';
     const rawTasks = (ctx.tasks || []).map(normalizeTask);
     const rawLogs = (ctx.logs || []).map(normalizeLog);
     const todayStr = toLocalDateStr(new Date());
@@ -768,7 +769,7 @@
           quickInput.focus();
           return;
         }
-        const defaultDate = ui.view === 'calendar' && ui.selectedDate ? ui.selectedDate : '';
+        const defaultDate = '';
         ctx.upsertTask(normalizeTask({
           id: `task-${Date.now().toString(36)}`,
           title,
@@ -785,11 +786,10 @@
       el('button', { type: 'submit', className: 'planner-mini-btn is-primary' }, '+ 추가')
     );
 
-    // 2. 3-segment View Switcher (`할 일` | `달력` | `기록`)
+    // 2. 2-segment View Switcher (`일정` | `기록`)
     const segSwitch = el('div', { className: 'sched-seg-bar', role: 'tablist', 'aria-label': '일정 화면 전환' },
       [
-        { id: 'tasks', label: '할 일' },
-        { id: 'calendar', label: '달력' },
+        { id: 'tasks', label: '일정' },
         { id: 'logs', label: '기록' }
       ].map((seg) =>
         el('button', {
@@ -816,12 +816,19 @@
     container.appendChild(topPanel);
 
     // 3. Render active sub-view
-    if (ui.view === 'tasks') {
-      renderTasksSubView(container, rawTasks, todayStr, ui, ctx, el);
-    } else if (ui.view === 'calendar') {
-      renderCalendarSubView(container, rawTasks, todayStr, ui, ctx, el);
-    } else {
+    if (ui.view === 'logs') {
       renderLogsSubView(container, rawLogs, ui, ctx, el);
+    } else {
+      const tasksCol = el('div', { className: 'sched-unified-col sched-unified-tasks' });
+      const calCol = el('div', { className: 'sched-unified-col sched-unified-cal' });
+      renderTasksSubView(tasksCol, rawTasks, todayStr, ui, ctx, el);
+      renderCalendarSubView(calCol, rawTasks, todayStr, ui, ctx, el);
+      container.appendChild(
+        el('div', { className: `sched-unified-split ${ui.taskMode === 'board' ? 'is-board' : ''}`.trim() },
+          tasksCol,
+          calCol
+        )
+      );
     }
   }
 
@@ -1328,59 +1335,11 @@
           })
     );
 
-    const calTaskMode = ui.calTaskFilter === 'unscheduled' ? 'unscheduled' : 'all';
-    const sideTasks = rawTasks
-      .filter((t) => !t.done && !t.archived && (calTaskMode === 'all' || !t.dueDate))
-      .sort(sortTasksManual);
-
-    const sideTasksPanel = el('div', { className: 'sched-cal-tasks-panel' },
-      el('div', { className: 'sched-day-head' },
-        el('strong', null, `할 일 (${sideTasks.length})`),
-        el('div', { className: 'sched-mini-switch' },
-          el('button', {
-            type: 'button',
-            className: `sched-mini-tab ${calTaskMode === 'all' ? 'is-active' : ''}`.trim(),
-            onClick: () => { ui.calTaskFilter = 'all'; ctx.rerender(); }
-          }, '전체'),
-          el('button', {
-            type: 'button',
-            className: `sched-mini-tab ${calTaskMode === 'unscheduled' ? 'is-active' : ''}`.trim(),
-            onClick: () => { ui.calTaskFilter = 'unscheduled'; ctx.rerender(); }
-          }, '미배정')
-        )
-      ),
-      sideTasks.length === 0
-        ? el('p', { className: 'sched-muted-hint' }, calTaskMode === 'unscheduled' ? '날짜 미배정 할 일이 없습니다.' : '진행 중인 할 일이 없습니다.')
-        : el('div', { className: 'sched-cal-tasks-list' },
-            sideTasks.map((t) => {
-              const item = el('div', { className: 'sched-cal-task-item' },
-                el('span', { className: 'sched-drag-handle', 'aria-hidden': 'true', title: '달력으로 끌어 날짜 지정' }, '⋮⋮'),
-                el('button', {
-                  type: 'button',
-                  className: 'sched-task-body',
-                  onClick: () => openTaskDetailSheet(t, null, ctx)
-                },
-                  el('span', { className: 'sched-task-title' }, `${t.important ? '★ ' : ''}${t.title}`)
-                ),
-                el('span', { className: 'sched-cal-task-date' }, t.dueDate ? t.dueDate.slice(5) : '미정')
-              );
-              wireTaskDrag(item, t.id, {
-                onDrop: (ev, draggedId, after) => {
-                  ev.preventDefault();
-                  ev.stopPropagation();
-                  if (typeof ctx.reorderTask === 'function') ctx.reorderTask(draggedId, t.id, after);
-                }
-              });
-              return item;
-            })
-          )
-    );
-
     container.appendChild(
       el('section', { className: 'widget-card sched-section-card' },
         calHeader,
         legend,
-        el('div', { className: 'sched-cal-split' }, grid, el('div', { className: 'sched-cal-side' }, selPanel, sideTasksPanel))
+        el('div', { className: 'sched-cal-stack' }, grid, selPanel)
       )
     );
   }
