@@ -10,7 +10,7 @@ rules_version = '2';
 //   - payload: map (required) - client snapshot from app.js collectSyncSnapshot()
 //       - v: int (optional, must equal 1 if present)
 //       - grade: int (optional, 1..3)
-//       - classNum: int (optional, 1..8)
+//       - classNum: int (optional, 1..10)
 //       - allergens: list (optional, max 30 items)
 //       - bookmarks: list (optional, max 100 items)
 //       - likes: map (optional, max 200 keys)
@@ -156,7 +156,7 @@ service cloud.firestore {
         ]) &&
         (!('v' in p) || (p.v is int && p.v == 1)) &&
         isValidOptionalIntRange(p, 'grade', 1, 3) &&
-        isValidOptionalIntRange(p, 'classNum', 1, 8) &&
+        isValidOptionalIntRange(p, 'classNum', 1, 10) &&
         isValidOptionalList(p, 'allergens', 30) &&
         isValidOptionalList(p, 'bookmarks', 100) &&
         isValidOptionalMapSize(p, 'likes', 200) &&

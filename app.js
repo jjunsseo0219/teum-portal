@@ -131,7 +131,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem('teum_user_prefs') || '{}');
       if (saved.grade >= 1 && saved.grade <= 3) state.grade = Number(saved.grade);
-      if (saved.classNum >= 1 && saved.classNum <= 8) state.classNum = Number(saved.classNum);
+      if (saved.classNum >= 1 && saved.classNum <= 10) state.classNum = Number(saved.classNum);
       if (Array.isArray(saved.allergens)) state.allergens = saved.allergens.map(Number);
 
       const bms = JSON.parse(localStorage.getItem('teum_bookmarks') || 'null');
@@ -856,7 +856,7 @@
   function applySyncSnapshot(snap) {
     if (!snap || typeof snap !== 'object') return;
     if (snap.grade >= 1 && snap.grade <= 3) state.grade = Number(snap.grade);
-    if (snap.classNum >= 1 && snap.classNum <= 8) state.classNum = Number(snap.classNum);
+    if (snap.classNum >= 1 && snap.classNum <= 10) state.classNum = Number(snap.classNum);
     if (Array.isArray(snap.allergens)) state.allergens = snap.allergens.map(Number);
     if (Array.isArray(snap.bookmarks)) state.bookmarks = snap.bookmarks;
     if (snap.likes && typeof snap.likes === 'object') state.likes = snap.likes;
@@ -2886,7 +2886,7 @@
         saveUserPrefs();
         renderHeader();
       }
-    }, [1, 2, 3, 4, 5, 6, 7, 8].map((c) => el('option', { value: c, selected: c === state.classNum }, `${c}반`)));
+    }, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((c) => el('option', { value: c, selected: c === state.classNum }, `${c}반`)));
 
     card.appendChild(
       el('div', { className: 'settings-group' },
