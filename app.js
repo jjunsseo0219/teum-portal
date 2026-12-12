@@ -1286,6 +1286,99 @@
     });
   }
 
+  function createAttachmentUploaderRow(opts) {
+    const cfg = opts || {};
+    let currentFile = cfg.initialFile && cfg.initialFile.id ? { ...cfg.initialFile } : null;
+    const legacyInput = el('input', {
+      type: 'text',
+      className: 'planner-input',
+      style: { flex: '1', minWidth: '140px' },
+      placeholder: cfg.placeholder || '예: 안내문.pdf (직접 파일 첨부 가능)',
+      value: currentFile ? currentFile.name : (cfg.initialLabel || '')
+    });
+    const chipHost = el('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flex: '1', minWidth: '0' } });
+    const uploadBtn = el('button', {
+      type: 'button',
+      className: 'planner-mini-btn',
+      onClick: () => hiddenInput.click()
+    }, '파일 첨부');
+    const hiddenInput = el('input', {
+      type: 'file',
+      accept: '.jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.zip,.txt,.csv,image/*',
+      style: { display: 'none' },
+      onChange: async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!window.TEUM_SYNC || typeof window.TEUM_SYNC.uploadFile !== 'function') return;
+        const statusEl = cfg.statusEl;
+        uploadBtn.disabled = true;
+        uploadBtn.textContent = '업로드 중...';
+        if (statusEl) {
+          statusEl.classList.remove('is-error');
+          statusEl.textContent = '파일 업로드 중...';
+        }
+        const res = await window.TEUM_SYNC.uploadFile(file, {
+          scope: cfg.scope || 'portal',
+          kind: 'attachment',
+          compress: 'auto',
+          onProgress: (pct) => {
+            if (statusEl) statusEl.textContent = `파일 업로드 중... (${pct}%)`;
+          }
+        });
+        hiddenInput.value = '';
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = '파일 첨부';
+        if (!res || !res.ok) {
+          if (statusEl) {
+            statusEl.classList.add('is-error');
+            statusEl.textContent = (res && res.error) || '파일 업로드에 실패했습니다.';
+          }
+          return;
+        }
+        currentFile = res.file;
+        legacyInput.value = res.file.name;
+        if (typeof cfg.onFileChange === 'function') cfg.onFileChange(currentFile, file);
+        if (statusEl) {
+          statusEl.classList.remove('is-error');
+          statusEl.textContent = `첨부 완료: ${res.file.name}`;
+        }
+        renderAttachUI();
+      }
+    });
+
+    function renderAttachUI() {
+      if (currentFile && currentFile.id) {
+        const sizeLabel = window.TEUM_SYNC && typeof window.TEUM_SYNC.formatFileSize === 'function'
+          ? window.TEUM_SYNC.formatFileSize(currentFile.size || 0)
+          : '';
+        chipHost.replaceChildren(
+          el('div', { className: 'editor-attach-chip' },
+            el('span', null, sizeLabel ? `${currentFile.name} (${sizeLabel})` : currentFile.name),
+            el('button', {
+              type: 'button',
+              className: 'planner-mini-btn',
+              onClick: () => {
+                currentFile = null;
+                legacyInput.value = '';
+                if (typeof cfg.onFileChange === 'function') cfg.onFileChange(null, null);
+                renderAttachUI();
+              }
+            }, '삭제')
+          )
+        );
+      } else {
+        chipHost.replaceChildren(legacyInput);
+      }
+    }
+    renderAttachUI();
+
+    return {
+      node: el('div', { className: 'editor-attach-row' }, hiddenInput, uploadBtn, chipHost),
+      getAttachmentText: () => (currentFile ? currentFile.name : legacyInput.value.trim()),
+      getAttachmentFile: () => (currentFile ? { ...currentFile } : null)
+    };
+  }
+
   function openPostEditorSheet(existingPost) {
     const isEdit = Boolean(existingPost && existingPost.id);
     const today = new Date().toISOString().slice(0, 10);
@@ -1313,9 +1406,15 @@
       className: 'planner-input editor-textarea',
       placeholder: '본문을 입력하세요. 위 버튼을 누르면 소제목 · 인용구 · 정보 표 · 링크 버튼이 바로 들어갑니다.'
     }, postToEditorMarkup(existingPost));
-    const attachInput = el('input', { type: 'text', className: 'planner-input', placeholder: '예: 안내문.pdf (없으면 비워두기)', value: existingPost?.article?.attachment || '' });
     const pinnedCheck = el('input', { type: 'checkbox', checked: Boolean(existingPost?.pinned) });
     const statusMsg = el('p', { className: 'sync-feedback', role: 'status' }, '');
+    const attachUploader = createAttachmentUploaderRow({
+      scope: 'portal',
+      initialFile: existingPost?.article?.attachmentFile || null,
+      initialLabel: existingPost?.article?.attachment || '',
+      statusEl: statusMsg,
+      placeholder: '안내문.pdf 또는 오른쪽 파일 첨부'
+    });
 
     const coverPreviewWrap = el('div', { className: 'editor-cover-preview' });
     const fileInput = el('input', {
@@ -1386,7 +1485,8 @@
           facts: [],
           bodyHtml: '',
           html: '',
-          attachment: attachInput.value.trim()
+          attachment: attachUploader.getAttachmentText(),
+          attachmentFile: attachUploader.getAttachmentFile()
         }
       };
     }
@@ -1420,9 +1520,10 @@
         el('label', { className: 'planner-field-label' }, '날짜', dateInput),
         el('label', { className: 'planner-field-label' }, '담당 부서', deptInput)
       ),
-      el('div', { className: 'editor-row-2' },
-        el('label', { className: 'planner-field-label' }, '태그', tagsInput),
-        el('label', { className: 'planner-field-label' }, '첨부 안내 (선택)', attachInput)
+      el('label', { className: 'planner-field-label' }, '태그', tagsInput),
+      el('div', { className: 'planner-field-label' },
+        el('span', null, '첨부파일 (선택 · 최대 4MB)'),
+        attachUploader.node
       ),
       el('div', { className: 'editor-cover-row' },
         el('label', { className: 'planner-field-label', style: { flex: '1' } }, '배경 테마', themeSelect),
@@ -1552,7 +1653,7 @@
     const deptInput = el('input', { type: 'text', className: 'planner-input', placeholder: '학생자치회', value: existingRec?.dept || '학생자치회' });
     const titleInput = el('input', { type: 'text', className: 'planner-input', placeholder: '기록 제목', value: existingRec?.title || '' });
     const detailArea = el('textarea', { className: 'planner-input editor-textarea', placeholder: '상세 내용이나 영수증·안건 설명을 입력하세요' }, existingRec?.detail || '');
-    const attachInput = el('input', { type: 'text', className: 'planner-input', placeholder: '예: 영수증_20261128.jpg (선택)', value: existingRec?.attachment || '' });
+    const statusMsg = el('p', { className: 'sync-feedback', role: 'status' }, '');
 
     const flowSelect = el('select', { className: 'planner-input' }, [
       el('option', { value: 'expense', selected: (existingRec?.flow || 'expense') === 'expense' }, '지출 (-)'),
@@ -1563,6 +1664,24 @@
     const agendaInput = el('input', { type: 'number', className: 'planner-input', min: '1', placeholder: '안건 수', value: existingRec?.agendaCount ?? 1 });
     const fileTypeInput = el('input', { type: 'text', className: 'planner-input', placeholder: '예: PDF', value: existingRec?.fileType || 'PDF' });
     const fileNameInput = el('input', { type: 'text', className: 'planner-input', placeholder: '예: 자료.pdf', value: existingRec?.fileName || '' });
+
+    const attachUploader = createAttachmentUploaderRow({
+      scope: 'portal',
+      initialFile: existingRec?.attachmentFile || null,
+      initialLabel: existingRec?.attachment || '',
+      statusEl: statusMsg,
+      placeholder: '영수증/회의자료 또는 오른쪽 파일 첨부',
+      onFileChange: (uploaded) => {
+        if (!uploaded) return;
+        if (typeSelect.value === 'docs') {
+          fileNameInput.value = uploaded.name;
+          const dotIdx = uploaded.name.lastIndexOf('.');
+          if (dotIdx > 0) {
+            fileTypeInput.value = uploaded.name.slice(dotIdx + 1).toUpperCase().slice(0, 12);
+          }
+        }
+      }
+    });
 
     const extraSlot = el('div', { className: 'editor-row-2' });
     function renderExtraFields() {
@@ -1593,7 +1712,6 @@
     typeSelect.addEventListener('change', renderExtraFields);
     renderExtraFields();
 
-    const statusMsg = el('p', { className: 'sync-feedback', role: 'status' }, '');
     const saveBtn = el('button', { type: 'submit', className: 'cta-btn', style: { flex: '1', backgroundColor: 'var(--accent)' } }, '저장 후 바로 반영');
     const delBtn = isEdit ? el('button', {
       type: 'button',
@@ -1635,7 +1753,8 @@
           dept: deptInput.value.trim() || '학생자치회',
           title,
           detail: detailArea.value.trim(),
-          attachment: attachInput.value.trim()
+          attachment: attachUploader.getAttachmentText(),
+          attachmentFile: attachUploader.getAttachmentFile()
         };
         if (t === 'accounting') {
           recObj.flow = flowSelect.value === 'income' ? 'income' : 'expense';
@@ -1645,7 +1764,7 @@
           recObj.agendaCount = Math.max(1, Number(agendaInput.value) || 1);
         } else if (t === 'docs') {
           recObj.fileType = fileTypeInput.value.trim() || 'PDF';
-          recObj.fileName = fileNameInput.value.trim() || attachInput.value.trim();
+          recObj.fileName = fileNameInput.value.trim() || attachUploader.getAttachmentText();
         }
         saveBtn.disabled = true;
         if (delBtn) delBtn.disabled = true;
@@ -1673,7 +1792,10 @@
       el('label', { className: 'planner-field-label' }, '제목 *', titleInput),
       extraSlot,
       el('label', { className: 'planner-field-label' }, '상세 기록', detailArea),
-      el('label', { className: 'planner-field-label' }, '첨부 파일명 안내 (선택)', attachInput),
+      el('div', { className: 'planner-field-label' },
+        el('span', null, '첨부파일 (선택 · 최대 4MB)'),
+        attachUploader.node
+      ),
       statusMsg,
       el('div', { className: 'editor-actions-row' }, saveBtn, delBtn)
     );
@@ -2275,10 +2397,51 @@
         el('h4', null, '상세 기록'),
         el('p', null, rec.detail || rec.title || '')
       ),
-      (rec.attachment || rec.fileName) ? el('div', { className: 'article-attach' },
-        el('span', null, `첨부: ${rec.attachment || rec.fileName}`),
-        el('span', { style: { color: 'var(--accent)' } }, '원본 보관됨')
-      ) : null,
+      (() => {
+        const attachFile = rec.attachmentFile;
+        if (attachFile && attachFile.id) {
+          const sizeText = window.TEUM_SYNC && typeof window.TEUM_SYNC.formatFileSize === 'function'
+            ? window.TEUM_SYNC.formatFileSize(attachFile.size || 0)
+            : '';
+          const dlBtn = el('button', {
+            type: 'button',
+            className: 'planner-mini-btn is-primary',
+            onClick: async () => {
+              if (!window.TEUM_SYNC || typeof window.TEUM_SYNC.triggerFileDownload !== 'function') return;
+              const prev = dlBtn.textContent;
+              dlBtn.disabled = true;
+              dlBtn.textContent = '불러오는 중...';
+              const res = await window.TEUM_SYNC.triggerFileDownload(attachFile.id, attachFile.name);
+              dlBtn.disabled = false;
+              dlBtn.textContent = res && res.ok ? prev : '다운로드 실패';
+              if (!res || !res.ok) setTimeout(() => { dlBtn.textContent = prev; }, 1600);
+            }
+          }, '다운로드');
+          const attachWrap = el('div', { className: 'article-attach-wrap' },
+            el('div', { className: 'article-attach' },
+              el('div', { className: 'article-attach-meta' },
+                el('span', null, `첨부: ${attachFile.name || rec.attachment || rec.fileName || '파일'}`),
+                sizeText ? el('span', { className: 'article-attach-size' }, sizeText) : null
+              ),
+              dlBtn
+            )
+          );
+          if (String(attachFile.mimeType || '').startsWith('image/') && window.TEUM_SYNC && typeof window.TEUM_SYNC.bindImageRef === 'function') {
+            const img = el('img', {
+              className: 'article-attach-preview',
+              alt: attachFile.name || '첨부 이미지',
+              loading: 'lazy'
+            });
+            window.TEUM_SYNC.bindImageRef(img, `teum-file://${attachFile.id}`);
+            attachWrap.appendChild(img);
+          }
+          return attachWrap;
+        }
+        return (rec.attachment || rec.fileName) ? el('div', { className: 'article-attach' },
+          el('span', null, `첨부: ${rec.attachment || rec.fileName}`),
+          el('span', { style: { color: 'var(--accent)' } }, '원본 보관됨')
+        ) : null;
+      })(),
       canEditPortal() ? el('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '12px' } },
         el('button', {
           type: 'button',

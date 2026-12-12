@@ -11,6 +11,57 @@
   const CHANNEL_NAME = 'teum-sync-v1';
   const SNAPSHOT_HASH_PREFIX = '#teum-snap=';
   const PUSH_DEBOUNCE_MS = 450;
+  const FILES_COLLECTION = 'teum_files';
+  const MAX_FILE_BYTES = 4 * 1024 * 1024;
+  const CHUNK_B64_SIZE = 720000;
+  const MAX_CHUNKS = 8;
+  const FILE_ID_RE = /^[a-z0-9][a-z0-9_-]{7,47}$/;
+  const TEUM_FILE_REF_RE = /^teum-file:\/\/([a-z0-9][a-z0-9_-]{7,47})$/;
+  const BLOCKED_FILE_EXT_RE = /\.(html?|xhtml|svg|m?js|cjs|exe|bat|cmd|ps1|sh|msi|vbs|scr)$/i;
+  const ALLOWED_FILE_MIMES = new Set([
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/gif',
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'application/x-hwp',
+    'application/haansofthwp',
+    'application/vnd.hancom.hwp',
+    'application/vnd.hancom.hwpx',
+    'application/hwp+zip',
+    'application/zip',
+    'application/x-zip-compressed',
+    'text/plain',
+    'text/csv',
+    'application/octet-stream'
+  ]);
+  const EXT_MIME_MAP = {
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp',
+    gif: 'image/gif',
+    pdf: 'application/pdf',
+    doc: 'application/msword',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xls: 'application/vnd.ms-excel',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ppt: 'application/vnd.ms-powerpoint',
+    pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    hwp: 'application/x-hwp',
+    hwpx: 'application/vnd.hancom.hwpx',
+    zip: 'application/zip',
+    txt: 'text/plain',
+    csv: 'text/csv'
+  };
+  const fileCache = new Map();
+  const pendingFileLoads = new Map();
 
   let callbacks = {
     getSnapshot: () => ({}),
@@ -481,7 +532,9 @@
     const allowedRecruit = ['open', 'always', 'closed', 'preparing'];
     const cleanUrl = (u) => {
       const s = String(u || '').trim();
-      return /^https:\/\/.{1,392}$/.test(s) ? s : '';
+      if (/^https:\/\/.{1,392}$/.test(s)) return s;
+      if (TEUM_FILE_REF_RE.test(s)) return s;
+      return '';
     };
     return {
       id: clubId,
@@ -535,6 +588,358 @@
 
   function getClubShareUrl(clubId) {
     return `${getBaseUrl()}?club=${encodeURIComponent(String(clubId || ''))}`;
+  }
+
+  function formatFileSize(bytes) {
+    const n = Number(bytes) || 0;
+    if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+    if (n >= 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
+    return `${n} B`;
+  }
+
+  function parseFileRef(ref) {
+    const m = TEUM_FILE_REF_RE.exec(String(ref || '').trim());
+    return m ? m[1] : '';
+  }
+
+  function resolveUploadMime(file) {
+    const name = String((file && file.name) || 'file').trim();
+    if (BLOCKED_FILE_EXT_RE.test(name)) {
+      return { error: '보안상 HTML, SVG, 스크립트, 실행 파일은 업로드할 수 없습니다.' };
+    }
+    const rawType = String((file && file.type) || '').toLowerCase().trim();
+    if (rawType === 'image/svg+xml' || rawType === 'text/html' || rawType.includes('javascript')) {
+      return { error: '보안상 허용되지 않는 파일 형식입니다.' };
+    }
+    if (ALLOWED_FILE_MIMES.has(rawType)) {
+      return { mimeType: rawType };
+    }
+    const dotIdx = name.lastIndexOf('.');
+    const ext = dotIdx >= 0 ? name.slice(dotIdx + 1).toLowerCase() : '';
+    if (ext && EXT_MIME_MAP[ext]) {
+      return { mimeType: EXT_MIME_MAP[ext] };
+    }
+    return { mimeType: 'application/octet-stream' };
+  }
+
+  function compressImageToBlob(file, maxWidth, quality) {
+    return new Promise((resolve, reject) => {
+      const targetMaxW = Number(maxWidth) || 1080;
+      const targetQuality = Number(quality) || 0.78;
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('이미지를 읽을 수 없습니다.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('올바른 이미지 파일이 아닙니다.'));
+        img.onload = () => {
+          const scale = img.width > targetMaxW ? targetMaxW / img.width : 1;
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx2d = canvas.getContext('2d');
+          ctx2d.drawImage(img, 0, 0, w, h);
+          const tryType = (mime, fallbackDone) => {
+            if (typeof canvas.toBlob === 'function') {
+              canvas.toBlob((blob) => {
+                if (blob) {
+                  resolve({ blob, mimeType: blob.type || mime });
+                } else if (!fallbackDone && mime !== 'image/jpeg') {
+                  tryType('image/jpeg', true);
+                } else {
+                  reject(new Error('이미지 변환에 실패했습니다.'));
+                }
+              }, mime, targetQuality);
+            } else {
+              const dataUrl = canvas.toDataURL(mime, targetQuality);
+              const outMime = dataUrl.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+              const b64 = dataUrl.split(',')[1] || '';
+              resolve({ blob: base64ToBlob(b64, outMime), mimeType: outMime });
+            }
+          };
+          tryType('image/webp', false);
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('파일 인코딩에 실패했습니다.'));
+      reader.onload = () => {
+        const raw = String(reader.result || '');
+        const comma = raw.indexOf(',');
+        resolve(comma >= 0 ? raw.slice(comma + 1) : raw);
+      };
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function base64ToBlob(b64, mimeType) {
+    const clean = String(b64 || '').replace(/\s+/g, '');
+    const sliceSize = 32768;
+    const byteArrays = [];
+    for (let offset = 0; offset < clean.length; offset += sliceSize) {
+      const chunk = clean.slice(offset, offset + sliceSize);
+      const bin = atob(chunk);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      byteArrays.push(bytes);
+    }
+    return new Blob(byteArrays, { type: mimeType || 'application/octet-stream' });
+  }
+
+  function generateFileId() {
+    const bytes = new Uint8Array(4);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (let i = 0; i < 4; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    const rnd = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    return `f-${Date.now().toString(36)}-${rnd}`.toLowerCase().slice(0, 48);
+  }
+
+  async function uploadFile(file, opts) {
+    const cfg = opts || {};
+    const scope = cfg.scope === 'club' ? 'club' : 'portal';
+    const clubId = scope === 'club' ? String(cfg.clubId || '').trim() : '';
+    if (!isCloudConfigured()) {
+      return { ok: false, error: '클라우드 연결이 설정되지 않았습니다.' };
+    }
+    if (scope === 'portal' && !adminActive) {
+      return { ok: false, error: '관리자 인증이 필요합니다.' };
+    }
+    if (scope === 'club' && (!isValidClubId(clubId) || !canEditClub(clubId))) {
+      return { ok: false, error: '해당 동아리 편집 권한이 필요합니다.' };
+    }
+    if (!file) {
+      return { ok: false, error: '선택된 파일이 없습니다.' };
+    }
+
+    const mimeCheck = resolveUploadMime(file);
+    if (mimeCheck.error) {
+      return { ok: false, error: mimeCheck.error };
+    }
+    let mimeType = mimeCheck.mimeType;
+    let uploadName = String(file.name || 'file').trim().replace(/[\\/:*?"<>|]/g, '_').slice(0, 160) || 'file';
+    let targetBlob = file;
+
+    const shouldCompress =
+      mimeType.startsWith('image/') &&
+      mimeType !== 'image/gif' &&
+      (cfg.kind === 'image' || cfg.compress === true || (cfg.compress === 'auto' && file.size > 1500000));
+
+    if (shouldCompress) {
+      try {
+        const compressed = await compressImageToBlob(file, cfg.maxWidth || (cfg.kind === 'image' ? 1080 : 1600), cfg.quality || 0.78);
+        targetBlob = compressed.blob;
+        mimeType = compressed.mimeType;
+        const newExt = mimeType === 'image/webp' ? 'webp' : 'jpg';
+        const dotIdx = uploadName.lastIndexOf('.');
+        const baseName = dotIdx > 0 ? uploadName.slice(0, dotIdx) : uploadName;
+        uploadName = `${baseName.slice(0, 148)}.${newExt}`;
+      } catch (err) {
+        return { ok: false, error: (err && err.message) || '이미지 압축에 실패했습니다.' };
+      }
+    }
+
+    if (targetBlob.size <= 0) {
+      return { ok: false, error: '빈 파일은 업로드할 수 없습니다.' };
+    }
+    if (targetBlob.size > MAX_FILE_BYTES) {
+      return { ok: false, error: `파일 크기는 ${formatFileSize(MAX_FILE_BYTES)} 이하만 업로드할 수 있습니다.` };
+    }
+
+    try {
+      const b64 = await blobToBase64(targetBlob);
+      const chunks = [];
+      for (let i = 0; i < b64.length; i += CHUNK_B64_SIZE) {
+        chunks.push(b64.slice(i, i + CHUNK_B64_SIZE));
+      }
+      if (chunks.length === 0 || chunks.length > MAX_CHUNKS) {
+        return { ok: false, error: '파일 용량이 저장 한도를 초과했습니다.' };
+      }
+
+      const { db, fs } = await ensureFirestore();
+      const fileId = generateFileId();
+      const docRef = fs.doc(db, FILES_COLLECTION, fileId);
+      await fs.setDoc(docRef, {
+        id: fileId,
+        scope,
+        ownerClubId: clubId,
+        name: uploadName,
+        mimeType,
+        size: targetBlob.size,
+        chunkCount: chunks.length,
+        data: chunks.length === 1 ? chunks[0] : '',
+        createdAt: Date.now(),
+        version: 1
+      });
+
+      if (chunks.length > 1) {
+        for (let i = 0; i < chunks.length; i++) {
+          if (typeof cfg.onProgress === 'function') {
+            cfg.onProgress(Math.round(((i + 0.5) / chunks.length) * 100));
+          }
+          const chunkRef = fs.doc(db, FILES_COLLECTION, fileId, 'chunks', String(i));
+          await fs.setDoc(chunkRef, {
+            index: i,
+            data: chunks[i],
+            version: 1
+          });
+        }
+      }
+      if (typeof cfg.onProgress === 'function') cfg.onProgress(100);
+
+      const url = URL.createObjectURL(targetBlob);
+      fileCache.set(fileId, {
+        id: fileId,
+        url,
+        blob: targetBlob,
+        name: uploadName,
+        mimeType,
+        size: targetBlob.size
+      });
+
+      return {
+        ok: true,
+        file: {
+          id: fileId,
+          name: uploadName,
+          mimeType,
+          size: targetBlob.size,
+          ref: `teum-file://${fileId}`
+        }
+      };
+    } catch (err) {
+      return { ok: false, error: (err && err.message) || '파일 업로드에 실패했습니다.' };
+    }
+  }
+
+  async function downloadFile(fileId) {
+    const cleanId = String(fileId || '').trim();
+    if (!FILE_ID_RE.test(cleanId)) {
+      return { ok: false, error: '올바르지 않은 파일 ID입니다.' };
+    }
+    if (fileCache.has(cleanId)) {
+      return { ok: true, ...fileCache.get(cleanId) };
+    }
+    if (pendingFileLoads.has(cleanId)) {
+      return pendingFileLoads.get(cleanId);
+    }
+
+    const loader = (async () => {
+      try {
+        if (!isCloudConfigured()) {
+          return { ok: false, error: '클라우드 연결이 설정되지 않았습니다.' };
+        }
+        const { db, fs } = await ensureFirestore();
+        const docSnap = await fs.getDoc(fs.doc(db, FILES_COLLECTION, cleanId));
+        if (!docSnap.exists()) {
+          return { ok: false, error: '파일을 찾을 수 없습니다.' };
+        }
+        const meta = docSnap.data() || {};
+        const chunkCount = Math.max(1, Number(meta.chunkCount) || 1);
+        let b64 = '';
+        if (chunkCount === 1) {
+          b64 = String(meta.data || '');
+        } else {
+          const chunkSnaps = await Promise.all(
+            Array.from({ length: chunkCount }, (_, i) =>
+              fs.getDoc(fs.doc(db, FILES_COLLECTION, cleanId, 'chunks', String(i)))
+            )
+          );
+          const parts = [];
+          for (let i = 0; i < chunkSnaps.length; i++) {
+            if (!chunkSnaps[i].exists()) {
+              return { ok: false, error: '파일 조각이 누락되었습니다.' };
+            }
+            parts.push(String((chunkSnaps[i].data() || {}).data || ''));
+          }
+          b64 = parts.join('');
+        }
+        const blob = base64ToBlob(b64, meta.mimeType || 'application/octet-stream');
+        const url = URL.createObjectURL(blob);
+        const entry = {
+          id: cleanId,
+          url,
+          blob,
+          name: String(meta.name || 'file'),
+          mimeType: String(meta.mimeType || 'application/octet-stream'),
+          size: Number(meta.size) || blob.size
+        };
+        fileCache.set(cleanId, entry);
+        return { ok: true, ...entry };
+      } catch (err) {
+        return { ok: false, error: (err && err.message) || '파일을 불러오지 못했습니다.' };
+      } finally {
+        pendingFileLoads.delete(cleanId);
+      }
+    })();
+
+    pendingFileLoads.set(cleanId, loader);
+    return loader;
+  }
+
+  async function triggerFileDownload(fileId, fallbackName) {
+    const res = await downloadFile(fileId);
+    if (!res || !res.ok || !res.url) return res || { ok: false, error: '다운로드에 실패했습니다.' };
+    const a = document.createElement('a');
+    a.href = res.url;
+    a.download = res.name || fallbackName || 'download';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return { ok: true };
+  }
+
+  function bindImageRef(imgEl, ref, onError) {
+    const trimmed = String(ref || '').trim();
+    const fileId = parseFileRef(trimmed);
+    if (!fileId) {
+      if (trimmed) imgEl.src = trimmed;
+      return;
+    }
+    if (fileCache.has(fileId)) {
+      imgEl.src = fileCache.get(fileId).url;
+      return;
+    }
+    downloadFile(fileId).then((res) => {
+      if (res && res.ok && res.url) {
+        imgEl.src = res.url;
+      } else if (typeof onError === 'function') {
+        onError();
+      }
+    });
+  }
+
+  function bindBackgroundRef(node, ref, prefixCss) {
+    const trimmed = String(ref || '').trim();
+    if (!trimmed) return;
+    const applyBg = (url) => {
+      const safe = String(url).replace(/"/g, '%22');
+      node.style.backgroundImage = prefixCss ? `${prefixCss}, url("${safe}")` : `url("${safe}")`;
+    };
+    const fileId = parseFileRef(trimmed);
+    if (!fileId) {
+      applyBg(trimmed);
+      return;
+    }
+    if (fileCache.has(fileId)) {
+      applyBg(fileCache.get(fileId).url);
+      return;
+    }
+    downloadFile(fileId).then((res) => {
+      if (res && res.ok && res.url) applyBg(res.url);
+    });
   }
 
   function getPublicOverrides() {
@@ -922,6 +1327,13 @@
     getClubShareUrl,
     getPublicOverrides,
     savePublicOverrides,
+    uploadFile,
+    downloadFile,
+    triggerFileDownload,
+    parseFileRef,
+    bindImageRef,
+    bindBackgroundRef,
+    formatFileSize,
     schedulePush,
     forceSyncNow,
     getSyncUrl,

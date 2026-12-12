@@ -33,6 +33,45 @@
     return /^#[0-9a-fA-F]{6}$/.test(raw) ? raw : (fallback || '#007AFF');
   }
 
+  function createClubImageUploadBtn(clubId, opts, onUploaded) {
+    const cfg = opts || {};
+    const btn = el('button', {
+      type: 'button',
+      className: 'planner-mini-btn',
+      onClick: () => fileInput.click()
+    }, '사진 업로드');
+    const fileInput = el('input', {
+      type: 'file',
+      accept: 'image/jpeg,image/png,image/webp,image/gif',
+      style: { display: 'none' },
+      onChange: async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!window.TEUM_SYNC || typeof window.TEUM_SYNC.uploadFile !== 'function') return;
+        const prev = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '업로드 중...';
+        if (typeof cfg.onStatus === 'function') cfg.onStatus('이미지 업로드 중...');
+        const res = await window.TEUM_SYNC.uploadFile(file, {
+          scope: 'club',
+          clubId,
+          kind: 'image',
+          maxWidth: cfg.maxWidth || 1080
+        });
+        fileInput.value = '';
+        btn.disabled = false;
+        btn.textContent = prev;
+        if (!res || !res.ok) {
+          if (typeof cfg.onStatus === 'function') cfg.onStatus((res && res.error) || '사진 업로드에 실패했습니다.');
+          return;
+        }
+        if (typeof cfg.onStatus === 'function') cfg.onStatus('사진을 업로드했습니다.');
+        if (typeof onUploaded === 'function') onUploaded(res.file.ref, res.file);
+      }
+    });
+    return el('span', { style: { display: 'inline-flex', alignItems: 'center', flexShrink: 0 } }, fileInput, btn);
+  }
+
   function mergeClubs(baseList, overridesMap) {
     const base = Array.isArray(baseList) ? baseList : [];
     const overrides = overridesMap && typeof overridesMap === 'object' ? overridesMap : {};
@@ -80,7 +119,6 @@
     });
     if (safeLogoImg) {
       const img = el('img', {
-        src: safeLogoImg,
         alt: `${club.name} 로고`,
         loading: 'lazy',
         onError: () => {
@@ -88,6 +126,14 @@
           wrap.textContent = club.logoEmoji || String(club.name || '동').slice(0, 1);
         }
       });
+      if (window.TEUM_SYNC && typeof window.TEUM_SYNC.bindImageRef === 'function') {
+        window.TEUM_SYNC.bindImageRef(img, safeLogoImg, () => {
+          img.remove();
+          wrap.textContent = club.logoEmoji || String(club.name || '동').slice(0, 1);
+        });
+      } else {
+        img.src = safeLogoImg;
+      }
       wrap.appendChild(img);
     } else {
       wrap.textContent = club.logoEmoji || String(club.name || '동').slice(0, 1);
@@ -175,7 +221,6 @@
           ...items.map((it) => {
             const fig = el('figure', { className: 'club-gallery-item' });
             const img = el('img', {
-              src: it.url,
               alt: it.caption || `${club.name} 활동 사진`,
               loading: 'lazy',
               onError: () => {
@@ -183,6 +228,14 @@
                 fig.prepend(el('div', { className: 'club-gallery-fallback' }, '이미지를 불러올 수 없습니다'));
               }
             });
+            if (window.TEUM_SYNC && typeof window.TEUM_SYNC.bindImageRef === 'function') {
+              window.TEUM_SYNC.bindImageRef(img, it.url, () => {
+                img.remove();
+                fig.prepend(el('div', { className: 'club-gallery-fallback' }, '이미지를 불러올 수 없습니다'));
+              });
+            } else {
+              img.src = it.url;
+            }
             fig.appendChild(img);
             if (it.caption) fig.appendChild(el('figcaption', null, it.caption));
             return fig;
@@ -289,27 +342,32 @@
       );
     }
 
-    const heroAttrs = {
-      className: `club-hero is-style-${bannerStyle}`,
-      style: bannerImg ? { backgroundImage: `linear-gradient(180deg, rgba(15, 23, 42, 0.25), rgba(15, 23, 42, 0.72)), url("${bannerImg}")` } : {}
-    };
-
-    wrap.appendChild(
-      el('div', heroAttrs,
-        el('div', { className: 'club-hero-top' },
-          makeLogoNode(club, 'club-hero-logo'),
-          el('div', { className: 'club-hero-badges' },
-            el('span', { className: 'club-cat-pill' }, `${club.category} · ${club.subCategory}`),
-            el('span', { className: `club-recruit-pill ${recruitInfo.cls}` }, recruitInfo.text)
-          )
-        ),
-        el('h3', { className: 'club-hero-name' }, club.name || '동아리'),
-        club.tagline ? el('p', { className: 'club-hero-tagline' }, club.tagline) : null,
-        Array.isArray(club.tags) && club.tags.length > 0
-          ? el('div', { className: 'club-tags-row' }, ...club.tags.map((t) => el('span', { className: 'tag-chip' }, `#${t}`)))
-          : null
-      )
+    const heroEl = el('div', {
+      className: `club-hero is-style-${bannerStyle}`
+    },
+      el('div', { className: 'club-hero-top' },
+        makeLogoNode(club, 'club-hero-logo'),
+        el('div', { className: 'club-hero-badges' },
+          el('span', { className: 'club-cat-pill' }, `${club.category} · ${club.subCategory}`),
+          el('span', { className: `club-recruit-pill ${recruitInfo.cls}` }, recruitInfo.text)
+        )
+      ),
+      el('h3', { className: 'club-hero-name' }, club.name || '동아리'),
+      club.tagline ? el('p', { className: 'club-hero-tagline' }, club.tagline) : null,
+      Array.isArray(club.tags) && club.tags.length > 0
+        ? el('div', { className: 'club-tags-row' }, ...club.tags.map((t) => el('span', { className: 'tag-chip' }, `#${t}`)))
+        : null
     );
+    if (bannerImg) {
+      const gradPrefix = 'linear-gradient(180deg, rgba(15, 23, 42, 0.25), rgba(15, 23, 42, 0.72))';
+      if (window.TEUM_SYNC && typeof window.TEUM_SYNC.bindBackgroundRef === 'function') {
+        window.TEUM_SYNC.bindBackgroundRef(heroEl, bannerImg, gradPrefix);
+      } else {
+        heroEl.style.backgroundImage = `${gradPrefix}, url("${bannerImg}")`;
+      }
+    }
+
+    wrap.appendChild(heroEl);
 
     const qrWrap = el('div', { className: 'club-qr-panel', hidden: true });
     const qrSvgBox = el('div', { className: 'club-qr-svg' });
@@ -559,12 +617,34 @@
     const bannerUrlInput = el('input', {
       type: 'url',
       className: 'search-input',
-      placeholder: 'https://... 커버 이미지 주소',
+      placeholder: 'https://... 또는 오른쪽 사진 업로드',
       value: draft.bannerImageUrl,
       onInput: (e) => { draft.bannerImageUrl = e.target.value; }
     });
-    const bannerUrlRow = makeFieldRow('커버 이미지 URL (https://)', bannerUrlInput);
+    const bannerUploadBtn = createClubImageUploadBtn(club.id, {
+      maxWidth: 1200,
+      onStatus: (msg) => { statusText.textContent = msg; }
+    }, (ref) => {
+      draft.bannerImageUrl = ref;
+      bannerUrlInput.value = ref;
+    });
+    const bannerUrlRow = makeFieldRow('커버 이미지 (URL 또는 업로드)', el('div', { className: 'club-upload-row' }, bannerUrlInput, bannerUploadBtn));
     bannerUrlRow.hidden = draft.bannerStyle !== 'image';
+
+    const logoUrlInput = el('input', {
+      type: 'url',
+      className: 'search-input',
+      value: draft.logoImageUrl,
+      placeholder: 'https://... 또는 업로드',
+      onInput: (e) => { draft.logoImageUrl = e.target.value; }
+    });
+    const logoUploadBtn = createClubImageUploadBtn(club.id, {
+      maxWidth: 320,
+      onStatus: (msg) => { statusText.textContent = msg; }
+    }, (ref) => {
+      draft.logoImageUrl = ref;
+      logoUrlInput.value = ref;
+    });
 
     const recruitSelect = el('select', {
       className: 'filter-select',
@@ -590,13 +670,7 @@
           placeholder: '예: 🎸',
           onInput: (e) => { draft.logoEmoji = e.target.value; }
         })),
-        makeFieldRow('로고 이미지 URL (선택)', el('input', {
-          type: 'url',
-          className: 'search-input',
-          value: draft.logoImageUrl,
-          placeholder: 'https://...',
-          onInput: (e) => { draft.logoImageUrl = e.target.value; }
-        }))
+        makeFieldRow('로고 이미지 (URL 또는 업로드)', el('div', { className: 'club-upload-row' }, logoUrlInput, logoUploadBtn))
       ),
       makeFieldRow('동아리 한 줄 슬로건 (최대 100자)', el('input', {
         type: 'text',
@@ -782,8 +856,16 @@
                       el('input', { type: 'text', className: 'search-input', placeholder: '설명 (선택)', value: it.desc || '', onInput: (e) => { it.desc = e.target.value; } })
                     );
                   } else if (blk.type === 'gallery') {
+                    const gUrlInput = el('input', { type: 'url', className: 'search-input', placeholder: 'https://... 이미지 URL 또는 업로드', value: it.url || '', onInput: (e) => { it.url = e.target.value; } });
+                    const gUploadBtn = createClubImageUploadBtn(club.id, {
+                      maxWidth: 1080,
+                      onStatus: (msg) => { statusText.textContent = msg; }
+                    }, (ref) => {
+                      it.url = ref;
+                      gUrlInput.value = ref;
+                    });
                     row.append(
-                      el('input', { type: 'url', className: 'search-input', placeholder: 'https://... 이미지 URL', value: it.url || '', onInput: (e) => { it.url = e.target.value; } }),
+                      el('div', { className: 'club-upload-row' }, gUrlInput, gUploadBtn),
                       el('input', { type: 'text', className: 'search-input', placeholder: '사진 설명 (선택)', value: it.caption || '', onInput: (e) => { it.caption = e.target.value; } })
                     );
                   } else if (blk.type === 'events') {

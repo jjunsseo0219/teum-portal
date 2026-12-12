@@ -174,6 +174,7 @@
     if (!raw || typeof raw !== 'string') return '';
     const trimmed = raw.trim();
     if (/^(https?:\/\/|\.\/|\/)/i.test(trimmed)) return trimmed;
+    if (/^teum-file:\/\/[a-z0-9][a-z0-9_-]{7,47}$/.test(trimmed)) return trimmed;
     if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\r\n]+$/i.test(trimmed)) return trimmed;
     return '';
   }
@@ -553,7 +554,47 @@
       }
     }
 
-    if (post.article?.attachment) {
+    const attachFile = post.article?.attachmentFile;
+    if (attachFile && attachFile.id) {
+      const sizeText = window.TEUM_SYNC && typeof window.TEUM_SYNC.formatFileSize === 'function'
+        ? window.TEUM_SYNC.formatFileSize(attachFile.size || 0)
+        : '';
+      const dlBtn = el('button', {
+        type: 'button',
+        className: 'planner-mini-btn is-primary',
+        onClick: async () => {
+          if (!window.TEUM_SYNC || typeof window.TEUM_SYNC.triggerFileDownload !== 'function') return;
+          const prevLabel = dlBtn.textContent;
+          dlBtn.disabled = true;
+          dlBtn.textContent = '불러오는 중...';
+          const res = await window.TEUM_SYNC.triggerFileDownload(attachFile.id, attachFile.name);
+          dlBtn.disabled = false;
+          dlBtn.textContent = res && res.ok ? prevLabel : '다운로드 실패';
+          if (!res || !res.ok) {
+            setTimeout(() => { dlBtn.textContent = prevLabel; }, 1600);
+          }
+        }
+      }, '다운로드');
+      const attachWrap = el('div', { className: 'article-attach-wrap' },
+        el('div', { className: 'article-attach' },
+          el('div', { className: 'article-attach-meta' },
+            el('span', null, `첨부: ${attachFile.name || post.article.attachment || '파일'}`),
+            sizeText ? el('span', { className: 'article-attach-size' }, sizeText) : null
+          ),
+          dlBtn
+        )
+      );
+      if (String(attachFile.mimeType || '').startsWith('image/') && window.TEUM_SYNC && typeof window.TEUM_SYNC.bindImageRef === 'function') {
+        const previewImg = el('img', {
+          className: 'article-attach-preview',
+          alt: attachFile.name || '첨부 이미지',
+          loading: 'lazy'
+        });
+        window.TEUM_SYNC.bindImageRef(previewImg, `teum-file://${attachFile.id}`);
+        attachWrap.appendChild(previewImg);
+      }
+      wrap.appendChild(attachWrap);
+    } else if (post.article?.attachment) {
       wrap.appendChild(
         el('div', { className: 'article-attach' },
           el('span', null, `첨부: ${post.article.attachment}`),

@@ -44,9 +44,9 @@ rules_version = '2';
 //   - tagline: string (optional, length <= 100)
 //   - accentColor: string (optional, hex color ^#[0-9a-fA-F]{6}$)
 //   - bannerStyle: string (optional, one of ['mesh', 'solid', 'glass', 'image'])
-//   - bannerImageUrl: string (optional, '' or https:// URL length <= 400)
+//   - bannerImageUrl: string (optional, '', https:// URL length <= 400, or teum-file://{fileId})
 //   - logoEmoji: string (optional, length <= 12)
-//   - logoImageUrl: string (optional, '' or https:// URL length <= 400)
+//   - logoImageUrl: string (optional, '', https:// URL length <= 400, or teum-file://{fileId})
 //   - recruitStatus: string (optional, one of ['open', 'always', 'closed', 'preparing'])
 //   - recruitNote: string (optional, length <= 200)
 //   - schedule: string (optional, length <= 100)
@@ -54,6 +54,27 @@ rules_version = '2';
 //   - stats: list (optional, max 4 items)
 //   - blocks: list (optional, max 15 items)
 //   - updatedAt: number (required, > 0)
+//   - version: int (required, must equal 1)
+//
+// Collection: teum_files
+// Document ID: {fileId} (8..48 lowercase alphanumeric, underscore, or hyphen chars, starting with [a-z0-9])
+// Publicly readable via direct get; writable by admin UID (portal/club) or matching club editor (club):
+//   - id: string (required, must equal fileId)
+//   - scope: string (required, one of ['portal', 'club'])
+//   - ownerClubId: string (required, '' for portal scope, valid clubId for club scope)
+//   - name: string (required, length 1..160)
+//   - mimeType: string (required, allowed MIME type)
+//   - size: int (required, 1..4194304)
+//   - chunkCount: int (required, 1..8)
+//   - data: string (required, base64 length 1..760000 when chunkCount == 1; '' when chunkCount > 1)
+//   - createdAt: number (required, > 0)
+//   - version: int (required, must equal 1)
+//
+// Subcollection: teum_files/{fileId}/chunks
+// Document ID: {chunkIdx} ('0'..'7')
+// Publicly readable via direct get; write-once chunk payload authorized via parent teum_files/{fileId}:
+//   - index: int (required, 0..7, string(index) == chunkIdx)
+//   - data: string (required, length 1..760000)
 //   - version: int (required, must equal 1)
 //
 // ===============================================================
@@ -112,6 +133,43 @@ service cloud.firestore {
     function isValidOptionalString(mapData, key, maxLen) {
       return !(key in mapData) ||
         (mapData[key] is string && mapData[key].size() <= maxLen);
+    }
+
+    function isValidFileId(fileId) {
+      return fileId is string && fileId.matches('^[a-z0-9][a-z0-9_-]{7,47}$');
+    }
+
+    function isAllowedFileMime(mime) {
+      return mime in [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'image/gif',
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'application/x-hwp',
+        'application/haansofthwp',
+        'application/vnd.hancom.hwp',
+        'application/vnd.hancom.hwpx',
+        'application/hwp+zip',
+        'application/zip',
+        'application/x-zip-compressed',
+        'text/plain',
+        'text/csv',
+        'application/octet-stream'
+      ];
+    }
+
+    function canWriteFile(data) {
+      return request.auth != null && (
+        (request.auth.uid == 'JTEgBNJCGTV1xqugpWdzf30ekli2' && data.scope in ['portal', 'club']) ||
+        (data.scope == 'club' && 'ownerClubId' in data && isValidClubId(data.ownerClubId) && isClubEditor(data.ownerClubId))
+      );
     }
 
     // ===============================================================
@@ -236,11 +294,59 @@ service cloud.firestore {
         (!('accentColor' in data) || (data.accentColor is string && data.accentColor.matches('^#[0-9a-fA-F]{6}$'))) &&
         (!('bannerStyle' in data) || (data.bannerStyle is string && data.bannerStyle in ['mesh', 'solid', 'glass', 'image'])) &&
         (!('recruitStatus' in data) || (data.recruitStatus is string && data.recruitStatus in ['open', 'always', 'closed', 'preparing'])) &&
-        (!('bannerImageUrl' in data) || (data.bannerImageUrl is string && (data.bannerImageUrl == '' || data.bannerImageUrl.matches('^https://.{1,392}$')))) &&
-        (!('logoImageUrl' in data) || (data.logoImageUrl is string && (data.logoImageUrl == '' || data.logoImageUrl.matches('^https://.{1,392}$')))) &&
+        (!('bannerImageUrl' in data) || (data.bannerImageUrl is string && (data.bannerImageUrl == '' || data.bannerImageUrl.matches('^https://.{1,392}$') || data.bannerImageUrl.matches('^teum-file://[a-z0-9][a-z0-9_-]{7,47}$')))) &&
+        (!('logoImageUrl' in data) || (data.logoImageUrl is string && (data.logoImageUrl == '' || data.logoImageUrl.matches('^https://.{1,392}$') || data.logoImageUrl.matches('^teum-file://[a-z0-9][a-z0-9_-]{7,47}$')))) &&
         isValidOptionalList(data, 'tags', 8) &&
         isValidOptionalList(data, 'stats', 4) &&
         isValidOptionalList(data, 'blocks', 15);
+    }
+
+    function isValidFileDoc(data, fileId) {
+      return hasOnlyAllowedFields(data, [
+          'id',
+          'scope',
+          'ownerClubId',
+          'name',
+          'mimeType',
+          'size',
+          'chunkCount',
+          'data',
+          'createdAt',
+          'version'
+        ]) &&
+        hasRequiredFields(data, [
+          'id',
+          'scope',
+          'ownerClubId',
+          'name',
+          'mimeType',
+          'size',
+          'chunkCount',
+          'data',
+          'createdAt',
+          'version'
+        ]) &&
+        data.id is string && data.id == fileId &&
+        data.version is int && data.version == 1 &&
+        data.createdAt is number && data.createdAt > 0 &&
+        data.scope is string && data.scope in ['portal', 'club'] &&
+        data.ownerClubId is string &&
+        ((data.scope == 'portal' && data.ownerClubId == '') || (data.scope == 'club' && isValidClubId(data.ownerClubId))) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+        data.mimeType is string && isAllowedFileMime(data.mimeType) &&
+        data.size is int && data.size >= 1 && data.size <= 4194304 &&
+        data.chunkCount is int && data.chunkCount >= 1 && data.chunkCount <= 8 &&
+        data.data is string &&
+        ((data.chunkCount == 1 && data.data.size() >= 1 && data.data.size() <= 760000) || (data.chunkCount > 1 && data.data == ''));
+    }
+
+    function isValidFileChunkDoc(data, chunkIdx) {
+      return hasOnlyAllowedFields(data, ['index', 'data', 'version']) &&
+        hasRequiredFields(data, ['index', 'data', 'version']) &&
+        data.version is int && data.version == 1 &&
+        data.index is int && data.index >= 0 && data.index <= 7 &&
+        string(data.index) == chunkIdx &&
+        data.data is string && data.data.size() >= 1 && data.data.size() <= 760000;
     }
 
     // ===============================================================
@@ -288,6 +394,34 @@ service cloud.firestore {
       allow create, update: if isValidClubId(clubId) &&
         isClubEditor(clubId) &&
         isValidClubDoc(request.resource.data, clubId);
+    }
+
+    match /teum_files/{fileId} {
+      // Uploaded files are publicly readable via direct document get; listing and updates are disabled
+      allow get: if isValidFileId(fileId);
+      allow list, update: if false;
+      allow create: if isValidFileId(fileId) &&
+        canWriteFile(request.resource.data) &&
+        isValidFileDoc(request.resource.data, fileId);
+      allow delete: if isValidFileId(fileId) &&
+        canWriteFile(resource.data);
+
+      match /chunks/{chunkIdx} {
+        allow get: if isValidFileId(fileId) && chunkIdx.matches('^[0-7]$');
+        allow list, update: if false;
+        allow create: if isValidFileId(fileId) &&
+          chunkIdx.matches('^[0-7]$') &&
+          exists(/databases/$(database)/documents/teum_files/$(fileId)) &&
+          canWriteFile(get(/databases/$(database)/documents/teum_files/$(fileId)).data) &&
+          isValidFileChunkDoc(request.resource.data, chunkIdx);
+        allow delete: if isValidFileId(fileId) &&
+          chunkIdx.matches('^[0-7]$') &&
+          request.auth != null &&
+          ((exists(/databases/$(database)/documents/teum_files/$(fileId)) &&
+            canWriteFile(get(/databases/$(database)/documents/teum_files/$(fileId)).data)) ||
+           (!exists(/databases/$(database)/documents/teum_files/$(fileId)) &&
+            request.auth.uid == 'JTEgBNJCGTV1xqugpWdzf30ekli2'));
+      }
     }
 
     // Explicit default deny for all other paths and subcollections
