@@ -4,7 +4,7 @@
     "label": "NEIS 서전고 급식",
     "officeCode": "M10",
     "schoolName": "서전고등학교",
-    "schoolCode": "",
+    "schoolCode": "8000376",
     "fallback": {
       "date": "2026-11-20",
       "mealType": "중식",

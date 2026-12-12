@@ -90,7 +90,7 @@ def _parse_dishes(raw_dish: str) -> List[Dict[str, Any]]:
 
 
 def fetch_meal(cfg: Dict[str, Any], env: Dict[str, str]) -> Tuple[Any, str, str]:
-    """Fetch school lunch from NEIS API for today and the next 6 days, falling back cleanly."""
+    """Fetch breakfast, lunch, and dinner from NEIS API for -2..+20 days, falling back cleanly."""
     fallback = cfg.get("fallback", {})
     office_code = str(cfg.get("officeCode", "M10")).strip()
     school_name = str(cfg.get("schoolName", "서전고등학교")).strip()
@@ -104,8 +104,8 @@ def fetch_meal(cfg: Dict[str, Any], env: Dict[str, str]) -> Tuple[Any, str, str]
         school_code = resolved
 
     today = datetime.now(KST).date()
-    from_ymd = today.strftime("%Y%m%d")
-    to_ymd = (today + timedelta(days=6)).strftime("%Y%m%d")
+    from_ymd = (today - timedelta(days=2)).strftime("%Y%m%d")
+    to_ymd = (today + timedelta(days=20)).strftime("%Y%m%d")
 
     params: Dict[str, str] = {
         "ATPT_OFCDC_SC_CODE": office_code,
@@ -134,35 +134,63 @@ def fetch_meal(cfg: Dict[str, Any], env: Dict[str, str]) -> Tuple[Any, str, str]
         days_map: Dict[str, Dict[str, Any]] = {}
         for ymd in sorted(by_ymd.keys()):
             day_rows = by_ymd[ymd]
-            chosen = next((r for r in day_rows if str(r.get("MMEAL_SC_CODE", "")) == "2"), day_rows[0])
-            dishes = _parse_dishes(str(chosen.get("DDISH_NM", "")))
-            if not dishes:
+            meals_for_day: Dict[str, Dict[str, Any]] = {}
+            for r in day_rows:
+                code = str(r.get("MMEAL_SC_CODE", "")).strip() or "2"
+                meal_nm = str(r.get("MMEAL_SC_NM", "")).strip() or (
+                    "조식" if code == "1" else "석식" if code == "3" else "중식"
+                )
+                dishes = _parse_dishes(str(r.get("DDISH_NM", "")))
+                if not dishes:
+                    continue
+                meals_for_day[code] = {
+                    "code": code,
+                    "mealType": meal_nm,
+                    "calories": str(r.get("CAL_INFO", "")).strip(),
+                    "dishes": dishes,
+                }
+            if not meals_for_day:
                 continue
+            primary = (
+                meals_for_day.get("2")
+                or meals_for_day.get("1")
+                or meals_for_day.get("3")
+                or next(iter(meals_for_day.values()))
+            )
             date_iso = f"{ymd[:4]}-{ymd[4:6]}-{ymd[6:8]}"
             days_map[date_iso] = {
                 "date": date_iso,
-                "mealType": str(chosen.get("MMEAL_SC_NM", "중식")).strip() or "중식",
-                "calories": str(chosen.get("CAL_INFO", "")).strip(),
-                "dishes": dishes,
+                "mealType": primary["mealType"],
+                "calories": primary["calories"],
+                "dishes": primary["dishes"],
+                "meals": meals_for_day,
             }
 
         if not days_map:
             return fallback, "fallback", "급식 데이터 없음"
 
-        first_key = sorted(days_map.keys())[0]
+        today_iso = today.strftime("%Y-%m-%d")
+        sorted_keys = sorted(days_map.keys())
+        first_key = (
+            today_iso
+            if today_iso in days_map
+            else next((k for k in sorted_keys if k >= today_iso), sorted_keys[-1])
+        )
         first_entry = days_map[first_key]
         date_label = first_entry["date"]
-        if first_key != today.strftime("%Y-%m-%d"):
+        if first_key != today_iso:
             date_label = f"{date_label} (예정)"
 
         result = {
+            "officeCode": office_code,
+            "schoolCode": school_code,
             "date": date_label,
             "mealType": first_entry["mealType"],
             "calories": first_entry["calories"],
             "dishes": first_entry["dishes"],
             "days": days_map,
         }
-        return result, "live", f"{first_key} 외 {len(days_map)}일치 NEIS 급식 연동"
+        return result, "live", f"{first_key} 외 {len(days_map)}일치 NEIS 조·중·석식 연동"
     except Exception as exc:
         return fallback, "fallback", f"NEIS 호출 실패 ({exc})"
 

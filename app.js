@@ -59,6 +59,7 @@
       accumulatedMs: 0,
       dailyLogs: {}
     },
+    mealView: { date: '', code: '' },
     data: window.TEUM_DATA || { config: { tabs: {} }, sources: {}, _meta: {} },
     publicOverrides: { posts: [], deletedPostIds: [], forest: [], deletedForestIds: [], clubs: [], deletedClubIds: [] },
     timers: []
@@ -3200,9 +3201,28 @@
 
   function buildHomeTopHero(cfg, sources, classKey) {
     const rawMeal = sources.neis_meal && typeof sources.neis_meal === 'object' ? sources.neis_meal : {};
-    const meal = (window.TEUM_UI && typeof window.TEUM_UI.resolveTodayMeal === 'function')
-      ? window.TEUM_UI.resolveTodayMeal(rawMeal)
+    const uiHelpers = window.TEUM_UI || {};
+    const MEAL_TYPES = Array.isArray(uiHelpers.MEAL_TYPES)
+      ? uiHelpers.MEAL_TYPES
+      : [{ code: '1', label: '조식' }, { code: '2', label: '중식' }, { code: '3', label: '석식' }];
+    const initialMealDate = state.mealView.date ||
+      (typeof uiHelpers.resolveInitialMealDate === 'function'
+        ? uiHelpers.resolveInitialMealDate(rawMeal)
+        : new Date().toISOString().slice(0, 10));
+    const initialMealCode = state.mealView.code ||
+      (typeof uiHelpers.getDefaultMealCode === 'function'
+        ? uiHelpers.getDefaultMealCode(initialMealDate)
+        : '2');
+    state.mealView.date = initialMealDate;
+    state.mealView.code = initialMealCode;
+
+    const fallbackMeal = (typeof uiHelpers.resolveTodayMeal === 'function')
+      ? uiHelpers.resolveTodayMeal(rawMeal)
       : rawMeal;
+    const bakedDay = rawMeal.days && rawMeal.days[initialMealDate] ? rawMeal.days[initialMealDate] : null;
+    const initialMealObj = (bakedDay && bakedDay.meals && bakedDay.meals[initialMealCode]) ||
+      (initialMealCode === '2' ? (bakedDay || fallbackMeal) : null);
+    const meal = initialMealObj || { date: initialMealDate, dishes: [], calories: '' };
     const dishes = Array.isArray(meal.dishes) ? meal.dishes : [];
     const ttMap = sources.timetable && typeof sources.timetable === 'object' ? sources.timetable : {};
     const rawEntry = ttMap[classKey] || ttMap.default || [];
@@ -3246,6 +3266,19 @@
     const userAllergens = new Set(state.allergens || []);
 
     const openMealSheet = () => {
+      if (typeof uiHelpers.buildMealSheetContent === 'function') {
+        const wrap = uiHelpers.buildMealSheetContent(rawMeal, {
+          initialDate: state.mealView.date || initialMealDate,
+          initialCode: state.mealView.code || initialMealCode,
+          allergens: state.allergens || [],
+          onSelect: (d, c) => {
+            state.mealView.date = d;
+            state.mealView.code = c;
+          }
+        });
+        openHalfSheet('급식 · NEIS', '급식표', wrap);
+        return;
+      }
       const wrap = el('div', null,
         el('p', { style: { margin: '0 0 10px', fontSize: '0.84rem', color: 'var(--text-muted)' } }, `${meal.date || ''} ${meal.mealType || '중식'} · ${meal.calories || ''}`),
         dishes.length > 0
@@ -3258,7 +3291,7 @@
             )
           : el('p', { className: 'card-subtitle' }, '표시할 급식 메뉴가 없습니다.')
       );
-      openHalfSheet('오늘의 급식 · NEIS', '급식 전체 보기', wrap);
+      openHalfSheet('급식 · NEIS', '급식표', wrap);
     };
 
     const openTimetableSheet = () => {
@@ -3447,28 +3480,102 @@
       ) : null
     );
 
+    const mealMetaEl = el('span', { className: 'bento-meta' }, meal.calories || initialMealDate);
+    const mealTabsEl = el('div', { className: 'meal-mini-tabs' });
+    const mealListSlot = el('div', { style: { display: 'contents' } });
+    const mealFootEl = el('div', { className: 'bento-foot' }, '다른 날짜');
+    const mealTitleText = initialMealDate === new Date().toISOString().slice(0, 10)
+      ? '오늘 급식'
+      : `급식 (${initialMealDate.slice(5)})`;
+
+    function renderMealCardContent(dayData, loading) {
+      const curDate = state.mealView.date || initialMealDate;
+      const curCode = state.mealView.code || initialMealCode;
+      const mealObj = (dayData && dayData.meals && dayData.meals[curCode]) ||
+        (curCode === '2' && curDate === initialMealDate ? (bakedDay || fallbackMeal) : null);
+      const curDishes = mealObj && Array.isArray(mealObj.dishes) ? mealObj.dishes : [];
+      const curPreview = mealExpanded ? curDishes : curDishes.slice(0, 4);
+
+      mealMetaEl.textContent = mealObj?.calories || curDate.slice(5);
+
+      mealTabsEl.replaceChildren(
+        ...MEAL_TYPES.map((mt) => {
+          const exists = Boolean(dayData && dayData.meals && dayData.meals[mt.code]);
+          return el('button', {
+            type: 'button',
+            className: `meal-mini-tab ${curCode === mt.code ? 'is-active' : ''} ${dayData?.complete && !exists ? 'is-empty' : ''}`.trim(),
+            onClick: async (ev) => {
+              ev.stopPropagation();
+              state.mealView.code = mt.code;
+              if (typeof uiHelpers.fetchNeisMealsForDate === 'function') {
+                renderMealCardContent(dayData, !dayData?.complete);
+                const fresh = await uiHelpers.fetchNeisMealsForDate(curDate, rawMeal);
+                renderMealCardContent(fresh, false);
+              } else {
+                renderMealCardContent(dayData, false);
+              }
+            }
+          }, mt.label);
+        })
+      );
+
+      if (loading && curPreview.length === 0) {
+        mealListSlot.replaceChildren(el('p', { className: 'bento-empty' }, '불러오는 중...'));
+      } else if (curPreview.length > 0) {
+        mealListSlot.replaceChildren(
+          el('ul', { className: 'bento-meal-list' },
+            curPreview.map((dish, idx) => {
+              const hits = (dish.allergens || []).filter((n) => userAllergens.has(Number(n)));
+              const text = (mealExpanded && hits.length)
+                ? `${dish.name} (주의: ${hits.map((h) => ALLERGENS[h] || h).join(',')})`
+                : dish.name;
+              return el('li', {
+                className: `bento-meal-item ${idx === 0 ? 'is-lead' : ''} ${hits.length ? 'has-allergen' : ''}`.trim()
+              }, text);
+            })
+          )
+        );
+      } else {
+        const label = MEAL_TYPES.find((m) => m.code === curCode)?.label || '급식';
+        mealListSlot.replaceChildren(el('p', { className: 'bento-empty' }, `${label} 정보가 없습니다.`));
+      }
+
+      mealFootEl.textContent = (!mealExpanded && curDishes.length > 4)
+        ? `외 ${curDishes.length - 4}개 더보기 · 날짜`
+        : '전체 · 다른 날짜';
+    }
+
+    const initialDayPayload = bakedDay && bakedDay.meals
+      ? { date: initialMealDate, meals: bakedDay.meals, complete: true }
+      : { date: initialMealDate, meals: bakedDay ? { '2': bakedDay } : {}, complete: false };
+
+    renderMealCardContent(initialDayPayload, false);
+    if (!initialDayPayload.complete && typeof uiHelpers.fetchNeisMealsForDate === 'function') {
+      uiHelpers.fetchNeisMealsForDate(initialMealDate, rawMeal).then((fresh) => {
+        renderMealCardContent(fresh, false);
+      });
+    }
+
     const mealCard = el('section', { className: 'widget-card bento-core-card', 'data-widget-id': 'bento-meal' },
-      el('button', { type: 'button', className: 'bento-card-trigger', onClick: openMealSheet },
+      el('div', {
+        className: 'bento-card-trigger',
+        role: 'button',
+        tabindex: '0',
+        onClick: openMealSheet,
+        onKeydown: (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            openMealSheet();
+          }
+        }
+      },
         el('div', { className: 'bento-head' },
-          el('span', { className: 'bento-title' }, '오늘 급식'),
-          el('span', { className: 'bento-meta' }, meal.calories || meal.date || '중식')
+          el('span', { className: 'bento-title' }, mealTitleText),
+          mealMetaEl
         ),
-        previewDishes.length > 0
-            ? el('ul', { className: 'bento-meal-list' },
-                previewDishes.map((dish, idx) => {
-                  const hits = (dish.allergens || []).filter((n) => userAllergens.has(Number(n)));
-                  const text = (mealExpanded && hits.length)
-                    ? `${dish.name} (주의: ${hits.map((h) => ALLERGENS[h] || h).join(',')})`
-                    : dish.name;
-                  return el('li', {
-                    className: `bento-meal-item ${idx === 0 ? 'is-lead' : ''} ${hits.length ? 'has-allergen' : ''}`.trim()
-                  }, text);
-                })
-              )
-            : el('p', { className: 'bento-empty' }, '급식 정보가 없습니다.'),
-        el('div', { className: 'bento-foot' },
-          (!mealExpanded && dishes.length > 4) ? `외 ${dishes.length - 4}개 더보기` : '전체 메뉴 · 알레르기'
-        )
+        mealTabsEl,
+        mealListSlot,
+        mealFootEl
       )
     );
 

@@ -852,56 +852,75 @@
 
     meal(widget, data, ctx) {
       const card = createCardShell(widget);
-      const meal = resolveTodayMeal(data);
-      const dishes = Array.isArray(meal.dishes) ? meal.dishes : [];
-      const showCal = widget.props?.showCalories !== false;
-      const rightText = [meal.date, showCal ? meal.calories : ''].filter(Boolean).join(' · ');
-
-      card.appendChild(
-        makeCardHeader(
-          widget,
-          ctx.sourceMeta,
-          rightText ? el('span', { className: 'badge-pill' }, rightText) : makeStatusBadge(ctx.sourceMeta)
-        )
-      );
-
-      if (dishes.length === 0) {
-        card.appendChild(el('p', { className: 'card-subtitle' }, '표시할 급식 메뉴가 없습니다.'));
-        attachHalfSheetTrigger(card, widget, ctx);
-        return card;
-      }
-
+      const rawMeal = data && typeof data === 'object' ? data : {};
       const userAllergens = new Set(ctx.allergens || []);
-      const matchedNames = [];
-      card.appendChild(el('div', { className: 'meal-main' }, dishes[0].name || ''));
+      let activeDate = resolveInitialMealDate(rawMeal);
+      let activeCode = getDefaultMealCode(activeDate);
 
-      const chips = el('div', { className: 'chip-wrap' });
-      for (const dish of dishes) {
-        const hits = (dish.allergens || []).filter((n) => userAllergens.has(Number(n)));
-        if (hits.length > 0) matchedNames.push(`${dish.name}(${hits.map((h) => ALLERGENS[h] || h).join(',')})`);
-        chips.appendChild(
-          el('span', { className: `dish-chip ${hits.length > 0 ? 'has-allergen' : ''}`.trim() }, dish.name || '')
+      const metaBadge = el('span', { className: 'badge-pill' }, activeDate);
+      const header = makeCardHeader(widget, ctx.sourceMeta, metaBadge);
+      const tabsRow = el('div', { className: 'meal-mini-tabs' });
+      const bodySlot = el('div', null);
+
+      card.append(header, tabsRow, bodySlot);
+
+      function renderCardMeal(dayData) {
+        const mealObj = (dayData && dayData.meals && dayData.meals[activeCode]) ||
+          (activeCode === '2' ? resolveTodayMeal(rawMeal) : null);
+        const dishes = mealObj && Array.isArray(mealObj.dishes) ? mealObj.dishes : [];
+        const showCal = widget.props?.showCalories !== false;
+        metaBadge.textContent = [activeDate, showCal ? mealObj?.calories : ''].filter(Boolean).join(' · ');
+
+        tabsRow.replaceChildren(
+          ...MEAL_TYPES.map((mt) => {
+            const hasMeal = Boolean(dayData && dayData.meals && dayData.meals[mt.code]);
+            return el('button', {
+              type: 'button',
+              className: `meal-mini-tab ${activeCode === mt.code ? 'is-active' : ''} ${dayData?.complete && !hasMeal ? 'is-empty' : ''}`.trim(),
+              onClick: async (ev) => {
+                ev.stopPropagation();
+                activeCode = mt.code;
+                const res = await fetchNeisMealsForDate(activeDate, rawMeal);
+                renderCardMeal(res);
+              }
+            }, mt.label);
+          })
+        );
+
+        if (dishes.length === 0) {
+          bodySlot.replaceChildren(el('p', { className: 'card-subtitle' }, `${MEAL_TYPE_LABELS[activeCode] || '급식'} 정보가 없습니다.`));
+          return;
+        }
+        const matchedNames = [];
+        const chips = el('div', { className: 'chip-wrap' });
+        for (const dish of dishes) {
+          const hits = (dish.allergens || []).filter((n) => userAllergens.has(Number(n)));
+          if (hits.length > 0) matchedNames.push(`${dish.name}(${hits.map((h) => ALLERGENS[h] || h).join(',')})`);
+          chips.appendChild(
+            el('span', { className: `dish-chip ${hits.length > 0 ? 'has-allergen' : ''}`.trim() }, dish.name || '')
+          );
+        }
+        bodySlot.replaceChildren(
+          el('div', { className: 'meal-main' }, dishes[0].name || ''),
+          chips,
+          matchedNames.length > 0 ? el('p', { className: 'allergen-note' }, `주의 성분 포함: ${matchedNames.join(' · ')}`) : null
         );
       }
-      card.appendChild(chips);
 
-      if (matchedNames.length > 0) {
-        card.appendChild(el('p', { className: 'allergen-note' }, `주의 성분 포함: ${matchedNames.join(' · ')}`));
+      const bakedInitial = getBakedDayMeals(rawMeal, activeDate);
+      renderCardMeal(bakedInitial);
+      if (!bakedInitial.complete) {
+        fetchNeisMealsForDate(activeDate, rawMeal).then((res) => renderCardMeal(res));
       }
 
       attachHalfSheetTrigger(card, widget, ctx, () => {
-        const detailWrap = el('div', null,
-          el('p', { style: { margin: '0 0 10px', fontSize: '0.84rem', color: 'var(--text-muted)' } }, `${meal.date || ''} ${meal.mealType || '중식'} · ${meal.calories || ''}`),
-          el('div', { className: 'chip-wrap' },
-            dishes.map((dish) => {
-              const hits = (dish.allergens || []).filter((n) => userAllergens.has(Number(n)));
-              const label = hits.length ? `${dish.name} (주의: ${hits.map((h) => ALLERGENS[h]).join(',')})` : dish.name;
-              return el('span', { className: `dish-chip ${hits.length ? 'has-allergen' : ''}`.trim() }, label);
-            })
-          ),
-          widget.sheet?.body ? el('p', { style: { margin: '14px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' } }, widget.sheet.body) : null
-        );
-        ctx.openHalfSheet('오늘 급식 · NEIS', widget.sheet?.title || '오늘의 급식 상세', detailWrap);
+        const sheetNode = buildMealSheetContent(rawMeal, {
+          initialDate: activeDate,
+          initialCode: activeCode,
+          allergens: ctx.allergens || [],
+          note: widget.sheet?.body || ''
+        });
+        ctx.openHalfSheet('급식 · NEIS', '급식표', sheetNode);
       });
       return card;
     },
@@ -1622,12 +1641,177 @@
     }
   }
 
+  const MEAL_TYPES = [
+    { code: '1', label: '조식' },
+    { code: '2', label: '중식' },
+    { code: '3', label: '석식' }
+  ];
+  const MEAL_TYPE_LABELS = { '1': '조식', '2': '중식', '3': '석식' };
+  const liveMealCache = new Map();
+  const pendingMealFetches = new Map();
+
+  function toLocalIsoDate(d) {
+    const dt = d instanceof Date ? d : new Date();
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  }
+
+  function shiftIsoDate(dateIso, deltaDays) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateIso || ''));
+    const base = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date();
+    base.setDate(base.getDate() + (Number(deltaDays) || 0));
+    return toLocalIsoDate(base);
+  }
+
+  function formatMealDateLabel(dateIso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateIso || ''));
+    if (!m) return String(dateIso || '');
+    const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    const dow = ['일', '월', '화', '수', '목', '금', '토'][dt.getDay()];
+    return `${dateIso} (${dow})`;
+  }
+
+  function getDefaultMealCode(dateIso) {
+    const now = new Date();
+    const todayIso = toLocalIsoDate(now);
+    if (dateIso !== todayIso) return '2';
+    const mins = now.getHours() * 60 + now.getMinutes();
+    if (mins < 510) return '1'; // ~08:30
+    if (mins < 810) return '2'; // ~13:30
+    return '3';
+  }
+
+  function resolveInitialMealDate(rawMeal) {
+    const now = new Date();
+    const todayIso = toLocalIsoDate(now);
+    const day = now.getDay();
+    if (day === 0 || day === 6) {
+      const days = rawMeal && rawMeal.days && typeof rawMeal.days === 'object' ? rawMeal.days : null;
+      if (days) {
+        const upcomingKey = Object.keys(days).sort().find((k) => k >= todayIso);
+        if (upcomingKey) return upcomingKey;
+      }
+      return shiftIsoDate(todayIso, day === 6 ? 2 : 1);
+    }
+    return todayIso;
+  }
+
+  function parseNeisDishes(rawDish) {
+    const lines = String(rawDish || '').split(/<br\s*\/?>|\r?\n/i);
+    const dishes = [];
+    for (const line of lines) {
+      let text = line.trim();
+      if (!text) continue;
+      let allergens = [];
+      const m = text.match(/\(([0-9.\s]+)\)\s*$/);
+      if (m) {
+        allergens = (m[1].match(/\d+/g) || []).map((n) => Number(n));
+        text = text.slice(0, m.index).trim();
+      }
+      text = text.replace(/[*@]+$/, '').trim();
+      if (text) dishes.push({ name: text, allergens });
+    }
+    return dishes;
+  }
+
+  function getBakedDayMeals(rawMeal, dateIso) {
+    const base = rawMeal && typeof rawMeal === 'object' ? rawMeal : {};
+    const days = base.days && typeof base.days === 'object' ? base.days : null;
+    const dayEntry = days && days[dateIso] ? days[dateIso] : null;
+    if (dayEntry && dayEntry.meals && typeof dayEntry.meals === 'object') {
+      return { date: dateIso, meals: dayEntry.meals, complete: true };
+    }
+    if (dayEntry && Array.isArray(dayEntry.dishes)) {
+      return {
+        date: dateIso,
+        meals: {
+          '2': {
+            code: '2',
+            mealType: dayEntry.mealType || '중식',
+            calories: dayEntry.calories || '',
+            dishes: dayEntry.dishes
+          }
+        },
+        complete: false
+      };
+    }
+    return { date: dateIso, meals: {}, complete: false };
+  }
+
+  async function fetchNeisMealsForDate(dateIso, rawMeal) {
+    const cleanDate = /^\d{4}-\d{2}-\d{2}$/.test(String(dateIso || ''))
+      ? String(dateIso)
+      : toLocalIsoDate(new Date());
+
+    if (liveMealCache.has(cleanDate)) {
+      return liveMealCache.get(cleanDate);
+    }
+    const baked = getBakedDayMeals(rawMeal, cleanDate);
+    if (baked.complete) {
+      liveMealCache.set(cleanDate, baked);
+      return baked;
+    }
+    if (pendingMealFetches.has(cleanDate)) {
+      return pendingMealFetches.get(cleanDate);
+    }
+
+    const loader = (async () => {
+      const officeCode = String((rawMeal && rawMeal.officeCode) || 'M10').trim() || 'M10';
+      const schoolCode = String((rawMeal && rawMeal.schoolCode) || '8000376').trim() || '8000376';
+      const ymd = cleanDate.replace(/-/g, '');
+      const url = `https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=${encodeURIComponent(officeCode)}&SD_SCHUL_CODE=${encodeURIComponent(schoolCode)}&MLSV_YMD=${encodeURIComponent(ymd)}`;
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const payload = await resp.json();
+        const meals = {};
+        if (Array.isArray(payload.mealServiceDietInfo)) {
+          const rows = [];
+          for (const block of payload.mealServiceDietInfo) {
+            if (block && Array.isArray(block.row)) rows.push(...block.row);
+          }
+          for (const r of rows) {
+            const code = String(r.MMEAL_SC_CODE || '').trim() || '2';
+            const dishes = parseNeisDishes(r.DDISH_NM || '');
+            if (!dishes.length) continue;
+            meals[code] = {
+              code,
+              mealType: String(r.MMEAL_SC_NM || MEAL_TYPE_LABELS[code] || '급식').trim(),
+              calories: String(r.CAL_INFO || '').trim(),
+              dishes
+            };
+          }
+          const result = { date: cleanDate, meals, complete: true };
+          liveMealCache.set(cleanDate, result);
+          return result;
+        }
+        if (payload.RESULT && payload.RESULT.CODE === 'INFO-200') {
+          const result = { date: cleanDate, meals: {}, complete: true };
+          liveMealCache.set(cleanDate, result);
+          return result;
+        }
+        throw new Error((payload.RESULT && payload.RESULT.MESSAGE) || 'NEIS 응답 오류');
+      } catch (err) {
+        return {
+          date: cleanDate,
+          meals: baked.meals,
+          complete: false,
+          error: '실시간 급식을 불러오지 못했습니다.'
+        };
+      } finally {
+        pendingMealFetches.delete(cleanDate);
+      }
+    })();
+
+    pendingMealFetches.set(cleanDate, loader);
+    return loader;
+  }
+
   function resolveTodayMeal(rawMeal) {
     const base = rawMeal && typeof rawMeal === 'object' ? rawMeal : {};
     const days = base.days && typeof base.days === 'object' ? base.days : null;
     if (!days) return base;
     const now = new Date();
-    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const todayIso = toLocalIsoDate(now);
     if (days[todayIso]) return days[todayIso];
     const upcomingKey = Object.keys(days).sort().find((k) => k >= todayIso);
     if (upcomingKey && days[upcomingKey]) {
@@ -1637,10 +1821,164 @@
     return base;
   }
 
+  function buildMealSheetContent(rawMeal, opts) {
+    const cfg = opts || {};
+    const userAllergens = new Set(cfg.allergens || []);
+    let curDate = cfg.initialDate || resolveInitialMealDate(rawMeal);
+    let curCode = cfg.initialCode || getDefaultMealCode(curDate);
+    let renderSeq = 0;
+
+    const wrap = el('div', { className: 'meal-sheet-wrap' });
+    const dateInput = el('input', {
+      type: 'date',
+      className: 'meal-date-input',
+      value: curDate,
+      'aria-label': '급식 날짜 선택',
+      onChange: (e) => {
+        if (!e.target.value) return;
+        curDate = e.target.value;
+        loadAndRender();
+      }
+    });
+
+    const navBar = el('div', { className: 'meal-sheet-nav' },
+      el('button', {
+        type: 'button',
+        className: 'planner-mini-btn',
+        'aria-label': '이전 날',
+        onClick: () => {
+          curDate = shiftIsoDate(curDate, -1);
+          dateInput.value = curDate;
+          loadAndRender();
+        }
+      }, '◀'),
+      dateInput,
+      el('button', {
+        type: 'button',
+        className: 'planner-mini-btn',
+        'aria-label': '다음 날',
+        onClick: () => {
+          curDate = shiftIsoDate(curDate, 1);
+          dateInput.value = curDate;
+          loadAndRender();
+        }
+      }, '▶'),
+      el('button', {
+        type: 'button',
+        className: 'planner-mini-btn',
+        onClick: () => {
+          curDate = toLocalIsoDate(new Date());
+          curCode = getDefaultMealCode(curDate);
+          dateInput.value = curDate;
+          loadAndRender();
+        }
+      }, '오늘')
+    );
+
+    const metaRow = el('div', { className: 'meal-sheet-meta' });
+    const segBar = el('div', { className: 'meal-seg-bar', role: 'tablist', 'aria-label': '끼니 선택' });
+    const bodyEl = el('div', { className: 'meal-sheet-body' });
+
+    wrap.append(navBar, metaRow, segBar, bodyEl);
+    if (cfg.note) {
+      wrap.appendChild(el('p', { style: { margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--text-muted)' } }, cfg.note));
+    }
+
+    function paint(dayData, loading) {
+      const mealObj = dayData && dayData.meals ? dayData.meals[curCode] : null;
+      const dishes = mealObj && Array.isArray(mealObj.dishes) ? mealObj.dishes : [];
+      const typeLabel = MEAL_TYPE_LABELS[curCode] || '급식';
+
+      metaRow.replaceChildren(
+        el('strong', null, formatMealDateLabel(curDate)),
+        mealObj?.calories ? el('span', { className: 'badge-pill' }, mealObj.calories) : null
+      );
+
+      segBar.replaceChildren(
+        ...MEAL_TYPES.map((mt) => {
+          const exists = Boolean(dayData && dayData.meals && dayData.meals[mt.code]);
+          return el('button', {
+            type: 'button',
+            role: 'tab',
+            'aria-selected': curCode === mt.code ? 'true' : 'false',
+            className: `meal-seg-btn ${curCode === mt.code ? 'is-active' : ''} ${dayData?.complete && !exists ? 'is-empty' : ''}`.trim(),
+            onClick: () => {
+              curCode = mt.code;
+              if (typeof cfg.onSelect === 'function') cfg.onSelect(curDate, curCode);
+              paint(dayData, loading);
+            }
+          }, mt.label);
+        })
+      );
+
+      if (loading && dishes.length === 0) {
+        bodyEl.replaceChildren(el('p', { className: 'card-subtitle' }, '불러오는 중...'));
+        return;
+      }
+
+      if (dishes.length === 0) {
+        const msg = dayData?.error && !dayData?.complete
+          ? dayData.error
+          : `${formatMealDateLabel(curDate)} ${typeLabel} 정보가 없습니다.`;
+        bodyEl.replaceChildren(el('p', { className: 'card-subtitle' }, msg));
+        return;
+      }
+
+      const matched = [];
+      const chips = el('div', { className: 'chip-wrap' },
+        dishes.map((dish) => {
+          const hits = (dish.allergens || []).filter((n) => userAllergens.has(Number(n)));
+          if (hits.length) matched.push(`${dish.name} (${hits.map((h) => ALLERGENS[h] || h).join(',')})`);
+          const label = hits.length ? `${dish.name} (주의: ${hits.map((h) => ALLERGENS[h] || h).join(',')})` : dish.name;
+          return el('span', { className: `dish-chip ${hits.length ? 'has-allergen' : ''}`.trim() }, label);
+        })
+      );
+      bodyEl.replaceChildren(
+        chips,
+        matched.length > 0 ? el('p', { className: 'allergen-note' }, `주의 성분 포함: ${matched.join(' · ')}`) : null
+      );
+    }
+
+    async function loadAndRender() {
+      const mySeq = ++renderSeq;
+      if (typeof cfg.onSelect === 'function') cfg.onSelect(curDate, curCode);
+      const cachedOrBaked = liveMealCache.has(curDate)
+        ? liveMealCache.get(curDate)
+        : getBakedDayMeals(rawMeal, curDate);
+
+      if (cachedOrBaked.complete) {
+        paint(cachedOrBaked, false);
+        return;
+      }
+      paint(cachedOrBaked, true);
+      const fresh = await fetchNeisMealsForDate(curDate, rawMeal);
+      if (mySeq !== renderSeq) return;
+      paint(fresh, false);
+    }
+
+    loadAndRender();
+    return wrap;
+  }
+
   window.TEUM_ALLERGENS = ALLERGENS;
   window.TEUM_WIDGET_META = WIDGET_META;
   window.TEUM_DOM = { el, sanitizeUrl, sanitizeImageUrl, formatKrw };
-  window.TEUM_UI = { THUMB_THEMES, WEEKDAYS, PERIOD_TIMES, getCurrentPeriodIndex, resolveWeekTimetable, resolveTodayMeal, matchSubjectTasks, buildBlogRow, buildArticleContent };
+  window.TEUM_UI = {
+    THUMB_THEMES,
+    WEEKDAYS,
+    PERIOD_TIMES,
+    MEAL_TYPES,
+    getCurrentPeriodIndex,
+    resolveWeekTimetable,
+    resolveTodayMeal,
+    resolveInitialMealDate,
+    getDefaultMealCode,
+    fetchNeisMealsForDate,
+    buildMealSheetContent,
+    matchSubjectTasks,
+    buildBlogRow,
+    buildArticleContent
+  };
   window.TEUM_WIDGETS = RENDERERS;
   window.renderWidgetSafe = renderWidgetSafe;
 })();

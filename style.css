@@ -691,6 +691,110 @@ html, body {
   font-weight: 600;
 }
 
+.meal-mini-tabs {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  align-self: flex-start;
+}
+
+.meal-mini-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, opacity 140ms ease;
+}
+
+.meal-mini-tab.is-empty {
+  opacity: 0.48;
+}
+
+.meal-mini-tab.is-active {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  opacity: 1;
+}
+
+.meal-sheet-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.meal-sheet-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.meal-date-input {
+  flex: 1;
+  min-width: 130px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-subtle);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.meal-sheet-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.meal-seg-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.meal-seg-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, opacity 140ms ease;
+}
+
+.meal-seg-btn.is-empty {
+  opacity: 0.45;
+}
+
+.meal-seg-btn.is-active {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  opacity: 1;
+}
+
 /* Timetable Widget */
 .timeline {
   display: flex;
