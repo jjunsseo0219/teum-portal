@@ -530,10 +530,10 @@ html, body {
 
 .carousel-dot::after {
   content: '';
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
-  background-color: var(--border);
+  background-color: color-mix(in srgb, var(--text) 28%, transparent);
   transition: width 0.18s ease, background-color 0.18s ease;
 }
 
@@ -1530,6 +1530,13 @@ html, body {
   gap: 8px;
   min-width: 0;
   flex-wrap: wrap;
+}
+
+.article-attach-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .article-attach-size {

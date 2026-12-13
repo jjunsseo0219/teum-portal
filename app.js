@@ -2183,7 +2183,7 @@
           state.explore.subTab = 'clubs';
           renderFeed();
         }
-      }, `동아리 (${activeClubs.length})`),
+      }, '동아리'),
       el('button', {
         type: 'button',
         role: 'tab',
