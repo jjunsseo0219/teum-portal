@@ -16,11 +16,8 @@ _DEFAULT_BOARDS = [
 _ROW_RE = re.compile(r"<tr[^>]*>([\s\S]*?)</tr>", re.IGNORECASE)
 _LINK_RE = re.compile(r'href="([^"]*view/(\d+)[^"]*)"[^>]*>([\s\S]*?)</a>', re.IGNORECASE)
 _DATE_RE = re.compile(r'<td[^>]*class="[^"]*tch-dte[^"]*"[^>]*>\s*(\d{2})\.(\d{2})\.(\d{2})\s*</td>', re.IGNORECASE)
-_CTNT_TD_RE = re.compile(r'<td[^>]*class="[^"]*tch-ctnt[^"]*"[^>]*>([\s\S]*?)</td>', re.IGNORECASE)
 _FILE_TD_RE = re.compile(r'<td[^>]*class="[^"]*tch-fil[^"]*"[^>]*>([\s\S]*?)</td>', re.IGNORECASE)
 _FILE_CON_RE = re.compile(r'<div[^>]*class="[^"]*file-con[^"]*"[^>]*>([\s\S]*?)</div>\s*</div>', re.IGNORECASE)
-_IMG_TAG_RE = re.compile(r'<img[^>]*\bsrc="([^"]+)"([^>]*)>', re.IGNORECASE)
-_ALT_ATTR_RE = re.compile(r'\balt="([^"]*)"', re.IGNORECASE)
 _A_HREF_RE = re.compile(r'<a[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)</a>', re.IGNORECASE)
 _FILE_VOL_RE = re.compile(r'<span[^>]*class="[^"]*file-vol[^"]*"[^>]*>\s*\(?([^)<]+)\)?\s*</span>', re.IGNORECASE)
 
@@ -39,24 +36,7 @@ def _resolve_abs_url(raw_url: str, origin: str) -> str:
     return urllib.parse.urljoin(origin.rstrip("/") + "/", val)
 
 
-def _html_to_paragraphs(raw_html: str) -> str:
-    cleaned = re.sub(r"<!--[\s\S]*?-->", " ", raw_html)
-    cleaned = re.sub(r"<(script|style)[^>]*>[\s\S]*?</\1>", " ", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"<br\s*/?>", "\n", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"</(p|div|li|tr|h[1-6])>", "\n", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"<[^>]+>", " ", cleaned)
-    text = html_lib.unescape(cleaned).replace("\xa0", " ")
-    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in text.splitlines()]
-    out: List[str] = []
-    for ln in lines:
-        if ln:
-            out.append(ln)
-        elif out and out[-1] != "":
-            out.append("")
-    return "\n".join(out).strip()
-
-
-def _fetch_post_detail(view_url: str, origin: str) -> Dict[str, Any]:
+def _fetch_post_files(view_url: str, origin: str) -> List[Dict[str, str]]:
     req = urllib.request.Request(
         view_url,
         headers={"User-Agent": "Mozilla/5.0 (compatible; TeumPortal/3.0)"},
@@ -71,15 +51,7 @@ def _fetch_post_detail(view_url: str, origin: str) -> Dict[str, Any]:
             if attempt == 0:
                 time.sleep(0.5)
     if not raw_html:
-        return {"body": "", "has_images": False, "files": []}
-
-    body_text = ""
-    has_images = False
-    ctnt_m = _CTNT_TD_RE.search(raw_html)
-    if ctnt_m:
-        ctnt_html = ctnt_m.group(1)
-        body_text = _html_to_paragraphs(ctnt_html)
-        has_images = bool(_IMG_TAG_RE.search(ctnt_html))
+        return []
 
     files: List[Dict[str, str]] = []
     fil_m = _FILE_TD_RE.search(raw_html)
@@ -108,7 +80,7 @@ def _fetch_post_detail(view_url: str, origin: str) -> Dict[str, Any]:
                     }
                 )
 
-    return {"body": body_text, "has_images": has_images, "files": files}
+    return files
 
 
 def _parse_board_rows(page_html: str, base_url: str, board: Dict[str, Any], limit: int) -> List[Dict[str, Any]]:
@@ -144,35 +116,16 @@ def _parse_board_rows(page_html: str, base_url: str, board: Dict[str, Any], limi
 
         has_attach = "첨부파일" in row or "link_icon" in row
         view_url = f"{base_url.rstrip('/')}/{code}/view/{post_id}"
-        detail = _fetch_post_detail(view_url, origin)
-        body_text = str(detail.get("body") or "").strip()
-        has_images = bool(detail.get("has_images"))
-        ext_files = detail.get("files") or []
+        ext_files = _fetch_post_files(view_url, origin)
 
-        blocks: List[Dict[str, Any]] = []
-        meaningful_body = body_text and body_text.strip() != title.strip()
-        if meaningful_body:
-            preview = body_text[:400].rstrip() + ("…" if len(body_text) > 400 else "")
-            blocks.append({"type": "paragraph", "heading": "본문 요약", "body": preview})
+        if ext_files:
+            guide_msg = f"서전고등학교 공식 홈페이지 [{label}] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
+            excerpt = f"첨부: {ext_files[0]['name']}" + (f" 외 {len(ext_files) - 1}건" if len(ext_files) > 1 else "")
         else:
-            if has_images and ext_files:
-                fallback_msg = "이 게시물은 안내 이미지와 첨부문서로 구성되어 있습니다. 서전고 홈페이지 원문에서 전체 내용을 확인해 주세요."
-            elif has_images:
-                fallback_msg = "이 게시물은 안내 이미지(가정통신문 스캔 등)로 등록되어 있습니다. 서전고 홈페이지 원문에서 확인해 주세요."
-            elif ext_files:
-                fallback_msg = "상세 내용은 첨부문서에 포함되어 있습니다. 서전고 홈페이지 원문에서 확인해 주세요."
-            else:
-                fallback_msg = f"서전고등학교 공식 홈페이지 [{label}] 게시물입니다. 아래 원문 버튼에서 내용을 확인할 수 있습니다."
-            blocks.append({"type": "paragraph", "heading": "안내", "body": fallback_msg})
+            guide_msg = f"서전고등학교 공식 홈페이지 [{label}] 게시물입니다. 아래 원문 링크에서 전체 내용을 확인할 수 있습니다."
+            excerpt = f"서전고 공식 홈페이지 {label} 게시물 · 원문에서 확인"
 
-        if meaningful_body:
-            excerpt = body_text.replace("\n", " ")[:90]
-        elif ext_files:
-            excerpt = f"첨부: {ext_files[0]['name']}"
-        elif has_images:
-            excerpt = "이미지 안내 게시물 · 원문에서 확인"
-        else:
-            excerpt = f"서전고 {label} 게시물입니다."
+        blocks: List[Dict[str, Any]] = [{"type": "paragraph", "heading": "안내", "body": guide_msg}]
 
         attach_fact = (
             ", ".join(f["name"] for f in ext_files[:2]) + (f" 외 {len(ext_files) - 2}건" if len(ext_files) > 2 else "")
@@ -263,4 +216,4 @@ def fetch_school_board(cfg: Dict[str, Any], env: Dict[str, str]) -> Tuple[Any, s
         deduped.append(item)
 
     deduped.sort(key=lambda x: str(x.get("date", "")), reverse=True)
-    return deduped, "live", f"서전고 홈페이지 {len(deduped)}건 본문·첨부 연동"
+    return deduped, "live", f"서전고 홈페이지 {len(deduped)}건 제목·첨부·원문 링크 연동"
