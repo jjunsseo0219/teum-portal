@@ -619,8 +619,8 @@
           el('span', { className: 'sched-stat-lbl' }, '완료한 일정')
         ),
         el('div', { className: 'sched-stat-card' },
-          el('span', { className: 'sched-stat-num' }, `${logDays}일`),
-          el('span', { className: 'sched-stat-lbl' }, `탐구·독서 기록 (${filteredLogs.length}건)`)
+          el('span', { className: 'sched-stat-num' }, `${filteredLogs.length}건`),
+          el('span', { className: 'sched-stat-lbl' }, `탐구·독서 기록 (${logDays}일)`)
         ),
         el('div', { className: 'sched-stat-card is-accent' },
           el('span', { className: 'sched-stat-num' }, String(highlightLogs.length)),
@@ -811,7 +811,7 @@
         segSwitch
       ),
       kpiStrip,
-      quickBar
+      ui.view !== 'logs' ? quickBar : null
     );
     container.appendChild(topPanel);
 

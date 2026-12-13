@@ -900,11 +900,12 @@
             el('span', { className: `dish-chip ${hits.length > 0 ? 'has-allergen' : ''}`.trim() }, dish.name || '')
           );
         }
-        bodySlot.replaceChildren(
+        const nodes = [
           el('div', { className: 'meal-main' }, dishes[0].name || ''),
           chips,
           matchedNames.length > 0 ? el('p', { className: 'allergen-note' }, `주의 성분 포함: ${matchedNames.join(' · ')}`) : null
-        );
+        ].filter(Boolean);
+        bodySlot.replaceChildren(...nodes);
       }
 
       const bakedInitial = getBakedDayMeals(rawMeal, activeDate);
@@ -1708,6 +1709,7 @@
         text = text.slice(0, m.index).trim();
       }
       text = text.replace(/[*@]+$/, '').trim();
+      text = text.replace(/([가-힣])\d{2,4}(?:g|ml)?$/i, '$1').trim();
       if (text) dishes.push({ name: text, allergens });
     }
     return dishes;
@@ -1889,10 +1891,11 @@
       const dishes = mealObj && Array.isArray(mealObj.dishes) ? mealObj.dishes : [];
       const typeLabel = MEAL_TYPE_LABELS[curCode] || '급식';
 
-      metaRow.replaceChildren(
+      const metaChildren = [
         el('strong', null, formatMealDateLabel(curDate)),
         mealObj?.calories ? el('span', { className: 'badge-pill' }, mealObj.calories) : null
-      );
+      ].filter(Boolean);
+      metaRow.replaceChildren(...metaChildren);
 
       segBar.replaceChildren(
         ...MEAL_TYPES.map((mt) => {
@@ -1933,10 +1936,11 @@
           return el('span', { className: `dish-chip ${hits.length ? 'has-allergen' : ''}`.trim() }, label);
         })
       );
-      bodyEl.replaceChildren(
+      const bodyChildren = [
         chips,
         matched.length > 0 ? el('p', { className: 'allergen-note' }, `주의 성분 포함: ${matched.join(' · ')}`) : null
-      );
+      ].filter(Boolean);
+      bodyEl.replaceChildren(...bodyChildren);
     }
 
     async function loadAndRender() {
@@ -1947,12 +1951,26 @@
         : getBakedDayMeals(rawMeal, curDate);
 
       if (cachedOrBaked.complete) {
+        if (!cachedOrBaked.meals[curCode]) {
+          const fallbackCode = ['2', '1', '3'].find((c) => cachedOrBaked.meals[c]);
+          if (fallbackCode) {
+            curCode = fallbackCode;
+            if (typeof cfg.onSelect === 'function') cfg.onSelect(curDate, curCode);
+          }
+        }
         paint(cachedOrBaked, false);
         return;
       }
       paint(cachedOrBaked, true);
       const fresh = await fetchNeisMealsForDate(curDate, rawMeal);
       if (mySeq !== renderSeq) return;
+      if (fresh.complete && !fresh.meals[curCode]) {
+        const fallbackCode = ['2', '1', '3'].find((c) => fresh.meals[c]);
+        if (fallbackCode) {
+          curCode = fallbackCode;
+          if (typeof cfg.onSelect === 'function') cfg.onSelect(curDate, curCode);
+        }
+      }
       paint(fresh, false);
     }
 

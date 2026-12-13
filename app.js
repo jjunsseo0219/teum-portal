@@ -2158,12 +2158,17 @@
   // --- Built-in Explore Tab: Editorial Blog Archive & 49 Clubs ---
   function renderExploreArchive(container) {
     const activeClubs = Array.isArray(state.data.sources?.clubs) ? state.data.sources.clubs : [];
+    const curSub = state.explore.subTab === 'clubs'
+      ? 'clubs'
+      : state.explore.subTab === 'forest'
+        ? 'forest'
+        : 'posts';
     const segBar = el('div', { className: 'explore-seg-bar', role: 'tablist', 'aria-label': '탐색 영역 전환' },
       el('button', {
         type: 'button',
         role: 'tab',
-        className: `explore-seg-btn ${state.explore.subTab !== 'clubs' ? 'is-active' : ''}`.trim(),
-        'aria-selected': state.explore.subTab !== 'clubs' ? 'true' : 'false',
+        className: `explore-seg-btn ${curSub === 'posts' ? 'is-active' : ''}`.trim(),
+        'aria-selected': curSub === 'posts' ? 'true' : 'false',
         onClick: () => {
           state.explore.subTab = 'posts';
           renderFeed();
@@ -2172,22 +2177,44 @@
       el('button', {
         type: 'button',
         role: 'tab',
-        className: `explore-seg-btn ${state.explore.subTab === 'clubs' ? 'is-active' : ''}`.trim(),
-        'aria-selected': state.explore.subTab === 'clubs' ? 'true' : 'false',
+        className: `explore-seg-btn ${curSub === 'clubs' ? 'is-active' : ''}`.trim(),
+        'aria-selected': curSub === 'clubs' ? 'true' : 'false',
         onClick: () => {
           state.explore.subTab = 'clubs';
           renderFeed();
         }
-      }, `동아리 (${activeClubs.length})`)
+      }, `동아리 (${activeClubs.length})`),
+      el('button', {
+        type: 'button',
+        role: 'tab',
+        className: `explore-seg-btn ${curSub === 'forest' ? 'is-active' : ''}`.trim(),
+        'aria-selected': curSub === 'forest' ? 'true' : 'false',
+        onClick: () => {
+          state.explore.subTab = 'forest';
+          renderFeed();
+        }
+      }, '숲')
     );
     container.appendChild(segBar);
 
-    if (state.explore.subTab === 'clubs' && window.TEUM_CLUBS) {
+    if (curSub === 'clubs' && window.TEUM_CLUBS) {
       window.TEUM_CLUBS.renderClubsView(container, getClubsCtx());
       return;
     }
+    if (curSub === 'forest') {
+      renderForestFunnel(container);
+      return;
+    }
 
-    const posts = Array.isArray(state.data.sources?.archive_posts) ? state.data.sources.archive_posts : [];
+    const rawPosts = Array.isArray(state.data.sources?.archive_posts) ? state.data.sources.archive_posts : [];
+    const seenPostKeys = new Set();
+    const posts = rawPosts.filter((p) => {
+      if (!p) return false;
+      const key = `${String(p.date || '')}|${String(p.dept || '')}|${String(p.title || '').trim()}`;
+      if (seenPostKeys.has(key)) return false;
+      seenPostKeys.add(key);
+      return true;
+    });
     const months = Array.from(new Set(posts.map((p) => String(p.date || '').slice(0, 7)).filter((m) => /^\d{4}-\d{2}$/.test(m)))).sort().reverse();
     const tagCounts = new Map();
     posts.forEach((p) => {
@@ -3113,21 +3140,21 @@
     for (const [numStr, name] of Object.entries(ALLERGENS)) {
       const num = Number(numStr);
       const isSelected = state.allergens.includes(num);
-      allergenGrid.appendChild(
-        el('button', {
-          type: 'button',
-          className: `allergen-btn ${isSelected ? 'is-active' : ''}`.trim(),
-          onClick: () => {
-            if (state.allergens.includes(num)) {
-              state.allergens = state.allergens.filter((n) => n !== num);
-            } else {
-              state.allergens = [...state.allergens, num].sort((a, b) => a - b);
-            }
-            saveUserPrefs();
-            renderFeed();
+      const btn = el('button', {
+        type: 'button',
+        className: `allergen-btn ${isSelected ? 'is-active' : ''}`.trim(),
+        onClick: () => {
+          const active = state.allergens.includes(num);
+          if (active) {
+            state.allergens = state.allergens.filter((n) => n !== num);
+          } else {
+            state.allergens = [...state.allergens, num].sort((a, b) => a - b);
           }
-        }, `${num}.${name}`)
-      );
+          btn.classList.toggle('is-active', !active);
+          saveUserPrefs();
+        }
+      }, `${num}.${name}`);
+      allergenGrid.appendChild(btn);
     }
     card.appendChild(
       el('div', { className: 'settings-group' },
@@ -3176,25 +3203,27 @@
       )
     );
 
-    const metaSources = (state.data._meta && state.data._meta.sources) || {};
-    const bakedAt = (state.data._meta && state.data._meta.bakedAt) || '-';
-    const apiList = el('div', { className: 'api-status-list' });
-    for (const [key, info] of Object.entries(metaSources)) {
-      const status = info.status || 'static';
-      const badgeCls = status === 'live' ? 'is-live' : status === 'fallback' ? 'is-fallback' : '';
-      apiList.appendChild(
-        el('div', { className: 'api-status-row' },
-          el('span', null, `${info.label || key}`),
-          el('span', { className: `badge-pill ${badgeCls}` }, `${status.toUpperCase()} (${info.durationMs ?? 0}ms)`)
+    if (canEditPortal()) {
+      const metaSources = (state.data._meta && state.data._meta.sources) || {};
+      const bakedAt = (state.data._meta && state.data._meta.bakedAt) || '-';
+      const apiList = el('div', { className: 'api-status-list' });
+      for (const [key, info] of Object.entries(metaSources)) {
+        const status = info.status || 'static';
+        const badgeCls = status === 'live' ? 'is-live' : status === 'fallback' ? 'is-fallback' : '';
+        apiList.appendChild(
+          el('div', { className: 'api-status-row' },
+            el('span', null, `${info.label || key}`),
+            el('span', { className: `badge-pill ${badgeCls}` }, `${status.toUpperCase()} (${info.durationMs ?? 0}ms)`)
+          )
+        );
+      }
+      card.appendChild(
+        el('div', { className: 'settings-group' },
+          el('span', { className: 'settings-label' }, `학교 데이터 업데이트 · ${bakedAt}`),
+          apiList
         )
       );
     }
-    card.appendChild(
-      el('div', { className: 'settings-group' },
-        el('span', { className: 'settings-label' }, `학교 데이터 업데이트 · ${bakedAt}`),
-        apiList
-      )
-    );
 
     return card;
   }
@@ -3408,6 +3437,8 @@
                       onClick: () => {
                         editingCell = { day: d, periodIdx: idx, baseSubj };
                         renderSheetContent();
+                        const hb = document.getElementById('halfBody');
+                        if (hb) hb.scrollTo({ top: 0, behavior: 'smooth' });
                       }
                     }, String(subj))
                   );
@@ -3480,13 +3511,22 @@
       ) : null
     );
 
+    const cleanDishName = (rawName) => String(rawName || '').replace(/([가-힣])\d{2,4}(?:g|ml)?$/i, '$1').trim();
+    const formatCompactMealTitle = (dateIso) => {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (dateIso === todayIso) return '오늘 급식';
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateIso || ''));
+      if (!m) return '급식';
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const dow = ['일', '월', '화', '수', '목', '금', '토'][dt.getDay()];
+      return `급식 ${Number(m[2])}/${Number(m[3])}(${dow})`;
+    };
+
     const mealMetaEl = el('span', { className: 'bento-meta' }, meal.calories || initialMealDate);
     const mealTabsEl = el('div', { className: 'meal-mini-tabs' });
     const mealListSlot = el('div', { style: { display: 'contents' } });
     const mealFootEl = el('div', { className: 'bento-foot' }, '다른 날짜');
-    const mealTitleText = initialMealDate === new Date().toISOString().slice(0, 10)
-      ? '오늘 급식'
-      : `급식 (${initialMealDate.slice(5)})`;
+    const mealTitleText = formatCompactMealTitle(initialMealDate);
 
     function renderMealCardContent(dayData, loading) {
       const curDate = state.mealView.date || initialMealDate;
@@ -3525,10 +3565,11 @@
         mealListSlot.replaceChildren(
           el('ul', { className: 'bento-meal-list' },
             curPreview.map((dish, idx) => {
+              const name = cleanDishName(dish.name);
               const hits = (dish.allergens || []).filter((n) => userAllergens.has(Number(n)));
               const text = (mealExpanded && hits.length)
-                ? `${dish.name} (주의: ${hits.map((h) => ALLERGENS[h] || h).join(',')})`
-                : dish.name;
+                ? `${name} (주의: ${hits.map((h) => ALLERGENS[h] || h).join(',')})`
+                : name;
               return el('li', {
                 className: `bento-meal-item ${idx === 0 ? 'is-lead' : ''} ${hits.length ? 'has-allergen' : ''}`.trim()
               }, text);
@@ -3767,7 +3808,11 @@
       container.appendChild(buildMySettingsCard());
     }
 
-    const enabledWidgets = tabWidgets.filter((w) => w && w.enabled !== false);
+    const enabledWidgets = tabWidgets.filter((w) => {
+      if (!w || w.enabled === false) return false;
+      if (w.id === 'my-guide' && !canEditPortal()) return false;
+      return true;
+    });
     for (const widget of enabledWidgets) {
       const sourceKey = widget.sourceKey || '';
       const sourceData = sourceKey ? sources[sourceKey] : undefined;

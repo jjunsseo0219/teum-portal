@@ -84,6 +84,7 @@ def _parse_dishes(raw_dish: str) -> List[Dict[str, Any]]:
             allergens = nums
             text = text[: match.start()].strip()
         text = re.sub(r"[*@]+$", "", text).strip()
+        text = re.sub(r"([가-힣])\d{2,4}(?:g|ml)?$", r"\1", text, flags=re.IGNORECASE).strip()
         if text:
             dishes.append({"name": text, "allergens": allergens})
     return dishes

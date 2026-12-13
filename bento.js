@@ -160,7 +160,26 @@
     }
 
     resolveCollisions(placed, null, cols);
-    return placed;
+    return collapseEmptyRows(placed);
+  }
+
+  function collapseEmptyRows(rects) {
+    if (!rects || rects.length === 0) return rects;
+    const maxY = Math.max(...rects.map((r) => r.y + r.h));
+    const occupied = new Array(maxY).fill(false);
+    for (const r of rects) {
+      for (let row = r.y; row < r.y + r.h; row++) occupied[row] = true;
+    }
+    const shiftFor = new Array(maxY + 1).fill(0);
+    let emptySoFar = 0;
+    for (let row = 0; row < maxY; row++) {
+      shiftFor[row] = emptySoFar;
+      if (!occupied[row]) emptySoFar += 1;
+    }
+    for (const r of rects) {
+      r.y = Math.max(0, r.y - (shiftFor[r.y] || 0));
+    }
+    return rects;
   }
 
   function compactLayout(rects, cols = COLS) {

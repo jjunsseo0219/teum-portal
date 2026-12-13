@@ -16,7 +16,7 @@
   --chip-bg: light-dark(rgba(233, 238, 246, 0.95), rgba(255, 255, 255, 0.09));
   --shadow: 0 12px 32px light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.55));
   --warn-bg: light-dark(rgba(255, 59, 48, 0.1), rgba(255, 69, 58, 0.16));
-  --warn-text: light-dark(#FF3B30, #FF453A);
+  --warn-text: light-dark(#DC2626, #FF6961);
   --live-bg: light-dark(rgba(0, 122, 255, 0.1), rgba(10, 132, 255, 0.18));
   --live-text: light-dark(#007AFF, #38BDF8);
   --fallback-bg: light-dark(rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.18));
@@ -243,6 +243,7 @@ html, body {
   font-size: 0.94rem;
   font-weight: 800;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .bento-meta {
@@ -4973,17 +4974,28 @@ dialog.sheet .sheet-inner {
 .explore-seg-bar {
   grid-column: 1 / -1;
   display: inline-grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   padding: 5px;
   width: 100%;
-  max-width: 340px;
+  max-width: 420px;
   border-radius: 9999px;
   background: var(--surface);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
+}
+
+.search-row .filter-chip {
+  padding: 7px 12px;
+  background-color: var(--surface-subtle);
+  color: var(--text);
+}
+
+.search-row .filter-chip.is-active {
+  background-color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .explore-seg-btn {
