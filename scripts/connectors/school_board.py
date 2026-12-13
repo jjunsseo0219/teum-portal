@@ -71,21 +71,15 @@ def _fetch_post_detail(view_url: str, origin: str) -> Dict[str, Any]:
             if attempt == 0:
                 time.sleep(0.5)
     if not raw_html:
-        return {"body": "", "images": [], "files": []}
+        return {"body": "", "has_images": False, "files": []}
 
     body_text = ""
-    images: List[Dict[str, str]] = []
+    has_images = False
     ctnt_m = _CTNT_TD_RE.search(raw_html)
     if ctnt_m:
         ctnt_html = ctnt_m.group(1)
         body_text = _html_to_paragraphs(ctnt_html)
-        for img_m in _IMG_TAG_RE.finditer(ctnt_html):
-            src = _resolve_abs_url(img_m.group(1), origin)
-            if not src or src.startswith("data:"):
-                continue
-            alt_m = _ALT_ATTR_RE.search(img_m.group(2) or "")
-            caption = html_lib.unescape(alt_m.group(1)).strip() if alt_m else ""
-            images.append({"url": src, "caption": caption})
+        has_images = bool(_IMG_TAG_RE.search(ctnt_html))
 
     files: List[Dict[str, str]] = []
     fil_m = _FILE_TD_RE.search(raw_html)
@@ -93,32 +87,28 @@ def _fetch_post_detail(view_url: str, origin: str) -> Dict[str, Any]:
         fil_html = fil_m.group(1)
         blocks = _FILE_CON_RE.findall(fil_html) or ([fil_html] if "fileDownload" in fil_html else [])
         for blk in blocks:
-            dl_url = ""
-            viewer_url = ""
             file_name = ""
+            has_file_link = False
             for a_m in _A_HREF_RE.finditer(blk):
                 href = _resolve_abs_url(a_m.group(1), origin)
                 label = _clean_text(a_m.group(2))
                 if "/fileDownload/" in href:
-                    if not dl_url:
-                        dl_url = href
+                    has_file_link = True
                     if label and label not in ("다운로드", "문서보기"):
                         file_name = label
-                elif "/viewer/" in href and not viewer_url:
-                    viewer_url = href
+                elif "/viewer/" in href:
+                    has_file_link = True
             vol_m = _FILE_VOL_RE.search(blk)
             size_text = vol_m.group(1).strip() if vol_m else ""
-            if dl_url or viewer_url:
+            if has_file_link:
                 files.append(
                     {
                         "name": file_name or "첨부파일",
                         "size": size_text,
-                        "downloadUrl": dl_url,
-                        "viewerUrl": viewer_url,
                     }
                 )
 
-    return {"body": body_text, "images": images, "files": files}
+    return {"body": body_text, "has_images": has_images, "files": files}
 
 
 def _parse_board_rows(page_html: str, base_url: str, board: Dict[str, Any], limit: int) -> List[Dict[str, Any]]:
@@ -156,37 +146,31 @@ def _parse_board_rows(page_html: str, base_url: str, board: Dict[str, Any], limi
         view_url = f"{base_url.rstrip('/')}/{code}/view/{post_id}"
         detail = _fetch_post_detail(view_url, origin)
         body_text = str(detail.get("body") or "").strip()
-        images = detail.get("images") or []
+        has_images = bool(detail.get("has_images"))
         ext_files = detail.get("files") or []
 
         blocks: List[Dict[str, Any]] = []
         meaningful_body = body_text and body_text.strip() != title.strip()
         if meaningful_body:
-            blocks.append({"type": "paragraph", "heading": "본문", "body": body_text[:3000]})
-
-        for img in images[:6]:
-            blocks.append(
-                {
-                    "type": "image",
-                    "url": img["url"],
-                    "caption": img.get("caption", ""),
-                }
-            )
-
-        if not blocks:
-            fallback_msg = (
-                "상세 내용은 아래 첨부문서(문서보기·다운로드) 또는 서전고 홈페이지 원문에서 확인할 수 있습니다."
-                if ext_files
-                else f"서전고등학교 공식 홈페이지 [{label}] 게시물입니다. 아래 원문 버튼에서 내용을 확인할 수 있습니다."
-            )
+            preview = body_text[:400].rstrip() + ("…" if len(body_text) > 400 else "")
+            blocks.append({"type": "paragraph", "heading": "본문 요약", "body": preview})
+        else:
+            if has_images and ext_files:
+                fallback_msg = "이 게시물은 안내 이미지와 첨부문서로 구성되어 있습니다. 서전고 홈페이지 원문에서 전체 내용을 확인해 주세요."
+            elif has_images:
+                fallback_msg = "이 게시물은 안내 이미지(가정통신문 스캔 등)로 등록되어 있습니다. 서전고 홈페이지 원문에서 확인해 주세요."
+            elif ext_files:
+                fallback_msg = "상세 내용은 첨부문서에 포함되어 있습니다. 서전고 홈페이지 원문에서 확인해 주세요."
+            else:
+                fallback_msg = f"서전고등학교 공식 홈페이지 [{label}] 게시물입니다. 아래 원문 버튼에서 내용을 확인할 수 있습니다."
             blocks.append({"type": "paragraph", "heading": "안내", "body": fallback_msg})
 
         if meaningful_body:
             excerpt = body_text.replace("\n", " ")[:90]
         elif ext_files:
             excerpt = f"첨부: {ext_files[0]['name']}"
-        elif images:
-            excerpt = f"안내 이미지 {len(images)}장 포함"
+        elif has_images:
+            excerpt = "이미지 안내 게시물 · 원문에서 확인"
         else:
             excerpt = f"서전고 {label} 게시물입니다."
 

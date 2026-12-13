@@ -606,29 +606,14 @@
     const externalFiles = Array.isArray(post.article?.externalFiles) ? post.article.externalFiles : [];
     if (externalFiles.length > 0) {
       externalFiles.forEach((ef) => {
-        const safeDl = sanitizeUrl(ef?.downloadUrl || '');
-        const safeView = sanitizeUrl(ef?.viewerUrl || '');
-        if (!safeDl && !safeView) return;
+        if (!ef || !ef.name) return;
         wrap.appendChild(
           el('div', { className: 'article-attach' },
             el('div', { className: 'article-attach-meta' },
-              el('span', null, ef.name || '첨부파일'),
+              el('span', null, `첨부: ${ef.name}`),
               ef.size ? el('span', { className: 'article-attach-size' }, ef.size) : null
             ),
-            el('div', { className: 'article-attach-actions' },
-              safeView ? el('a', {
-                className: 'planner-mini-btn',
-                href: safeView,
-                target: '_blank',
-                rel: 'noopener noreferrer'
-              }, '문서보기') : null,
-              safeDl ? el('a', {
-                className: 'planner-mini-btn is-primary',
-                href: safeDl,
-                target: '_blank',
-                rel: 'noopener noreferrer'
-              }, '다운로드') : null
-            )
+            el('span', { className: 'article-attach-size' }, '원문에서 확인')
           )
         );
       });
