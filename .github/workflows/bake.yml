@@ -34,6 +34,9 @@ jobs:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: python scripts/bake_data.py
 
+      - name: Sync school board link index (Forest archive)
+        run: python scripts/archive_school_board.py --pages 3
+
       - name: Verify & sync timetable against Comci via Playwright
         run: python scripts/check_comci_timetable.py --apply
 

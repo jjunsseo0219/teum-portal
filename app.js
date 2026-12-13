@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const { el, formatKrw } = window.TEUM_DOM;
+  const { el, formatKrw, sanitizeUrl } = window.TEUM_DOM;
   const { WEEKDAYS, PERIOD_TIMES, getCurrentPeriodIndex, resolveWeekTimetable, buildBlogRow, buildArticleContent } = window.TEUM_UI;
   const ALLERGENS = window.TEUM_ALLERGENS;
   const isAdminPreview = new URLSearchParams(window.location.search).get('preview') === '1' && window.parent !== window;
@@ -2379,6 +2379,48 @@
   }
 
   // --- Built-in Forest Tab: Unified Free-Combination Funnel Archive ---
+  let schoolBoardIndexCache = null;
+  let schoolBoardIndexPromise = null;
+
+  function loadSchoolBoardIndex() {
+    if (Array.isArray(schoolBoardIndexCache)) return Promise.resolve(schoolBoardIndexCache);
+    if (schoolBoardIndexPromise) return schoolBoardIndexPromise;
+    schoolBoardIndexPromise = fetch('./data/school_board_index.json')
+      .then((resp) => (resp.ok ? resp.json() : null))
+      .then((json) => {
+        const raw = json && Array.isArray(json.items) ? json.items : [];
+        schoolBoardIndexCache = raw
+          .filter((it) => Array.isArray(it) && it.length >= 4)
+          .map(([code, postId, dateStr, title]) => {
+            const c = String(code || '').trim();
+            const pid = String(postId || '').trim();
+            const d = String(dateStr || '').trim();
+            const t = String(title || '').trim();
+            const yr = /^\d{4}/.test(d) ? `${d.slice(0, 4)}년` : '';
+            const isNotice = c === 'M010501';
+            return {
+              id: `idx-school-${c}-${pid}`,
+              _postKey: `school-${c}-${pid}`,
+              type: 'notice',
+              date: d,
+              term: yr,
+              dept: isNotice ? '서전고 공지사항' : '서전고 가정통신문',
+              title: t,
+              tags: [isNotice ? '#학교공지' : '#가정통신문'],
+              detail: '서전고등학교 공식 홈페이지에 게시된 공지 링크입니다. 위 원문 보기 버튼에서 전체 내용과 첨부파일을 확인할 수 있습니다.',
+              sourceUrl: `https://school.cbe.go.kr/seojeon-h/${encodeURIComponent(c)}/view/${encodeURIComponent(pid)}`,
+              isExternalIndex: true
+            };
+          });
+        return schoolBoardIndexCache;
+      })
+      .catch(() => [])
+      .finally(() => {
+        schoolBoardIndexPromise = null;
+      });
+    return schoolBoardIndexPromise;
+  }
+
   function openForestRecordSheet(rec) {
     if (rec.type === 'notice' && rec.linkedPostId) {
       const posts = Array.isArray(state.data.sources?.archive_posts) ? state.data.sources.archive_posts : [];
@@ -2422,9 +2464,18 @@
         )
       ),
       el('div', { className: 'article-sec' },
-        el('h4', null, '상세 기록'),
+        el('h4', null, rec.isExternalIndex ? '안내' : '상세 기록'),
         el('p', null, rec.detail || rec.title || '')
       ),
+      (() => {
+        const safeSourceUrl = rec.sourceUrl && typeof sanitizeUrl === 'function' ? sanitizeUrl(rec.sourceUrl) : '';
+        return safeSourceUrl ? el('a', {
+          className: 'article-cta-btn',
+          href: safeSourceUrl,
+          target: '_blank',
+          rel: 'noopener noreferrer'
+        }, '서전고 홈페이지 원문 보기 ↗') : null;
+      })(),
       (() => {
         const attachFile = rec.attachmentFile;
         if (attachFile && attachFile.id) {
@@ -2470,7 +2521,7 @@
           el('span', { style: { color: 'var(--accent)' } }, '원본 보관됨')
         ) : null;
       })(),
-      canEditPortal() ? el('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '12px' } },
+      (canEditPortal() && !rec.isExternalIndex) ? el('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '12px' } },
         el('button', {
           type: 'button',
           className: 'planner-mini-btn is-primary',
@@ -2487,8 +2538,34 @@
   }
 
   function renderForestFunnel(container) {
-    const records = Array.isArray(state.data.sources?.forest_all) ? state.data.sources.forest_all : [];
-    const years = Array.from(new Set(records.map((r) => String(r.date || '').slice(0, 4)).filter((y) => /^\d{4}$/.test(y)))).sort().reverse();
+    let visibleLimit = 60;
+
+    function getMergedRecords() {
+      const base = Array.isArray(state.data.sources?.forest_all) ? state.data.sources.forest_all : [];
+      const ext = Array.isArray(schoolBoardIndexCache) ? schoolBoardIndexCache : [];
+      if (ext.length === 0) return base;
+
+      const seenLinked = new Set();
+      const seenKeys = new Set();
+      base.forEach((r) => {
+        if (!r) return;
+        if (r.linkedPostId) seenLinked.add(String(r.linkedPostId));
+        seenKeys.add(`${String(r.date || '')}|${String(r.dept || '')}|${String(r.title || '').trim()}`);
+      });
+
+      const merged = [...base];
+      for (const item of ext) {
+        if (seenLinked.has(item._postKey)) continue;
+        const k = `${item.date}|${item.dept}|${item.title}`;
+        if (seenKeys.has(k)) continue;
+        seenKeys.add(k);
+        merged.push(item);
+      }
+      merged.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      return merged;
+    }
+
+    let records = getMergedRecords();
     const months = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
 
     const TYPE_TABS = [
@@ -2499,6 +2576,7 @@
       { id: 'docs', label: '자료' }
     ];
 
+    const totalBadge = el('span', { className: 'badge-pill' }, `총 ${records.length}건`);
     const funnelBox = el('section', { className: 'funnel-box' });
     funnelBox.appendChild(
       el('div', { className: 'archive-head-row' },
@@ -2512,7 +2590,7 @@
               else openForestEditorSheet(null);
             }
           }, '+ 기록 추가') : null,
-          el('span', { className: 'badge-pill' }, `총 ${records.length}건`)
+          totalBadge
         )
       )
     );
@@ -2524,6 +2602,7 @@
       value: state.forest.query,
       onInput: (e) => {
         state.forest.query = e.target.value;
+        visibleLimit = 60;
         updateForestView();
       }
     });
@@ -2534,18 +2613,17 @@
       'aria-label': '연도 선택',
       onChange: (e) => {
         state.forest.year = e.target.value;
+        visibleLimit = 60;
         updateForestView();
       }
-    }, [
-      el('option', { value: 'all', selected: state.forest.year === 'all' }, '언제: 전체 연도'),
-      ...years.map((y) => el('option', { value: y, selected: state.forest.year === y }, `${y}년`))
-    ]);
+    });
 
     const monthSelect = el('select', {
       className: 'filter-select',
       'aria-label': '월 선택',
       onChange: (e) => {
         state.forest.month = e.target.value;
+        visibleLimit = 60;
         updateForestView();
       }
     }, [
@@ -2553,18 +2631,30 @@
       ...months.map((m) => el('option', { value: m, selected: state.forest.month === m }, `${Number(m)}월`))
     ]);
 
-    const depts = Array.from(new Set(records.map((r) => String(r.dept || '').trim()).filter(Boolean))).sort();
     const deptSelect = el('select', {
       className: 'filter-select',
       'aria-label': '부서 선택',
       onChange: (e) => {
         state.forest.dept = e.target.value;
+        visibleLimit = 60;
         updateForestView();
       }
-    }, [
-      el('option', { value: 'all', selected: state.forest.dept === 'all' }, '전체 부서'),
-      ...depts.map((d) => el('option', { value: d, selected: state.forest.dept === d }, d))
-    ]);
+    });
+
+    function syncFilterDropdowns() {
+      const years = Array.from(new Set(records.map((r) => String(r.date || '').slice(0, 4)).filter((y) => /^\d{4}$/.test(y)))).sort().reverse();
+      yearSelect.replaceChildren(
+        el('option', { value: 'all', selected: state.forest.year === 'all' }, '언제: 전체 연도'),
+        ...years.map((y) => el('option', { value: y, selected: state.forest.year === y }, `${y}년`))
+      );
+      const depts = Array.from(new Set(records.map((r) => String(r.dept || '').trim()).filter(Boolean))).sort();
+      deptSelect.replaceChildren(
+        el('option', { value: 'all', selected: state.forest.dept === 'all' }, '전체 부서'),
+        ...depts.map((d) => el('option', { value: d, selected: state.forest.dept === d }, d))
+      );
+      totalBadge.textContent = `총 ${records.length}건`;
+    }
+    syncFilterDropdowns();
 
     funnelBox.appendChild(el('div', { className: 'funnel-date-row' }, yearSelect, monthSelect, deptSelect));
 
@@ -2609,6 +2699,7 @@
             className: `filter-chip ${state.forest.type === t.id ? 'is-active' : ''}`.trim(),
             onClick: () => {
               state.forest.type = t.id;
+              visibleLimit = 60;
               updateForestView();
             }
           }, `${t.label} (${cnt})`);
@@ -2667,7 +2758,7 @@
         docs: { text: '자료', cls: 'is-docs' }
       };
 
-      finalItems.forEach((rec) => {
+      finalItems.slice(0, visibleLimit).forEach((rec) => {
         const tb = typeBadgeMap[rec.type] || { text: '기록', cls: 'is-docs' };
         let rightEl = null;
         if (rec.type === 'accounting') {
@@ -2680,6 +2771,8 @@
           rightEl = el('span', { className: 'badge-pill' }, rec.fileType);
         } else if (rec.type === 'minutes' && rec.agendaCount) {
           rightEl = el('span', { className: 'badge-pill' }, `안건 ${rec.agendaCount}`);
+        } else if (rec.isExternalIndex) {
+          rightEl = el('span', { className: 'badge-pill' }, '↗');
         }
 
         const rowBtn = el('button', {
@@ -2698,7 +2791,7 @@
           rightEl
         );
 
-        if (canEditPortal()) {
+        if (canEditPortal() && !rec.isExternalIndex) {
           resultsSlot.appendChild(
             el('div', { className: 'forest-row-item' },
               rowBtn,
@@ -2728,12 +2821,36 @@
           resultsSlot.appendChild(rowBtn);
         }
       });
+
+      if (finalItems.length > visibleLimit) {
+        resultsSlot.appendChild(
+          el('div', { style: { display: 'flex', justifyContent: 'center', paddingTop: '8px' } },
+            el('button', {
+              type: 'button',
+              className: 'planner-mini-btn',
+              onClick: () => {
+                visibleLimit += 60;
+                updateForestView();
+              }
+            }, `더 보기 (${finalItems.length - visibleLimit}건 남음)`)
+          )
+        );
+      }
     }
 
     container.appendChild(funnelBox);
     container.appendChild(accSummarySlot);
     container.appendChild(resultsSlot);
     updateForestView();
+
+    if (!Array.isArray(schoolBoardIndexCache)) {
+      loadSchoolBoardIndex().then(() => {
+        if (!container.isConnected) return;
+        records = getMergedRecords();
+        syncFilterDropdowns();
+        updateForestView();
+      });
+    }
   }
 
   // --- Built-in My Tab: Device Sync + Saved Bookmarks + Settings ---
