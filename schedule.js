@@ -1232,12 +1232,14 @@
           onClick: () => {
             ui.selectedDate = cell.dateStr;
             ctx.rerender();
+            openCalendarDaySheet(cell.dateStr);
           },
           onKeydown: (ev) => {
             if (ev.key === 'Enter' || ev.key === ' ') {
               ev.preventDefault();
               ui.selectedDate = cell.dateStr;
               ctx.rerender();
+              openCalendarDaySheet(cell.dateStr);
             }
           }
         },
@@ -1281,65 +1283,96 @@
       })
     );
 
-    // Selected Day Panel
-    const selNeis = neisByDate.get(selectedDate) || [];
-    const selTasks = tasksByDate.get(selectedDate) || [];
-    const selPanel = el('div', { className: 'sched-day-panel' },
-      el('div', { className: 'sched-day-head' },
-        el('strong', null, `${selectedDate} 일정 (${selNeis.length + selTasks.length}건)`),
-        el('button', {
-          type: 'button',
-          className: 'planner-mini-btn is-primary',
-          onClick: () => openTaskDetailSheet(null, { dueDate: selectedDate }, ctx)
-        }, '+ 이 날짜에 추가')
-      ),
-      selNeis.map((n) =>
-        el('div', { className: 'sched-day-neis-row' },
-          el('span', { className: 'badge-pill is-live' }, n.tag || '학사'),
-          el('span', null, n.title)
-        )
-      ),
-      selTasks.length === 0 && selNeis.length === 0
-        ? el('p', { className: 'sched-muted-hint' }, '선택한 날짜에 등록된 일정이 없습니다.')
-        : selTasks.map((t) => {
-            const row = el('div', { className: `sched-day-task-row ${t.done ? 'is-done' : ''}`.trim() },
-              el('span', { className: 'sched-drag-handle', 'aria-hidden': 'true', title: '드래그하여 이동 또는 순서 변경' }, '⋮⋮'),
-              el('input', {
-                type: 'checkbox',
-                className: 'planner-check',
-                checked: Boolean(t.done),
-                onChange: () => ctx.toggleTaskDone(t.id)
-              }),
-              el('button', {
-                type: 'button',
-                className: 'sched-task-body',
-                onClick: () => openTaskDetailSheet(t, null, ctx)
-              },
-                el('span', { className: 'sched-task-title' }, `${t.important ? '★ ' : ''}${t.title}`),
-                el('span', { className: 'planner-meta' }, `${t.subject} · ${t.category}`)
-              )
-            );
-            wireTaskDrag(row, t.id, {
-              onDrop: (ev, draggedId, after) => {
-                ev.preventDefault();
-                ev.stopPropagation();
-                const draggedTask = taskById.get(draggedId);
-                if (draggedTask && draggedTask.dueDate !== selectedDate) {
-                  ctx.moveTaskDueDate(draggedId, selectedDate);
-                } else if (typeof ctx.reorderTask === 'function') {
-                  ctx.reorderTask(draggedId, t.id, after);
-                }
+    function openCalendarDaySheet(dateStr) {
+      const parsedDt = parseLocalDate(dateStr);
+      const dowLabel = parsedDt ? ` (${DOW[parsedDt.getDay()]})` : '';
+      const sheetWrap = el('div', { className: 'sched-day-sheet' });
+
+      function renderDayBody() {
+        const latestTasks = (typeof ctx.getTasks === 'function' ? ctx.getTasks() : (ctx.tasks || [])).map(normalizeTask);
+        const dayTaskMap = new Map();
+        const selTasks = [];
+        latestTasks.forEach((t) => {
+          dayTaskMap.set(t.id, t);
+          if (t.dueDate === dateStr) selTasks.push(t);
+        });
+        selTasks.sort(sortTasksManual);
+        const selNeis = neisByDate.get(dateStr) || [];
+
+        const headRow = el('div', { className: 'sched-day-head' },
+          el('span', { className: 'sched-muted-hint', style: { margin: 0 } }, `총 ${selNeis.length + selTasks.length}건`),
+          el('button', {
+            type: 'button',
+            className: 'planner-mini-btn is-primary',
+            onClick: () => openTaskDetailSheet(null, { dueDate: dateStr }, ctx)
+          }, '+ 이 날짜에 추가')
+        );
+
+        const neisRows = selNeis.map((n) =>
+          el('div', { className: 'sched-day-neis-row' },
+            el('span', { className: 'badge-pill is-live' }, n.tag || '학사'),
+            el('span', null, n.title)
+          )
+        );
+
+        const taskRows = selTasks.map((t) => {
+          const row = el('div', { className: `sched-day-task-row ${t.done ? 'is-done' : ''}`.trim() },
+            el('span', { className: 'sched-drag-handle', 'aria-hidden': 'true', title: '드래그하여 이동 또는 순서 변경' }, '⋮⋮'),
+            el('input', {
+              type: 'checkbox',
+              className: 'planner-check',
+              checked: Boolean(t.done),
+              onChange: () => {
+                ctx.toggleTaskDone(t.id);
+                renderDayBody();
               }
-            });
-            return row;
-          })
-    );
+            }),
+            el('button', {
+              type: 'button',
+              className: 'sched-task-body',
+              onClick: () => openTaskDetailSheet(t, null, ctx)
+            },
+              el('span', { className: 'sched-task-title' }, `${t.important ? '★ ' : ''}${t.title}`),
+              el('span', { className: 'planner-meta' }, `${t.subject} · ${t.category}`)
+            )
+          );
+          wireTaskDrag(row, t.id, {
+            onDrop: (ev, draggedId, after) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              const draggedTask = dayTaskMap.get(draggedId);
+              if (draggedTask && draggedTask.dueDate !== dateStr) {
+                ctx.moveTaskDueDate(draggedId, dateStr);
+                renderDayBody();
+              } else if (typeof ctx.reorderTask === 'function') {
+                ctx.reorderTask(draggedId, t.id, after);
+                renderDayBody();
+              }
+            }
+          });
+          return row;
+        });
+
+        const emptyNode = selTasks.length === 0 && selNeis.length === 0
+          ? el('p', { className: 'sched-muted-hint' }, '선택한 날짜에 등록된 일정이 없습니다.')
+          : null;
+
+        sheetWrap.replaceChildren(...[headRow, ...neisRows, ...(emptyNode ? [emptyNode] : taskRows)].filter(Boolean));
+      }
+
+      renderDayBody();
+      if (typeof ctx.openHalfSheet === 'function') {
+        ctx.openHalfSheet('선택 날짜 일정', `${dateStr}${dowLabel}`, sheetWrap);
+      } else {
+        ctx.openFullSheet('선택 날짜 일정', `${dateStr}${dowLabel}`, sheetWrap);
+      }
+    }
 
     container.appendChild(
       el('section', { className: 'widget-card sched-section-card' },
         calHeader,
         legend,
-        el('div', { className: 'sched-cal-stack' }, grid, selPanel)
+        grid
       )
     );
   }

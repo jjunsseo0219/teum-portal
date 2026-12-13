@@ -795,6 +795,7 @@
   function buildScheduleCtx() {
     return {
       tasks: state.personalTasks,
+      getTasks: () => state.personalTasks,
       logs: state.studyLogs,
       neisSchedule: Array.isArray(state.data.sources?.neis_schedule) ? state.data.sources.neis_schedule : [],
       uiState: state.schedule,
@@ -809,6 +810,7 @@
       deleteTask,
       upsertLog,
       deleteLog,
+      openHalfSheet,
       openFullSheet,
       closeFullSheet: closeFullDetail,
       rerender: renderFeed

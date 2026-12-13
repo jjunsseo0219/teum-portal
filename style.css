@@ -3980,6 +3980,12 @@ dialog.sheet[open]:where(:not([data-closing])) {
   gap: 8px;
 }
 
+.sched-day-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .sched-day-head {
   display: flex;
   align-items: center;
@@ -4960,7 +4966,8 @@ dialog.sheet .sheet-inner {
 }
 
 @media (min-width: 1024px) and (max-width: 1279px) {
-  body:has(dialog.sheet[open]:not([data-closing])) .sched-cal-split {
+  body:has(dialog.sheet[open]:not([data-closing])) .sched-cal-split,
+  body:has(dialog.sheet[open]:not([data-closing])) .sched-unified-split:not(.is-board) {
     grid-template-columns: 1fr;
   }
 }
