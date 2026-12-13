@@ -1,4 +1,4 @@
-const CACHE_NAME = 'teum-shell-v64';
+const CACHE_NAME = 'teum-shell-v65';
 const SHELL_ASSETS = [
   './',
   './index.html',

@@ -363,7 +363,7 @@
           el('div', { className: 'study-mode-row', style: { justifyContent: 'center' } },
             [
               { id: 'stopwatch', label: '스톱워치' },
-              { id: 'pomodoro', label: `뽀모도로 ${Math.round(pomoSec / 60)}분` }
+              { id: 'pomodoro', label: '뽀모도로 타이머' }
             ].map((m) =>
               el('button', {
                 type: 'button',

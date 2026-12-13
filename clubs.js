@@ -1186,7 +1186,10 @@
 
       countBadge.textContent = `${filtered.length}개`;
       if (filtered.length === 0) {
-        grid.replaceChildren(el('div', { className: 'empty-state' }, '조건에 맞는 동아리가 없습니다.'));
+        const emptyMsg = clubs.length === 0
+          ? '아직 등록된 동아리가 없습니다. 준비된 동아리부터 순차적으로 등록됩니다.'
+          : '조건에 맞는 동아리가 없습니다.';
+        grid.replaceChildren(el('div', { className: 'empty-state' }, emptyMsg));
         return;
       }
 
