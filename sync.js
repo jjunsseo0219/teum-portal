@@ -88,6 +88,8 @@
   let unsubscribeClubs = null;
   let unsubscribeClassSchedule = null;
   let subscribedClassKey = '';
+  let subscribingClassKey = '';
+  let classScheduleCallback = null;
   let sharedClassItems = [];
   let channel = null;
   let firebaseApp = null;
@@ -322,22 +324,23 @@
   }
 
   async function subscribeClassSchedule(classKey, onUpdate) {
+    classScheduleCallback = typeof onUpdate === 'function' ? onUpdate : null;
     if (!isCloudConfigured() || !isValidClassKey(classKey)) {
-      if (typeof onUpdate === 'function') onUpdate([], classKey);
       return () => {};
     }
-    if (unsubscribeClassSchedule && subscribedClassKey === classKey) {
-      if (typeof onUpdate === 'function') onUpdate(sharedClassItems, classKey);
-      return unsubscribeClassSchedule;
+    if ((unsubscribeClassSchedule && subscribedClassKey === classKey) || subscribingClassKey === classKey) {
+      return unsubscribeClassSchedule || (() => {});
     }
     if (unsubscribeClassSchedule) {
       try { unsubscribeClassSchedule(); } catch (e) {}
       unsubscribeClassSchedule = null;
     }
     subscribedClassKey = classKey;
+    subscribingClassKey = classKey;
     sharedClassItems = [];
     try {
       const { db, fs } = await ensureFirestore();
+      if (subscribingClassKey !== classKey) return () => {};
       const colRef = fs.collection(db, CLASS_SCHEDULES_COLLECTION, classKey, 'items');
       const q = fs.query(colRef, fs.limit(100));
       unsubscribeClassSchedule = fs.onSnapshot(
@@ -349,8 +352,8 @@
             if (d && typeof d === 'object') rows.push(d);
           });
           sharedClassItems = sortSharedScheduleItems(rows);
-          if (typeof onUpdate === 'function') {
-            try { onUpdate(sharedClassItems, classKey); } catch (e) {}
+          if (typeof classScheduleCallback === 'function') {
+            try { classScheduleCallback(sharedClassItems, classKey); } catch (e) {}
           }
         },
         (err) => {
@@ -361,6 +364,8 @@
     } catch (e) {
       console.warn('[Teum Sync] subscribeClassSchedule failed:', e);
       return () => {};
+    } finally {
+      if (subscribingClassKey === classKey) subscribingClassKey = '';
     }
   }
 

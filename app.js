@@ -795,9 +795,14 @@
     });
   }
 
+  let subscribedSharedClassKey = '';
   function ensureClassScheduleSubscribed() {
     const classKey = `${state.grade}-${state.classNum}`;
+    if (subscribedSharedClassKey === classKey) return;
     if (window.TEUM_SYNC && typeof window.TEUM_SYNC.subscribeClassSchedule === 'function') {
+      subscribedSharedClassKey = classKey;
+      state.sharedClassKey = classKey;
+      state.sharedClassItems = [];
       window.TEUM_SYNC.subscribeClassSchedule(classKey, (items, key) => {
         state.sharedClassKey = key;
         state.sharedClassItems = Array.isArray(items) ? items : [];
