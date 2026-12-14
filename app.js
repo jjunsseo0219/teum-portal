@@ -3273,20 +3273,6 @@
           }, '코드 복사'),
           el('button', {
             type: 'button',
-            className: 'planner-mini-btn',
-            onClick: async () => {
-              if (!syncApi) return;
-              const url = syncApi.getSyncUrl(status.code);
-              try {
-                await navigator.clipboard.writeText(url);
-                setFeedback('연동 링크를 복사했습니다. 다른 기기에서 열면 자동 연결됩니다.', false);
-              } catch (e) {
-                setFeedback(url, false);
-              }
-            }
-          }, '연동 링크 복사'),
-          el('button', {
-            type: 'button',
             className: 'planner-mini-btn is-primary',
             onClick: () => openSyncQrSheet(status.code)
           }, 'QR 보기'),
@@ -3588,27 +3574,6 @@
       el('div', { className: 'settings-group' },
         el('span', { className: 'settings-label' }, '알레르기 주의 설정 (급식 카드 자동 강조)'),
         allergenGrid
-      )
-    );
-
-    card.appendChild(
-      el('div', { className: 'settings-group' },
-        el('span', { className: 'settings-label' }, `개인 일정 로컬 백업 (현재 ${state.personalTasks.length}건)`),
-        el('div', { className: 'backup-row' },
-          el('button', {
-            type: 'button',
-            className: 'planner-mini-btn',
-            onClick: openBackupRestoreSheet
-          }, '백업 / 복원 열기'),
-          el('button', {
-            type: 'button',
-            className: 'planner-mini-btn',
-            onClick: () => {
-              switchTab('home');
-              toggleHomeEditMode(true);
-            }
-          }, '홈 화면 맞춤 배치')
-        )
       )
     );
 
