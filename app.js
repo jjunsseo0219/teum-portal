@@ -3441,6 +3441,9 @@
         state.grade = Number(e.target.value);
         saveUserPrefs();
         renderHeader();
+        if (window.TEUM_SYNC && typeof window.TEUM_SYNC.syncPushClassKey === 'function') {
+          window.TEUM_SYNC.syncPushClassKey(`${state.grade}-${state.classNum}`);
+        }
       }
     }, [1, 2, 3].map((g) => el('option', { value: g, selected: g === state.grade }, `${g}학년`)));
 
@@ -3451,6 +3454,9 @@
         state.classNum = Number(e.target.value);
         saveUserPrefs();
         renderHeader();
+        if (window.TEUM_SYNC && typeof window.TEUM_SYNC.syncPushClassKey === 'function') {
+          window.TEUM_SYNC.syncPushClassKey(`${state.grade}-${state.classNum}`);
+        }
       }
     }, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((c) => el('option', { value: c, selected: c === state.classNum }, `${c}반`)));
 
@@ -3505,6 +3511,51 @@
             }, opt.label)
           )
         )
+      )
+    );
+
+    const pushApi = window.TEUM_SYNC;
+    const pushSt = pushApi && typeof pushApi.getPushState === 'function'
+      ? pushApi.getPushState()
+      : { supported: false, configured: false, enabled: false, needsPwaInstall: false };
+    const pushMsgEl = el('p', { className: 'sched-muted-hint', style: { margin: '4px 0 0' } },
+      pushSt.needsPwaInstall
+        ? '아이폰·아이패드는 [홈 화면에 추가] 후 앱에서 켤 수 있습니다.'
+        : (pushSt.enabled
+            ? `${state.grade}-${state.classNum} 마감 일정 알림 수신 중 (07:30 · 20:00)`
+            : '내일·오늘 마감인 우리 반 공유 일정을 푸시 알림으로 받습니다.')
+    );
+    card.appendChild(
+      el('div', { className: 'settings-group' },
+        el('span', { className: 'settings-label' }, '일정 알림'),
+        el('div', { className: 'segmented', role: 'group', 'aria-label': '일정 알림' },
+          [
+            { id: false, label: '끄기' },
+            { id: true, label: '켜기' }
+          ].map((opt) =>
+            el('button', {
+              type: 'button',
+              className: `seg-btn ${pushSt.enabled === opt.id ? 'is-active' : ''}`.trim(),
+              onClick: async () => {
+                if (!pushApi) return;
+                if (opt.id) {
+                  const res = await pushApi.enablePushNotifications(`${state.grade}-${state.classNum}`);
+                  if (!res || !res.ok) {
+                    pushMsgEl.textContent = (res && res.error) || '알림 설정에 실패했습니다.';
+                    pushMsgEl.style.color = 'var(--warn-text)';
+                    return;
+                  }
+                  showUndoToast(`${state.grade}-${state.classNum} 일정 알림을 켰습니다.`);
+                } else {
+                  await pushApi.disablePushNotifications();
+                  showUndoToast('일정 알림을 껐습니다.');
+                }
+                renderFeed();
+              }
+            }, opt.label)
+          )
+        ),
+        pushMsgEl
       )
     );
 

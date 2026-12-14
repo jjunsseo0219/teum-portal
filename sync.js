@@ -12,6 +12,7 @@
   const SNAPSHOT_HASH_PREFIX = '#teum-snap=';
   const PUSH_DEBOUNCE_MS = 450;
   const FILES_COLLECTION = 'teum_files';
+  const PUSH_STATE_KEY = 'teum_push_state_v1';
   const CLASS_SCHEDULES_COLLECTION = 'teum_class_schedules';
   const AUDIT_LOGS_COLLECTION = 'teum_audit_logs';
   const CLASS_KEY_RE = /^[1-3]-([1-9]|10)$/;
@@ -234,6 +235,14 @@
     return String(cfg.publicDocId || 'portal').trim() || 'portal';
   }
 
+  function getPushConfig() {
+    const cfg = window.TEUM_SYNC_CONFIG || {};
+    return {
+      collection: String(cfg.pushCollection || 'teum_push_tokens').trim() || 'teum_push_tokens',
+      vapidKey: String(cfg.vapidKey || '').trim()
+    };
+  }
+
   function getAdminEmail() {
     const cfg = window.TEUM_SYNC_CONFIG || {};
     return String(cfg.adminEmail || 'admin@teum.seojeon').trim() || 'admin@teum.seojeon';
@@ -270,6 +279,147 @@
     const db = fs.getFirestore(app);
     firestoreCtx = { db, fs };
     return firestoreCtx;
+  }
+
+  let messagingCtx = null;
+  async function ensureMessaging() {
+    if (messagingCtx) return messagingCtx;
+    const [app, fm] = await Promise.all([
+      ensureFirebaseApp(),
+      import('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js')
+    ]);
+    const messaging = fm.getMessaging(app);
+    messagingCtx = { messaging, fm };
+    return messagingCtx;
+  }
+
+  function loadPushLocalState() {
+    try {
+      const raw = localStorage.getItem(PUSH_STATE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        enabled: Boolean(parsed.enabled),
+        token: String(parsed.token || ''),
+        classKey: String(parsed.classKey || '')
+      };
+    } catch (e) {
+      return { enabled: false, token: '', classKey: '' };
+    }
+  }
+
+  function savePushLocalState(next) {
+    try {
+      localStorage.setItem(PUSH_STATE_KEY, JSON.stringify({
+        enabled: Boolean(next?.enabled),
+        token: String(next?.token || ''),
+        classKey: String(next?.classKey || '')
+      }));
+    } catch (e) {}
+  }
+
+  function isPushSupported() {
+    return Boolean(
+      typeof window !== 'undefined' &&
+      'Notification' in window &&
+      'serviceWorker' in navigator &&
+      'PushManager' in window
+    );
+  }
+
+  function getPushState() {
+    const local = loadPushLocalState();
+    const { vapidKey } = getPushConfig();
+    const ua = typeof navigator !== 'undefined' ? (navigator.userAgent || '') : '';
+    const isIos = /iPhone|iPad|iPod/i.test(ua);
+    const isStandalone = Boolean(
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator?.standalone === true
+    );
+    return {
+      supported: isPushSupported(),
+      configured: Boolean(isCloudConfigured() && vapidKey),
+      permission: typeof Notification !== 'undefined' ? Notification.permission : 'denied',
+      enabled: Boolean(local.enabled && local.token),
+      classKey: local.classKey,
+      needsPwaInstall: isIos && !isStandalone
+    };
+  }
+
+  async function enablePushNotifications(classKey) {
+    if (!isValidClassKey(classKey)) return { ok: false, error: '유효한 학년·반이 아닙니다.' };
+    if (!isPushSupported()) return { ok: false, error: '이 브라우저는 웹 푸시 알림을 지원하지 않습니다.' };
+    if (!isCloudConfigured()) return { ok: false, error: '클라우드 연결이 설정되지 않았습니다.' };
+    const { collection, vapidKey } = getPushConfig();
+    if (!vapidKey) return { ok: false, error: 'Firebase 웹 푸시 인증서 키(vapidKey)를 sync-config.js에 입력해 주세요.' };
+
+    let perm = Notification.permission;
+    if (perm === 'default') {
+      perm = await Notification.requestPermission();
+    }
+    if (perm !== 'granted') {
+      return { ok: false, error: '브라우저 알림 권한이 허용되지 않았습니다.' };
+    }
+
+    try {
+      const swReg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+      const readyReg = await navigator.serviceWorker.ready;
+      const [{ messaging, fm }, { db, fs }] = await Promise.all([ensureMessaging(), ensureFirestore()]);
+      const token = await fm.getToken(messaging, {
+        vapidKey,
+        serviceWorkerRegistration: readyReg || swReg
+      });
+      if (!token) return { ok: false, error: '알림 토큰을 발급받지 못했습니다.' };
+
+      const tokenId = await sha256Hex(token);
+      if (!deviceId) deviceId = loadDeviceId();
+      await fs.setDoc(fs.doc(db, collection, tokenId), {
+        token,
+        classKey,
+        deviceId: String(deviceId).slice(0, 64),
+        enabled: true,
+        updatedAt: Date.now(),
+        version: 1
+      });
+      savePushLocalState({ enabled: true, token, classKey });
+      return { ok: true, classKey };
+    } catch (e) {
+      return { ok: false, error: (e && e.message) || '푸시 알림 등록에 실패했습니다.' };
+    }
+  }
+
+  async function disablePushNotifications() {
+    const local = loadPushLocalState();
+    savePushLocalState({ enabled: false, token: local.token, classKey: local.classKey });
+    if (local.token && isCloudConfigured()) {
+      try {
+        const { collection } = getPushConfig();
+        const { db, fs } = await ensureFirestore();
+        const tokenId = await sha256Hex(local.token);
+        await fs.deleteDoc(fs.doc(db, collection, tokenId));
+      } catch (e) {}
+    }
+    return { ok: true };
+  }
+
+  async function syncPushClassKey(classKey) {
+    if (!isValidClassKey(classKey) || !isCloudConfigured()) return;
+    const local = loadPushLocalState();
+    if (!local.enabled || !local.token || local.classKey === classKey) return;
+    try {
+      const { collection } = getPushConfig();
+      const { db, fs } = await ensureFirestore();
+      const tokenId = await sha256Hex(local.token);
+      if (!deviceId) deviceId = loadDeviceId();
+      await fs.setDoc(fs.doc(db, collection, tokenId), {
+        token: local.token,
+        classKey,
+        deviceId: String(deviceId).slice(0, 64),
+        enabled: true,
+        updatedAt: Date.now(),
+        version: 1
+      });
+      savePushLocalState({ enabled: true, token: local.token, classKey });
+    } catch (e) {}
   }
 
   async function ensureAuth() {
@@ -1630,6 +1780,10 @@
     isDeviceBanned,
     banDeviceId,
     unbanDeviceId,
+    getPushState,
+    enablePushNotifications,
+    disablePushNotifications,
+    syncPushClassKey,
     uploadFile,
     downloadFile,
     triggerFileDownload,

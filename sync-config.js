@@ -21,6 +21,8 @@ window.TEUM_SYNC_CONFIG = {
   collection: 'teum_sync',
   publicCollection: 'teum_public',
   publicDocId: 'portal',
+  pushCollection: 'teum_push_tokens',
+  vapidKey: '',
   adminEmail: 'admin@teum.seojeon',
   adminPrefix: 'TEUM-ADMIN-',
   firebase: {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'teum-shell-v79';
+const CACHE_NAME = 'teum-shell-v80';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -65,5 +65,46 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(req))
+  );
+});
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch (e) {
+    payload = { notification: { title: '틈 (Teum)', body: event.data ? event.data.text() : '' } };
+  }
+  const notif = payload.notification || {};
+  const data = payload.data || {};
+  const title = notif.title || data.title || '틈 · 일정 알림';
+  const body = notif.body || data.body || '다가오는 일정을 확인해 주세요.';
+  const targetUrl = data.url || './index.html';
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: './assets/icons/icon-192.png?v=2',
+      badge: './assets/icons/icon-192.png?v=2',
+      tag: data.tag || 'teum-schedule-reminder',
+      data: { url: targetUrl }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || './index.html';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsArr) => {
+      for (const client of clientsArr) {
+        if (client.url.includes(self.location.origin) && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
   );
 });

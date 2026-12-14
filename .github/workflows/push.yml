@@ -1,0 +1,38 @@
+name: Send Teum Schedule Push Notifications
+
+on:
+  schedule:
+    - cron: '30 22 * * 0-4' # 월~금 오전 07:30 KST
+    - cron: '0 11 * * 0-4'  # 일~목 오후 20:00 KST
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Notification slot (morning or evening)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Dry run without sending (true/false)'
+        required: false
+        default: 'false'
+
+jobs:
+  send-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install firebase-admin
+        run: pip install firebase-admin
+
+      - name: Send class schedule reminders via FCM
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PUSH_SLOT: ${{ inputs.slot }}
+          PUSH_DRY_RUN: ${{ inputs.dry_run }}
+        run: python scripts/send_push.py
