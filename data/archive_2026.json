@@ -1,7 +1,50 @@
 {
   "year": "2026",
-  "bakedAt": "2026-12-14 02:15:40 KST",
+  "bakedAt": "2026-12-14 18:24:16 KST",
   "posts": [
+    {
+      "id": "school-M010503-5904973",
+      "date": "2026-12-14",
+      "dept": "서전고 가정통신문",
+      "title": "2027. 미디어 콘텐츠 창작 겨울방학 학생특강 운영 가정통신문",
+      "excerpt": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
+      "pinned": false,
+      "thumbUrl": "",
+      "thumbTheme": "forest",
+      "thumbIcon": "가정",
+      "tags": [
+        "#가정통신문"
+      ],
+      "likes": 0,
+      "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5904973",
+      "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+      "article": {
+        "blocks": [
+          {
+            "type": "paragraph",
+            "heading": "안내",
+            "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 아래 원문 링크에서 전체 내용을 확인할 수 있습니다."
+          }
+        ],
+        "sections": [],
+        "facts": [
+          {
+            "label": "게시판",
+            "value": "서전고 가정통신문"
+          },
+          {
+            "label": "등록일",
+            "value": "2026-12-14"
+          },
+          {
+            "label": "첨부파일",
+            "value": "있음 (원문 확인)"
+          }
+        ],
+        "externalFiles": [],
+        "attachment": ""
+      }
+    },
     {
       "id": "school-M010503-5902477",
       "date": "2026-12-11",
@@ -143,49 +186,6 @@
             "size": "1.61MB"
           }
         ],
-        "attachment": ""
-      }
-    },
-    {
-      "id": "school-M010503-5897941",
-      "date": "2026-12-04",
-      "dept": "서전고 가정통신문",
-      "title": "교부금법 개정에 따른 가정통신문(2차)",
-      "excerpt": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
-      "pinned": false,
-      "thumbUrl": "",
-      "thumbTheme": "forest",
-      "thumbIcon": "가정",
-      "tags": [
-        "#가정통신문"
-      ],
-      "likes": 0,
-      "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5897941",
-      "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-      "article": {
-        "blocks": [
-          {
-            "type": "paragraph",
-            "heading": "안내",
-            "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 아래 원문 링크에서 전체 내용을 확인할 수 있습니다."
-          }
-        ],
-        "sections": [],
-        "facts": [
-          {
-            "label": "게시판",
-            "value": "서전고 가정통신문"
-          },
-          {
-            "label": "등록일",
-            "value": "2026-12-04"
-          },
-          {
-            "label": "첨부파일",
-            "value": "없음"
-          }
-        ],
-        "externalFiles": [],
         "attachment": ""
       }
     },
@@ -400,6 +400,20 @@
   ],
   "forest": [
     {
+      "id": "notice-school-M010503-5904973",
+      "type": "notice",
+      "date": "2026-12-14",
+      "term": "10대 (2026)",
+      "dept": "서전고 가정통신문",
+      "title": "2027. 미디어 콘텐츠 창작 겨울방학 학생특강 운영 가정통신문",
+      "tags": [
+        "#가정통신문"
+      ],
+      "detail": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
+      "linkedPostId": "school-M010503-5904973",
+      "attachment": ""
+    },
+    {
       "id": "notice-school-M010503-5902477",
       "type": "notice",
       "date": "2026-12-11",
@@ -439,20 +453,6 @@
       ],
       "detail": "첨부: 2026. 학생보호인력(배움터지킴이) 운영 만족도 조사 안내 가정통신문.hwp",
       "linkedPostId": "school-M010503-5902057",
-      "attachment": ""
-    },
-    {
-      "id": "notice-school-M010503-5897941",
-      "type": "notice",
-      "date": "2026-12-04",
-      "term": "10대 (2026)",
-      "dept": "서전고 가정통신문",
-      "title": "교부금법 개정에 따른 가정통신문(2차)",
-      "tags": [
-        "#가정통신문"
-      ],
-      "detail": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
-      "linkedPostId": "school-M010503-5897941",
       "attachment": ""
     },
     {
