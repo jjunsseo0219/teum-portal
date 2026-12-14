@@ -1345,7 +1345,7 @@
     );
 
     const legend = el('div', { className: 'sched-cal-legend' },
-      el('span', { className: 'sched-legend-item' }, el('i', { className: 'sched-dot is-neis' }), '학교 학사일정(NEIS)'),
+      el('span', { className: 'sched-legend-item' }, el('i', { className: 'sched-dot is-neis' }), '학교 학사일정'),
       el('span', { className: 'sched-legend-item' }, el('i', { className: 'sched-dot is-task' }), '내 일정')
     );
 
@@ -1540,7 +1540,7 @@
     const searchInput = el('input', {
       type: 'search',
       className: 'search-input sched-search-input',
-      placeholder: '도서명 · 활동 내용 · 과목 검색...',
+      placeholder: '기록 찾기',
       value: ui.logQuery || ''
     });
 

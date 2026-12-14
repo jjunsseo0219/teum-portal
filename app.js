@@ -1039,7 +1039,7 @@
   }
 
   function ensureScheduleLoaded() {
-    return ensureScriptLoaded('./schedule.js?v=14', () => Boolean(window.TEUM_SCHEDULE)).then((ok) => {
+    return ensureScriptLoaded('./schedule.js?v=15', () => Boolean(window.TEUM_SCHEDULE)).then((ok) => {
       if (ok && window.TEUM_SCHEDULE) {
         if (Array.isArray(state.personalTasks)) {
           state.personalTasks = state.personalTasks.map((t) => window.TEUM_SCHEDULE.normalizeTask(t));
@@ -2488,7 +2488,7 @@
     const searchInput = el('input', {
       type: 'search',
       className: 'search-input',
-      placeholder: '제목 · 본문 · 부서 · #태그 (예: 지산실 점심)...',
+      placeholder: '소식 찾기',
       value: state.explore.query,
       onInput: (e) => {
         state.explore.query = e.target.value;
@@ -3509,13 +3509,13 @@
     const pushSt = pushApi && typeof pushApi.getPushState === 'function'
       ? pushApi.getPushState()
       : { supported: false, configured: false, enabled: false, needsPwaInstall: false };
-    const pushMsgEl = el('p', { className: 'sched-muted-hint', style: { margin: '4px 0 0' } },
-      pushSt.needsPwaInstall
-        ? '아이폰·아이패드는 [홈 화면에 추가] 후 앱에서 켤 수 있습니다.'
-        : (pushSt.enabled
-            ? '내 일정 마감 알림 수신 중 (07:30 · 20:00)'
-            : '내일·오늘 마감인 내 일정을 푸시 알림으로 받습니다.')
-    );
+    const initialPushMsg = pushSt.needsPwaInstall
+      ? '아이폰·아이패드는 [홈 화면에 추가] 후 앱에서 켤 수 있습니다.'
+      : (pushSt.enabled ? '내 일정 마감 알림 수신 중 (07:30 · 20:00)' : '');
+    const pushMsgEl = el('p', {
+      className: 'sched-muted-hint',
+      style: { margin: '4px 0 0', display: initialPushMsg ? '' : 'none' }
+    }, initialPushMsg);
     card.appendChild(
       el('div', { className: 'settings-group' },
         el('span', { className: 'settings-label' }, '일정 알림'),
@@ -3534,6 +3534,7 @@
                   if (!res || !res.ok) {
                     pushMsgEl.textContent = (res && res.error) || '알림 설정에 실패했습니다.';
                     pushMsgEl.style.color = 'var(--warn-text)';
+                    pushMsgEl.style.display = '';
                     return;
                   }
                   showUndoToast('내 일정 마감 알림을 켰습니다.');
@@ -3572,7 +3573,7 @@
     }
     card.appendChild(
       el('div', { className: 'settings-group' },
-        el('span', { className: 'settings-label' }, '알레르기 주의 설정 (급식 카드 자동 강조)'),
+        el('span', { className: 'settings-label' }, '알레르기 주의 설정'),
         allergenGrid
       )
     );
@@ -3590,8 +3591,7 @@
                 type: 'button',
                 className: 'planner-mini-btn is-primary',
                 onClick: () => triggerAppInstall()
-              }, '홈 화면에 앱 설치'),
-              el('span', { className: 'sched-muted-hint' }, '설치하면 주소창 없이 앱처럼 바로 열립니다.')
+              }, '홈 화면에 앱 설치')
             )
       )
     );
