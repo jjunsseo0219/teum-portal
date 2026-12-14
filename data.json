@@ -145,9 +145,9 @@
     "neis_meal": {
       "officeCode": "M10",
       "schoolCode": "8000376",
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "mealType": "중식",
-      "calories": "774.6 Kcal",
+      "calories": "954.2 Kcal",
       "dishes": [
         {
           "name": "혼합잡곡밥",
@@ -156,43 +156,44 @@
           ]
         },
         {
-          "name": "먹물소금빵",
+          "name": "부대찌개",
           "allergens": [
-            5,
-            6
-          ]
-        },
-        {
-          "name": "삼색수제비국",
-          "allergens": [
-            5,
-            6
-          ]
-        },
-        {
-          "name": "김치제육볶음",
-          "allergens": [
+            1,
+            2,
             5,
             6,
             9,
             10,
-            13
+            13,
+            15,
+            16
           ]
         },
         {
-          "name": "우엉채꿀강정",
+          "name": "쑥갓두부무침",
           "allergens": [
             5,
-            6,
-            12,
-            13
+            6
           ]
         },
         {
-          "name": "총각김치",
+          "name": "뿌링클치킨(수제)",
           "allergens": [
-            9
+            1,
+            2,
+            5,
+            6,
+            13,
+            15
           ]
+        },
+        {
+          "name": "치킨무",
+          "allergens": []
+        },
+        {
+          "name": "레몬음료",
+          "allergens": []
         }
       ],
       "days": {
@@ -5025,7 +5026,7 @@
     }
   },
   "_meta": {
-    "bakedAt": "2026-12-14 19:43:17 KST",
+    "bakedAt": "2026-12-15 04:55:41 KST",
     "archiveFiles": [
       "data/archive_2025.json",
       "data/archive_2026.json"
@@ -5035,22 +5036,22 @@
         "type": "neis_meal",
         "label": "NEIS 서전고 급식",
         "status": "live",
-        "reason": "2026-12-14 외 12일치 NEIS 조·중·석식 연동",
-        "durationMs": 1324.9
+        "reason": "2026-12-15 외 12일치 NEIS 조·중·석식 연동",
+        "durationMs": 1987.9
       },
       "neis_schedule": {
         "type": "neis_schedule",
         "label": "NEIS 학사일정",
         "status": "live",
         "reason": "202612~202701 학사일정 8건 연동",
-        "durationMs": 3227.4
+        "durationMs": 2034.2
       },
       "timetable": {
         "type": "neis_timetable",
         "label": "NEIS 서전고 주간 시간표",
         "status": "live",
         "reason": "20261214~20261218 NEIS 시간표 30개 반 연동 · 컴시간 대조 130건 보정",
-        "durationMs": 2103.3
+        "durationMs": 1898.3
       },
       "archive_posts": {
         "type": "notion_db",
@@ -5085,7 +5086,7 @@
         "label": "서전고 홈페이지 공지·가정통신문",
         "status": "live",
         "reason": "서전고 홈페이지 9건 제목·첨부·원문 링크 연동",
-        "durationMs": 17002.9
+        "durationMs": 16047.6
       },
       "study_links": {
         "type": "static",
