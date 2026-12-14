@@ -2790,6 +2790,8 @@ dialog.sheet[open]:where(:not([data-closing])) {
   margin-bottom: 8px;
   border-bottom: 1px dashed var(--border);
   user-select: none;
+  touch-action: none;
+  cursor: grab;
   flex-shrink: 0;
 }
 
@@ -2962,7 +2964,7 @@ dialog.sheet[open]:where(:not([data-closing])) {
   border-style: dashed;
   border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
 }
 

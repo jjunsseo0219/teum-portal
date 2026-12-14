@@ -317,6 +317,7 @@
         card.addEventListener('pointerdown', (e) => {
           if (e.pointerType === 'mouse' && e.button !== 0) return;
           if (e.target.closest('.bento-hide-btn, .bento-resize-handle')) return;
+          if (e.pointerType !== 'mouse' && !e.target.closest('.bento-tile-bar')) return;
           const cur = rectById.get(r.id);
           if (!cur) return;
 
