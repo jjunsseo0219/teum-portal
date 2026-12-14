@@ -10,7 +10,7 @@
   const CLUB_HINT_KEY = 'teum_club_auth_hint_v1';
   const CHANNEL_NAME = 'teum-sync-v1';
   const SNAPSHOT_HASH_PREFIX = '#teum-snap=';
-  const PUSH_DEBOUNCE_MS = 450;
+  const PUSH_DEBOUNCE_MS = 60000;
   const FILES_COLLECTION = 'teum_files';
   const PUSH_STATE_KEY = 'teum_push_state_v1';
   const CLASS_SCHEDULES_COLLECTION = 'teum_class_schedules';
@@ -300,10 +300,11 @@
       return {
         enabled: Boolean(parsed.enabled),
         token: String(parsed.token || ''),
-        classKey: String(parsed.classKey || '')
+        classKey: String(parsed.classKey || ''),
+        reminderSig: String(parsed.reminderSig || '')
       };
     } catch (e) {
-      return { enabled: false, token: '', classKey: '' };
+      return { enabled: false, token: '', classKey: '', reminderSig: '' };
     }
   }
 
@@ -312,7 +313,8 @@
       localStorage.setItem(PUSH_STATE_KEY, JSON.stringify({
         enabled: Boolean(next?.enabled),
         token: String(next?.token || ''),
-        classKey: String(next?.classKey || '')
+        classKey: String(next?.classKey || ''),
+        reminderSig: String(next?.reminderSig || '')
       }));
     } catch (e) {}
   }
@@ -346,7 +348,8 @@
   }
 
   let pushReminderTimer = null;
-  let lastPushReminderSig = '';
+  let pendingPushReminder = null;
+  let lastPushReminderSig = loadPushLocalState().reminderSig || '';
 
   function sanitizePushReminders(tasks) {
     if (!Array.isArray(tasks)) return [];
@@ -400,7 +403,7 @@
         version: 1
       });
       lastPushReminderSig = `${classKey}|${JSON.stringify(reminders)}`;
-      savePushLocalState({ enabled: true, token, classKey });
+      savePushLocalState({ enabled: true, token, classKey, reminderSig: lastPushReminderSig });
       return { ok: true, classKey };
     } catch (e) {
       return { ok: false, error: (e && e.message) || '푸시 알림 등록에 실패했습니다.' };
@@ -412,9 +415,10 @@
       clearTimeout(pushReminderTimer);
       pushReminderTimer = null;
     }
+    pendingPushReminder = null;
     lastPushReminderSig = '';
     const local = loadPushLocalState();
-    savePushLocalState({ enabled: false, token: local.token, classKey: local.classKey });
+    savePushLocalState({ enabled: false, token: local.token, classKey: local.classKey, reminderSig: '' });
     if (local.token && isCloudConfigured()) {
       try {
         const { collection } = getPushConfig();
@@ -426,6 +430,35 @@
     return { ok: true };
   }
 
+  async function flushPushRemindersNow() {
+    if (pushReminderTimer) {
+      clearTimeout(pushReminderTimer);
+      pushReminderTimer = null;
+    }
+    const job = pendingPushReminder;
+    pendingPushReminder = null;
+    if (!job) return;
+    const latest = loadPushLocalState();
+    if (!latest.enabled || !latest.token) return;
+    try {
+      const { collection } = getPushConfig();
+      const { db, fs } = await ensureFirestore();
+      const tokenId = await sha256Hex(latest.token);
+      if (!deviceId) deviceId = loadDeviceId();
+      await fs.setDoc(fs.doc(db, collection, tokenId), {
+        token: latest.token,
+        classKey: job.nextClass,
+        deviceId: String(deviceId).slice(0, 64),
+        enabled: true,
+        reminders: job.reminders,
+        updatedAt: Date.now(),
+        version: 1
+      });
+      lastPushReminderSig = job.sig;
+      savePushLocalState({ enabled: true, token: latest.token, classKey: job.nextClass, reminderSig: job.sig });
+    } catch (e) {}
+  }
+
   function syncPushReminders(tasks, classKey) {
     if (!isCloudConfigured()) return;
     const local = loadPushLocalState();
@@ -434,29 +467,9 @@
     const reminders = sanitizePushReminders(tasks);
     const sig = `${nextClass}|${JSON.stringify(reminders)}`;
     if (sig === lastPushReminderSig) return;
+    pendingPushReminder = { nextClass, reminders, sig };
     if (pushReminderTimer) clearTimeout(pushReminderTimer);
-    pushReminderTimer = setTimeout(async () => {
-      pushReminderTimer = null;
-      const latest = loadPushLocalState();
-      if (!latest.enabled || !latest.token) return;
-      try {
-        const { collection } = getPushConfig();
-        const { db, fs } = await ensureFirestore();
-        const tokenId = await sha256Hex(latest.token);
-        if (!deviceId) deviceId = loadDeviceId();
-        await fs.setDoc(fs.doc(db, collection, tokenId), {
-          token: latest.token,
-          classKey: nextClass,
-          deviceId: String(deviceId).slice(0, 64),
-          enabled: true,
-          reminders,
-          updatedAt: Date.now(),
-          version: 1
-        });
-        lastPushReminderSig = sig;
-        savePushLocalState({ enabled: true, token: latest.token, classKey: nextClass });
-      } catch (e) {}
-    }, 800);
+    pushReminderTimer = setTimeout(flushPushRemindersNow, 15000);
   }
 
   async function syncPushClassKey(classKey) {
@@ -1601,6 +1614,21 @@
     } catch (e) {}
   }
 
+  async function flushPushNow() {
+    if (pushTimer) {
+      window.clearTimeout(pushTimer);
+      pushTimer = null;
+    }
+    if (!activeCode || !isCloudConfigured()) return;
+    try {
+      const [{ db, fs }, roomId] = await Promise.all([ensureFirestore(), sha256Hex(activeCode)]);
+      const docRef = fs.doc(db, getCollectionName(), roomId);
+      await pushToCloud(docRef, fs, callbacks.getSnapshot());
+    } catch (err) {
+      setStatus('error', (err && err.message) || '저장 동기화에 실패했습니다.');
+    }
+  }
+
   function schedulePush() {
     if (isApplyingRemote) return;
     const payload = callbacks.getSnapshot();
@@ -1613,22 +1641,16 @@
       return;
     }
 
-    if (pushTimer) window.clearTimeout(pushTimer);
+    if (pushTimer) return;
     setStatus('syncing', '');
-    pushTimer = window.setTimeout(async () => {
-      pushTimer = null;
-      if (!activeCode || !isCloudConfigured()) return;
-      try {
-        const [{ db, fs }, roomId] = await Promise.all([ensureFirestore(), sha256Hex(activeCode)]);
-        const docRef = fs.doc(db, getCollectionName(), roomId);
-        await pushToCloud(docRef, fs, callbacks.getSnapshot());
-      } catch (err) {
-        setStatus('error', (err && err.message) || '저장 동기화에 실패했습니다.');
-      }
-    }, PUSH_DEBOUNCE_MS);
+    pushTimer = window.setTimeout(flushPushNow, PUSH_DEBOUNCE_MS);
   }
 
   async function forceSyncNow() {
+    if (pushTimer) {
+      window.clearTimeout(pushTimer);
+      pushTimer = null;
+    }
     if (!activeCode) return { ok: false, error: '연결된 코드가 없습니다.' };
     if (!isCloudConfigured()) {
       broadcastLocal(callbacks.getSnapshot());
@@ -1764,6 +1786,18 @@
 
     subscribePublicPortal();
     restoreAuthIfHinted();
+
+    if (!window.__teumSyncFlushBound) {
+      window.__teumSyncFlushBound = true;
+      const flushAll = () => {
+        if (pushTimer) flushPushNow();
+        if (pushReminderTimer) flushPushRemindersNow();
+      };
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushAll();
+      });
+      window.addEventListener('pagehide', flushAll);
+    }
 
     if ('BroadcastChannel' in window) {
       try {
