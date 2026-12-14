@@ -323,7 +323,12 @@
     if (SHARED_LINK_RE.test(combined)) {
       throw new Error('외부 링크·SNS·연락처 안내는 공유 일정에 올릴 수 없습니다.');
     }
-    if (SHARED_PROFANITY_RE.test(combined)) {
+    const normalizedTokens = combined
+      .split(/\s+/)
+      .map((tok) => tok.replace(/[0-9!@#$%^&*()_+\-=[\]{};:'"\\|,.<>/?~`·]+/g, ''))
+      .filter(Boolean)
+      .join(' ');
+    if (SHARED_PROFANITY_RE.test(combined) || SHARED_PROFANITY_RE.test(normalizedTokens)) {
       throw new Error('부적절한 표현이 포함되어 공유할 수 없습니다.');
     }
   }
