@@ -1111,7 +1111,7 @@
 
     updateTaskContent();
 
-    if (typeof ctx.ensureSharedClassLoaded === 'function') {
+    if (ui.sharedOpen && typeof ctx.ensureSharedClassLoaded === 'function') {
       ctx.ensureSharedClassLoaded();
     }
 
@@ -1174,7 +1174,7 @@
             ui.sharedOpen = !ui.sharedOpen;
             ctx.rerender();
           }
-        }, `${ui.sharedOpen ? '▾' : '▸'} ${classLabel} 공유 일정 (${sharedItems.length})`),
+        }, `${ui.sharedOpen ? '▾' : '▸'} ${classLabel} 공유 일정${(ui.sharedOpen || sharedItems.length > 0) ? ` (${sharedItems.length})` : ''}`),
         shareLinkBtn
       ),
       ui.sharedOpen

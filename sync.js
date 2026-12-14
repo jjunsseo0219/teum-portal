@@ -806,8 +806,10 @@
     }
   }
 
+  let subscribingClubs = false;
   async function subscribeClubs() {
-    if (!isCloudConfigured() || unsubscribeClubs) return;
+    if (!isCloudConfigured() || unsubscribeClubs || subscribingClubs) return;
+    subscribingClubs = true;
     try {
       const { db, fs } = await ensureFirestore();
       const colRef = fs.collection(db, getClubsCollectionName());
@@ -835,6 +837,8 @@
       );
     } catch (e) {
       console.warn('[Teum Sync] subscribeClubs failed:', e);
+    } finally {
+      subscribingClubs = false;
     }
   }
 
@@ -1759,7 +1763,6 @@
     lastSyncedAt = loadLastSyncAt();
 
     subscribePublicPortal();
-    subscribeClubs();
     restoreAuthIfHinted();
 
     if ('BroadcastChannel' in window) {
@@ -1821,6 +1824,7 @@
     isAdminActive,
     getActiveClubId,
     getClubOverrides,
+    subscribeClubs,
     canEditClub,
     activateClub,
     signOutClub,

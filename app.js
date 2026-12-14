@@ -1039,7 +1039,7 @@
   }
 
   function ensureScheduleLoaded() {
-    return ensureScriptLoaded('./schedule.js?v=12', () => Boolean(window.TEUM_SCHEDULE)).then((ok) => {
+    return ensureScriptLoaded('./schedule.js?v=13', () => Boolean(window.TEUM_SCHEDULE)).then((ok) => {
       if (ok && window.TEUM_SCHEDULE) {
         if (Array.isArray(state.personalTasks)) {
           state.personalTasks = state.personalTasks.map((t) => window.TEUM_SCHEDULE.normalizeTask(t));
@@ -1053,6 +1053,9 @@
   }
 
   function ensureClubsLoaded() {
+    if (window.TEUM_SYNC && typeof window.TEUM_SYNC.subscribeClubs === 'function') {
+      window.TEUM_SYNC.subscribeClubs();
+    }
     return ensureScriptLoaded('./clubs.js?v=4', () => Boolean(window.TEUM_CLUBS));
   }
 
