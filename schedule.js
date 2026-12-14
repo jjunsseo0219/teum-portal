@@ -1138,7 +1138,15 @@
       } catch (e) {}
     });
 
-    const sharedItems = Array.isArray(ctx.sharedItems) ? ctx.sharedItems : [];
+    const rawSharedItems = Array.isArray(ctx.sharedItems) ? ctx.sharedItems : [];
+    const sharedItems = rawSharedItems.filter((item) => {
+      if (!item || !item.title) return false;
+      if (item.dueDate) {
+        const diff = calcDiffDays(item.dueDate);
+        if (diff !== null && diff < -7) return false;
+      }
+      return true;
+    });
     const classLabel = ctx.classKey || '우리 반';
     const shareLinkBtn = el('button', {
       type: 'button',
@@ -1199,6 +1207,17 @@
                               className: 'planner-mini-btn',
                               onClick: () => ctx.deleteSharedTask && ctx.deleteSharedTask(item.id)
                             }, '삭제')
+                          : null,
+                        ctx.isAdmin && item.deviceId && typeof ctx.banSharedTaskAuthor === 'function'
+                          ? el('button', {
+                              type: 'button',
+                              className: 'planner-mini-btn',
+                              onClick: () => {
+                                if (window.confirm(`"${item.title}" 작성자의 기기를 차단하고 이 일정을 삭제할까요?`)) {
+                                  ctx.banSharedTaskAuthor(item);
+                                }
+                              }
+                            }, '차단')
                           : null
                       )
                     );

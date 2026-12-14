@@ -845,7 +845,8 @@
       return;
     }
     const classKey = `${state.grade}-${state.classNum}`;
-    const meta = [task.subject || '기타', task.category || '수행', task.dueDate || '날짜 미정'].filter(Boolean).join(' · ');
+    let shareCategory = task.category === '시험' ? '시험' : '수행';
+    const meta = [task.subject || '기타', task.dueDate || '날짜 미정'].filter(Boolean).join(' · ');
     const errBox = el('p', { className: 'study-custom-err' });
     const submitBtn = el('button', { type: 'button', className: 'planner-mini-btn is-primary' }, `${classKey}반에 올리기`);
     const cancelBtn = el('button', {
@@ -854,12 +855,24 @@
       onClick: () => closeTopLayer(halfSheet)
     }, '취소');
 
+    const catBtns = ['수행', '시험'].map((cat) => {
+      const btn = el('button', {
+        type: 'button',
+        className: `seg-btn ${shareCategory === cat ? 'is-active' : ''}`.trim(),
+        onClick: () => {
+          shareCategory = cat;
+          catBtns.forEach((b, i) => b.classList.toggle('is-active', ['수행', '시험'][i] === cat));
+        }
+      }, cat);
+      return btn;
+    });
+
     submitBtn.addEventListener('click', async () => {
       submitBtn.disabled = true;
       submitBtn.textContent = '올리는 중…';
       errBox.textContent = '';
       try {
-        await window.TEUM_SYNC.publishClassScheduleItem(classKey, task);
+        await window.TEUM_SYNC.publishClassScheduleItem(classKey, { ...task, category: shareCategory });
         state.schedule.sharedOpen = true;
         closeTopLayer(halfSheet);
         showUndoToast(`${classKey}반 공유 일정에 올렸습니다.`);
@@ -873,17 +886,38 @@
     const box = el('div', { className: 'sched-share-confirm' },
       el('div', { className: 'sched-share-warn' },
         el('strong', null, `⚠️ ${classKey}반 전체에게 공개됩니다`),
-        el('p', null, '개인적인 약속이나 민감한 내용이 아닌지 한 번 더 확인한 뒤 올려 주세요.')
+        el('p', null, '수행·시험 일정만 올릴 수 있으며, 개인적인 내용이나 링크·부적절한 표현은 차단됩니다.')
       ),
       el('div', { className: 'sched-share-preview' },
         el('div', { className: 'sched-task-title' }, task.title),
         el('div', { className: 'planner-meta' }, meta),
         task.memo ? el('p', { className: 'sched-muted-hint', style: { marginTop: '6px' } }, task.memo) : null
       ),
+      el('div', { className: 'settings-group' },
+        el('span', { className: 'settings-label' }, '공유 구분'),
+        el('div', { className: 'segmented', role: 'group', 'aria-label': '공유 구분' }, catBtns)
+      ),
       errBox,
       el('div', { className: 'sched-share-actions' }, cancelBtn, submitBtn)
     );
     openHalfSheet(`${classKey}반 공유`, '우리 반 일정에 올리기', box);
+  }
+
+  async function banSharedTaskAuthor(item) {
+    if (!item || !item.deviceId) return;
+    const classKey = `${state.grade}-${state.classNum}`;
+    if (!window.TEUM_SYNC || typeof window.TEUM_SYNC.banDeviceId !== 'function') return;
+    const res = await window.TEUM_SYNC.banDeviceId(item.deviceId);
+    if (!res || !res.ok) {
+      showUndoToast((res && res.error) || '차단에 실패했습니다.');
+      return;
+    }
+    try {
+      if (item.id && typeof window.TEUM_SYNC.deleteClassScheduleItem === 'function') {
+        await window.TEUM_SYNC.deleteClassScheduleItem(classKey, item.id);
+      }
+    } catch (e) {}
+    showUndoToast('작성자 기기를 차단하고 일정을 삭제했습니다.');
   }
 
   async function deleteSharedTask(itemId) {
@@ -921,6 +955,7 @@
       importSharedTask,
       publishTaskToClass,
       deleteSharedTask,
+      banSharedTaskAuthor,
       getSharedClassUrl,
       getStudentSubjects,
       toggleTaskDone,
@@ -1001,7 +1036,7 @@
   }
 
   function ensureScheduleLoaded() {
-    return ensureScriptLoaded('./schedule.js?v=11', () => Boolean(window.TEUM_SCHEDULE)).then((ok) => {
+    return ensureScriptLoaded('./schedule.js?v=12', () => Boolean(window.TEUM_SCHEDULE)).then((ok) => {
       if (ok && window.TEUM_SCHEDULE) {
         if (Array.isArray(state.personalTasks)) {
           state.personalTasks = state.personalTasks.map((t) => window.TEUM_SCHEDULE.normalizeTask(t));

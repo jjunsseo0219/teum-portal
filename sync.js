@@ -106,6 +106,7 @@
     deletedForestIds: [],
     clubs: [],
     deletedClubIds: [],
+    bannedDeviceIds: [],
     updatedAt: 0
   };
   let qrFactoryPromise = null;
@@ -314,6 +315,26 @@
     return typeof classKey === 'string' && CLASS_KEY_RE.test(classKey);
   }
 
+  const SHARED_LINK_RE = /(https?:\/\/|www\.|open\.kakao\.com|discord\.gg|t\.me\/|instagram\.com|카톡\s*아이디|오픈채팅|@[a-z0-9_.]{3,})/i;
+  const SHARED_PROFANITY_RE = /(씨발|시발|ㅅㅂ|병신|ㅂㅅ|개새끼|새끼|존나|ㅈㄴ|미친놈|미친년|지랄|ㅈㄹ|꺼져|닥쳐|느금|애미|창녀|보지|자지|섹스)/i;
+
+  function validateSharedScheduleText(title, memo) {
+    const combined = `${title || ''}\n${memo || ''}`;
+    if (SHARED_LINK_RE.test(combined)) {
+      throw new Error('외부 링크·SNS·연락처 안내는 공유 일정에 올릴 수 없습니다.');
+    }
+    if (SHARED_PROFANITY_RE.test(combined)) {
+      throw new Error('부적절한 표현이 포함되어 공유할 수 없습니다.');
+    }
+  }
+
+  function isDeviceBanned(targetId) {
+    const id = String(targetId || deviceId || loadDeviceId()).trim();
+    if (!id) return false;
+    const list = Array.isArray(publicOverrides.bannedDeviceIds) ? publicOverrides.bannedDeviceIds : [];
+    return list.includes(id);
+  }
+
   function sortSharedScheduleItems(list) {
     return [...list].sort((a, b) => {
       const da = a.dueDate || '9999-99-99';
@@ -375,15 +396,22 @@
     const title = String(task?.title || '').trim().slice(0, 120);
     if (!title) throw new Error('일정 제목이 필요합니다.');
     if (!deviceId) deviceId = loadDeviceId();
+    if (isDeviceBanned(deviceId)) throw new Error('관리자에 의해 공유가 제한된 기기입니다.');
+    const memo = String(task?.memo || '').trim().slice(0, 300);
+    validateSharedScheduleText(title, memo);
+    const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(String(task?.dueDate || '')) ? String(task.dueDate) : '';
+    if (subscribedClassKey === classKey && sharedClassItems.some((it) => String(it.title || '').trim() === title && String(it.dueDate || '') === dueDate)) {
+      throw new Error('이미 우리 반 공유 일정에 같은 항목이 있습니다.');
+    }
     const itemId = `sh-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
     const payload = {
       id: itemId,
       classKey,
       title,
       subject: String(task?.subject || '').trim().slice(0, 40),
-      category: ['수행', '시험', '개인'].includes(task?.category) ? task.category : '수행',
-      dueDate: /^\d{4}-\d{2}-\d{2}$/.test(String(task?.dueDate || '')) ? String(task.dueDate) : '',
-      memo: String(task?.memo || '').trim().slice(0, 300),
+      category: ['수행', '시험'].includes(task?.category) ? task.category : '수행',
+      dueDate,
+      memo,
       priority: ['high', 'medium', 'low'].includes(task?.priority) ? task.priority : 'medium',
       deviceId: String(deviceId).slice(0, 64),
       createdAt: Date.now(),
@@ -427,6 +455,7 @@
       deletedForestIds: Array.isArray(d.deletedForestIds) ? d.deletedForestIds : [],
       clubs: Array.isArray(d.clubs) ? d.clubs : [],
       deletedClubIds: Array.isArray(d.deletedClubIds) ? d.deletedClubIds : [],
+      bannedDeviceIds: Array.isArray(d.bannedDeviceIds) ? d.bannedDeviceIds : [],
       updatedAt: Number(d.updatedAt || 0)
     };
   }
@@ -691,6 +720,20 @@
     } catch (err) {
       return { ok: false, error: (err && err.message) || '저장에 실패했습니다.' };
     }
+  }
+
+  async function banDeviceId(targetDeviceId) {
+    const id = String(targetDeviceId || '').trim();
+    if (!id) return { ok: false, error: '기기 ID가 없습니다.' };
+    const prev = Array.isArray(publicOverrides.bannedDeviceIds) ? publicOverrides.bannedDeviceIds : [];
+    if (prev.includes(id)) return { ok: true, data: publicOverrides };
+    return savePublicOverrides({ bannedDeviceIds: [...prev, id].slice(-300) });
+  }
+
+  async function unbanDeviceId(targetDeviceId) {
+    const id = String(targetDeviceId || '').trim();
+    const prev = Array.isArray(publicOverrides.bannedDeviceIds) ? publicOverrides.bannedDeviceIds : [];
+    return savePublicOverrides({ bannedDeviceIds: prev.filter((x) => x !== id) });
   }
 
   function getClubShareUrl(clubId) {
@@ -1070,6 +1113,7 @@
         deletedForestIds: Array.isArray(next.deletedForestIds) ? next.deletedForestIds : (publicOverrides.deletedForestIds || []),
         clubs: Array.isArray(next.clubs) ? next.clubs : (publicOverrides.clubs || []),
         deletedClubIds: Array.isArray(next.deletedClubIds) ? next.deletedClubIds : (publicOverrides.deletedClubIds || []),
+        bannedDeviceIds: Array.isArray(next.bannedDeviceIds) ? next.bannedDeviceIds : (publicOverrides.bannedDeviceIds || []),
         updatedAt: Date.now(),
         version: 1
       };
@@ -1082,6 +1126,20 @@
     } catch (err) {
       return { ok: false, error: (err && err.message) || '저장에 실패했습니다.' };
     }
+  }
+
+  async function banDeviceId(targetDeviceId) {
+    const id = String(targetDeviceId || '').trim();
+    if (!id) return { ok: false, error: '기기 ID가 없습니다.' };
+    const prev = Array.isArray(publicOverrides.bannedDeviceIds) ? publicOverrides.bannedDeviceIds : [];
+    if (prev.includes(id)) return { ok: true, data: publicOverrides };
+    return savePublicOverrides({ bannedDeviceIds: [...prev, id].slice(-300) });
+  }
+
+  async function unbanDeviceId(targetDeviceId) {
+    const id = String(targetDeviceId || '').trim();
+    const prev = Array.isArray(publicOverrides.bannedDeviceIds) ? publicOverrides.bannedDeviceIds : [];
+    return savePublicOverrides({ bannedDeviceIds: prev.filter((x) => x !== id) });
   }
 
   function safeApplyRemote(payload, remoteTs) {
@@ -1438,6 +1496,9 @@
     publishClassScheduleItem,
     deleteClassScheduleItem,
     getClassScheduleShareUrl,
+    isDeviceBanned,
+    banDeviceId,
+    unbanDeviceId,
     uploadFile,
     downloadFile,
     triggerFileDownload,

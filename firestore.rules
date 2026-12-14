@@ -33,6 +33,7 @@ rules_version = '2';
 //   - deletedForestIds: list (optional, max 300 items)
 //   - clubs: list (optional, max 100 items)
 //   - deletedClubIds: list (optional, max 100 items)
+//   - bannedDeviceIds: list (optional, max 300 items)
 //   - updatedAt: number (required, > 0)
 //   - version: int (optional, must equal 1 if present)
 //
@@ -85,7 +86,7 @@ rules_version = '2';
 //   - classKey: string (required, must equal classKey)
 //   - title: string (required, length 1..120)
 //   - subject: string (required, length 0..40)
-//   - category: string (required, one of ['수행', '시험', '개인'])
+//   - category: string (required, one of ['수행', '시험'])
 //   - dueDate: string (required, '' or ^[0-9]{4}-[0-9]{2}-[0-9]{2}$)
 //   - memo: string (required, length 0..300)
 //   - priority: string (required, one of ['high', 'medium', 'low'])
@@ -273,6 +274,7 @@ service cloud.firestore {
           'deletedForestIds',
           'clubs',
           'deletedClubIds',
+          'bannedDeviceIds',
           'updatedAt',
           'version'
         ]) &&
@@ -284,7 +286,8 @@ service cloud.firestore {
         isValidOptionalList(data, 'forest', 300) &&
         isValidOptionalList(data, 'deletedForestIds', 300) &&
         isValidOptionalList(data, 'clubs', 100) &&
-        isValidOptionalList(data, 'deletedClubIds', 100);
+        isValidOptionalList(data, 'deletedClubIds', 100) &&
+        isValidOptionalList(data, 'bannedDeviceIds', 300);
     }
 
     function isValidClubDoc(data, clubId) {
@@ -403,10 +406,12 @@ service cloud.firestore {
         data.id is string && data.id == itemId &&
         data.classKey is string && data.classKey == classKey &&
         data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        !data.title.matches('(?is).*(https?://|www\\.).*') &&
         data.subject is string && data.subject.size() <= 40 &&
-        data.category is string && data.category in ['수행', '시험', '개인'] &&
+        data.category is string && data.category in ['수행', '시험'] &&
         data.dueDate is string && (data.dueDate == '' || data.dueDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')) &&
         data.memo is string && data.memo.size() <= 300 &&
+        !data.memo.matches('(?is).*(https?://|www\\.).*') &&
         data.priority is string && data.priority in ['high', 'medium', 'low'] &&
         data.deviceId is string && data.deviceId.size() >= 1 && data.deviceId.size() <= 64 &&
         data.createdAt is number && data.createdAt > 0 &&
@@ -495,7 +500,9 @@ service cloud.firestore {
 
       allow create: if isValidClassKey(classKey) &&
         isValidClassScheduleItemId(itemId) &&
-        isValidClassScheduleItemDoc(request.resource.data, classKey, itemId);
+        isValidClassScheduleItemDoc(request.resource.data, classKey, itemId) &&
+        (!exists(/databases/$(database)/documents/teum_public/portal) ||
+         !(request.resource.data.deviceId in get(/databases/$(database)/documents/teum_public/portal).data.get('bannedDeviceIds', [])));
 
       // Shared items are immutable once created
       allow update: if false;
