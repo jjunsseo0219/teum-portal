@@ -12,6 +12,9 @@
   const SNAPSHOT_HASH_PREFIX = '#teum-snap=';
   const PUSH_DEBOUNCE_MS = 450;
   const FILES_COLLECTION = 'teum_files';
+  const CLASS_SCHEDULES_COLLECTION = 'teum_class_schedules';
+  const CLASS_KEY_RE = /^[1-3]-([1-9]|10)$/;
+  const CLASS_ITEM_ID_RE = /^[a-zA-Z0-9_-]{4,64}$/;
   const MAX_FILE_BYTES = 4 * 1024 * 1024;
   const CHUNK_B64_SIZE = 720000;
   const MAX_CHUNKS = 8;
@@ -83,6 +86,9 @@
   let unsubscribeRemote = null;
   let unsubscribePublic = null;
   let unsubscribeClubs = null;
+  let unsubscribeClassSchedule = null;
+  let subscribedClassKey = '';
+  let sharedClassItems = [];
   let channel = null;
   let firebaseApp = null;
   let firestoreCtx = null;
@@ -300,6 +306,102 @@
 
   function isValidClubId(clubId) {
     return typeof clubId === 'string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(clubId);
+  }
+
+  function isValidClassKey(classKey) {
+    return typeof classKey === 'string' && CLASS_KEY_RE.test(classKey);
+  }
+
+  function sortSharedScheduleItems(list) {
+    return [...list].sort((a, b) => {
+      const da = a.dueDate || '9999-99-99';
+      const db = b.dueDate || '9999-99-99';
+      if (da !== db) return da.localeCompare(db);
+      return Number(b.createdAt || 0) - Number(a.createdAt || 0);
+    });
+  }
+
+  async function subscribeClassSchedule(classKey, onUpdate) {
+    if (!isCloudConfigured() || !isValidClassKey(classKey)) {
+      if (typeof onUpdate === 'function') onUpdate([], classKey);
+      return () => {};
+    }
+    if (unsubscribeClassSchedule && subscribedClassKey === classKey) {
+      if (typeof onUpdate === 'function') onUpdate(sharedClassItems, classKey);
+      return unsubscribeClassSchedule;
+    }
+    if (unsubscribeClassSchedule) {
+      try { unsubscribeClassSchedule(); } catch (e) {}
+      unsubscribeClassSchedule = null;
+    }
+    subscribedClassKey = classKey;
+    sharedClassItems = [];
+    try {
+      const { db, fs } = await ensureFirestore();
+      const colRef = fs.collection(db, CLASS_SCHEDULES_COLLECTION, classKey, 'items');
+      const q = fs.query(colRef, fs.limit(100));
+      unsubscribeClassSchedule = fs.onSnapshot(
+        q,
+        (snap) => {
+          const rows = [];
+          snap.forEach((docSnap) => {
+            const d = docSnap.data();
+            if (d && typeof d === 'object') rows.push(d);
+          });
+          sharedClassItems = sortSharedScheduleItems(rows);
+          if (typeof onUpdate === 'function') {
+            try { onUpdate(sharedClassItems, classKey); } catch (e) {}
+          }
+        },
+        (err) => {
+          console.warn('[Teum Sync] class schedule snapshot error:', err);
+        }
+      );
+      return unsubscribeClassSchedule;
+    } catch (e) {
+      console.warn('[Teum Sync] subscribeClassSchedule failed:', e);
+      return () => {};
+    }
+  }
+
+  async function publishClassScheduleItem(classKey, task) {
+    if (!isCloudConfigured()) throw new Error('클라우드 동기화 설정이 없습니다.');
+    if (!isValidClassKey(classKey)) throw new Error('유효한 학년·반이 아닙니다.');
+    const title = String(task?.title || '').trim().slice(0, 120);
+    if (!title) throw new Error('일정 제목이 필요합니다.');
+    if (!deviceId) deviceId = loadDeviceId();
+    const itemId = `sh-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    const payload = {
+      id: itemId,
+      classKey,
+      title,
+      subject: String(task?.subject || '').trim().slice(0, 40),
+      category: ['수행', '시험', '개인'].includes(task?.category) ? task.category : '수행',
+      dueDate: /^\d{4}-\d{2}-\d{2}$/.test(String(task?.dueDate || '')) ? String(task.dueDate) : '',
+      memo: String(task?.memo || '').trim().slice(0, 300),
+      priority: ['high', 'medium', 'low'].includes(task?.priority) ? task.priority : 'medium',
+      deviceId: String(deviceId).slice(0, 64),
+      createdAt: Date.now(),
+      version: 1
+    };
+    const { db, fs } = await ensureFirestore();
+    const docRef = fs.doc(db, CLASS_SCHEDULES_COLLECTION, classKey, 'items', itemId);
+    await fs.setDoc(docRef, payload);
+    return payload;
+  }
+
+  async function deleteClassScheduleItem(classKey, itemId) {
+    if (!isCloudConfigured()) throw new Error('클라우드 동기화 설정이 없습니다.');
+    if (!isValidClassKey(classKey) || !CLASS_ITEM_ID_RE.test(String(itemId || ''))) {
+      throw new Error('삭제할 수 없는 항목입니다.');
+    }
+    const { db, fs } = await ensureFirestore();
+    const docRef = fs.doc(db, CLASS_SCHEDULES_COLLECTION, classKey, 'items', itemId);
+    await fs.deleteDoc(docRef);
+  }
+
+  function getClassScheduleShareUrl(classKey) {
+    return `${window.location.origin}${window.location.pathname}?shared=${encodeURIComponent(classKey)}`;
   }
 
   function getClubsCollectionName() {
@@ -1327,6 +1429,10 @@
     getClubShareUrl,
     getPublicOverrides,
     savePublicOverrides,
+    subscribeClassSchedule,
+    publishClassScheduleItem,
+    deleteClassScheduleItem,
+    getClassScheduleShareUrl,
     uploadFile,
     downloadFile,
     triggerFileDownload,

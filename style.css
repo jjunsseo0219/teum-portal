@@ -5799,3 +5799,111 @@ html[data-lite="1"] dialog.sheet .sheet-inner,
 html[data-lite="1"] dialog.sheet .sheet-inner.is-full-inner {
   box-shadow: 0 4px 16px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.5));
 }
+
+/* Class Shared Schedule (Collapsible + Bidirectional DnD + Warning) */
+.sched-shared-box {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--surface-subtle);
+  border: 1.5px dashed transparent;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.sched-shared-box.is-drag-over,
+.sched-tasks-host.is-drag-over {
+  border-color: var(--accent);
+  background: var(--accent-weak);
+  border-radius: 18px;
+}
+
+.sched-shared-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sched-shared-toggle {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 2px;
+  text-align: left;
+  flex: 1;
+}
+
+.sched-shared-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.sched-shared-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sched-shared-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-solid);
+  cursor: grab;
+}
+
+.sched-shared-card.is-dragging {
+  opacity: 0.5;
+}
+
+.sched-shared-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sched-shared-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.sched-share-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sched-share-warn {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--fallback-bg);
+  color: var(--fallback-text);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.sched-share-warn p {
+  margin: 4px 0 0;
+  color: var(--text);
+}
+
+.sched-share-preview {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+}
+
+.sched-share-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

@@ -198,6 +198,7 @@
       createdAt: Number(t.createdAt) || Date.now(),
       completedAt: t.completedAt ? Number(t.completedAt) : null,
       archived: Boolean(t.archived),
+      sourceSharedId: String(t.sourceSharedId || ''),
       order: t.order !== null && t.order !== undefined && Number.isFinite(Number(t.order)) ? Number(t.order) : null
     };
   }
@@ -421,7 +422,16 @@
         subListWrap
       ),
       el('label', { className: 'planner-field-label' }, '메모 / 준비물', memoInput),
-      el('button', { type: 'submit', className: 'cta-btn', style: { width: '100%', backgroundColor: 'var(--accent)' } }, isEdit ? '변경사항 저장' : '새 일정 등록')
+      el('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+        el('button', { type: 'submit', className: 'cta-btn', style: { flex: '1', minWidth: '140px', backgroundColor: 'var(--accent)' } }, isEdit ? '변경사항 저장' : '새 일정 등록'),
+        isEdit && typeof ctx.publishTaskToClass === 'function'
+          ? el('button', {
+              type: 'button',
+              className: 'planner-mini-btn',
+              onClick: () => ctx.publishTaskToClass(seed)
+            }, '우리 반에 공유')
+          : null
+      )
     );
 
     ctx.openFullSheet(isEdit ? '일정 상세 편집' : '새 일정 만들기', isEdit ? seed.title : '새 일정 등록', form);
@@ -1101,8 +1111,138 @@
 
     updateTaskContent();
 
+    if (typeof ctx.ensureSharedClassLoaded === 'function') {
+      ctx.ensureSharedClassLoaded();
+    }
+
+    bodyHost.addEventListener('dragover', (ev) => {
+      if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('application/x-teum-shared')) return;
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = 'copy';
+      bodyHost.classList.add('is-drag-over');
+    });
+    bodyHost.addEventListener('dragleave', (ev) => {
+      if (bodyHost.contains(ev.relatedTarget)) return;
+      bodyHost.classList.remove('is-drag-over');
+    });
+    bodyHost.addEventListener('drop', (ev) => {
+      if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('application/x-teum-shared')) return;
+      ev.preventDefault();
+      bodyHost.classList.remove('is-drag-over');
+      try {
+        const raw = ev.dataTransfer.getData('application/x-teum-shared');
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && typeof ctx.importSharedTask === 'function') {
+          ctx.importSharedTask(parsed);
+        }
+      } catch (e) {}
+    });
+
+    const sharedItems = Array.isArray(ctx.sharedItems) ? ctx.sharedItems : [];
+    const classLabel = ctx.classKey || '우리 반';
+    const shareLinkBtn = el('button', {
+      type: 'button',
+      className: 'planner-mini-btn',
+      onClick: async (e) => {
+        e.stopPropagation();
+        const url = typeof ctx.getSharedClassUrl === 'function' ? ctx.getSharedClassUrl() : window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          shareLinkBtn.textContent = '복사됨';
+          setTimeout(() => { shareLinkBtn.textContent = '링크'; }, 1600);
+        } catch (err) {
+          window.prompt('공유 링크를 복사해 주세요:', url);
+        }
+      }
+    }, '링크');
+
+    const sharedBox = el('div', { className: `sched-shared-box ${ui.sharedOpen ? 'is-open' : ''}`.trim() },
+      el('div', { className: 'sched-shared-head' },
+        el('button', {
+          type: 'button',
+          className: 'sched-shared-toggle',
+          'aria-expanded': ui.sharedOpen ? 'true' : 'false',
+          onClick: () => {
+            ui.sharedOpen = !ui.sharedOpen;
+            ctx.rerender();
+          }
+        }, `${ui.sharedOpen ? '▾' : '▸'} ${classLabel} 공유 일정 (${sharedItems.length})`),
+        shareLinkBtn
+      ),
+      ui.sharedOpen
+        ? el('div', { className: 'sched-shared-body' },
+            el('p', { className: 'sched-muted-hint', style: { margin: '0 0 8px' } },
+              '일정을 내 목록으로 끌어오거나 [담기]를 누르세요. 내 일정을 여기로 끌어와 공유할 수 있습니다.'
+            ),
+            sharedItems.length === 0
+              ? el('div', { className: 'empty-state', style: { padding: '14px' } }, '등록된 공유 일정이 없습니다.')
+              : el('div', { className: 'sched-shared-list' },
+                  sharedItems.map((item) => {
+                    const dday = item.dueDate ? calcDday(item.dueDate) : '';
+                    const meta = [item.subject, item.category, item.dueDate || '날짜 미정'].filter(Boolean).join(' · ');
+                    const canDelete = Boolean((ctx.myDeviceId && item.deviceId === ctx.myDeviceId) || ctx.isAdmin);
+                    const sCard = el('div', { className: 'sched-shared-card', draggable: 'true' },
+                      el('span', { className: 'sched-drag-handle', 'aria-hidden': 'true' }, '⋮⋮'),
+                      el('div', { className: 'sched-shared-info' },
+                        el('div', { className: 'sched-task-title' }, item.title),
+                        el('div', { className: 'planner-meta' }, [meta, dday].filter(Boolean).join(' · '))
+                      ),
+                      el('div', { className: 'sched-shared-card-actions' },
+                        el('button', {
+                          type: 'button',
+                          className: 'planner-mini-btn is-primary',
+                          onClick: () => ctx.importSharedTask && ctx.importSharedTask(item)
+                        }, '담기'),
+                        canDelete
+                          ? el('button', {
+                              type: 'button',
+                              className: 'planner-mini-btn',
+                              onClick: () => ctx.deleteSharedTask && ctx.deleteSharedTask(item.id)
+                            }, '삭제')
+                          : null
+                      )
+                    );
+                    sCard.addEventListener('dragstart', (ev) => {
+                      sCard.classList.add('is-dragging');
+                      try {
+                        ev.dataTransfer.effectAllowed = 'copy';
+                        ev.dataTransfer.setData('application/x-teum-shared', JSON.stringify(item));
+                      } catch (e) {}
+                    });
+                    sCard.addEventListener('dragend', () => {
+                      sCard.classList.remove('is-dragging');
+                    });
+                    return sCard;
+                  })
+                )
+          )
+        : null
+    );
+
+    sharedBox.addEventListener('dragover', (ev) => {
+      if (!ev.dataTransfer || Array.from(ev.dataTransfer.types || []).includes('application/x-teum-shared')) return;
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = 'copy';
+      sharedBox.classList.add('is-drag-over');
+    });
+    sharedBox.addEventListener('dragleave', (ev) => {
+      if (sharedBox.contains(ev.relatedTarget)) return;
+      sharedBox.classList.remove('is-drag-over');
+    });
+    sharedBox.addEventListener('drop', (ev) => {
+      if (!ev.dataTransfer || Array.from(ev.dataTransfer.types || []).includes('application/x-teum-shared')) return;
+      ev.preventDefault();
+      sharedBox.classList.remove('is-drag-over');
+      const taskId = ev.dataTransfer.getData('text/plain');
+      const found = rawTasks.find((t) => t.id === taskId);
+      if (found && typeof ctx.publishTaskToClass === 'function') {
+        ctx.publishTaskToClass(found);
+      }
+    });
+
     container.appendChild(
       el('section', { className: 'widget-card sched-section-card' },
+        sharedBox,
         filterBar,
         secondRow,
         bodyHost,

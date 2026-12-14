@@ -48,9 +48,12 @@
       calMode: 'month',
       calCursor: '',
       selectedDate: '',
+      sharedOpen: false,
       logFilter: 'all',
       logQuery: ''
     },
+    sharedClassKey: '',
+    sharedClassItems: [],
     studyTimer: {
       subject: '수학',
       mode: 'stopwatch',
@@ -792,13 +795,128 @@
     });
   }
 
+  function ensureClassScheduleSubscribed() {
+    const classKey = `${state.grade}-${state.classNum}`;
+    if (window.TEUM_SYNC && typeof window.TEUM_SYNC.subscribeClassSchedule === 'function') {
+      window.TEUM_SYNC.subscribeClassSchedule(classKey, (items, key) => {
+        state.sharedClassKey = key;
+        state.sharedClassItems = Array.isArray(items) ? items : [];
+        if (state.tab === 'schedule') renderFeed();
+      });
+    }
+  }
+
+  function importSharedTask(sharedItem) {
+    if (!sharedItem || !sharedItem.title) return false;
+    const titleNorm = String(sharedItem.title).trim();
+    const dueNorm = String(sharedItem.dueDate || '').trim();
+    const exists = state.personalTasks.some(
+      (t) => !t.archived && (
+        (sharedItem.id && t.sourceSharedId === sharedItem.id) ||
+        (String(t.title || '').trim() === titleNorm && String(t.dueDate || '').trim() === dueNorm)
+      )
+    );
+    if (exists) {
+      showUndoToast('이미 내 일정에 있는 항목입니다.');
+      return false;
+    }
+    upsertTask({
+      title: titleNorm,
+      subject: sharedItem.subject || '기타',
+      category: sharedItem.category || '수행',
+      dueDate: dueNorm,
+      memo: sharedItem.memo || '',
+      priority: sharedItem.priority || 'medium',
+      sourceSharedId: sharedItem.id || ''
+    });
+    showUndoToast(`"${titleNorm}" 내 일정에 담았습니다.`);
+    return true;
+  }
+
+  function publishTaskToClass(task) {
+    if (!task || !task.title) return;
+    if (!window.TEUM_SYNC || typeof window.TEUM_SYNC.publishClassScheduleItem !== 'function') {
+      showUndoToast('클라우드 연결이 필요합니다.');
+      return;
+    }
+    const classKey = `${state.grade}-${state.classNum}`;
+    const meta = [task.subject || '기타', task.category || '수행', task.dueDate || '날짜 미정'].filter(Boolean).join(' · ');
+    const errBox = el('p', { className: 'study-custom-err' });
+    const submitBtn = el('button', { type: 'button', className: 'planner-mini-btn is-primary' }, `${classKey}반에 올리기`);
+    const cancelBtn = el('button', {
+      type: 'button',
+      className: 'planner-mini-btn',
+      onClick: () => closeTopLayer(halfSheet)
+    }, '취소');
+
+    submitBtn.addEventListener('click', async () => {
+      submitBtn.disabled = true;
+      submitBtn.textContent = '올리는 중…';
+      errBox.textContent = '';
+      try {
+        await window.TEUM_SYNC.publishClassScheduleItem(classKey, task);
+        state.schedule.sharedOpen = true;
+        closeTopLayer(halfSheet);
+        showUndoToast(`${classKey}반 공유 일정에 올렸습니다.`);
+      } catch (e) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = `${classKey}반에 올리기`;
+        errBox.textContent = e && e.message ? e.message : '공유에 실패했습니다.';
+      }
+    });
+
+    const box = el('div', { className: 'sched-share-confirm' },
+      el('div', { className: 'sched-share-warn' },
+        el('strong', null, `⚠️ ${classKey}반 전체에게 공개됩니다`),
+        el('p', null, '개인적인 약속이나 민감한 내용이 아닌지 한 번 더 확인한 뒤 올려 주세요.')
+      ),
+      el('div', { className: 'sched-share-preview' },
+        el('div', { className: 'sched-task-title' }, task.title),
+        el('div', { className: 'planner-meta' }, meta),
+        task.memo ? el('p', { className: 'sched-muted-hint', style: { marginTop: '6px' } }, task.memo) : null
+      ),
+      errBox,
+      el('div', { className: 'sched-share-actions' }, cancelBtn, submitBtn)
+    );
+    openHalfSheet(`${classKey}반 공유`, '우리 반 일정에 올리기', box);
+  }
+
+  async function deleteSharedTask(itemId) {
+    const classKey = `${state.grade}-${state.classNum}`;
+    if (!window.TEUM_SYNC || typeof window.TEUM_SYNC.deleteClassScheduleItem !== 'function') return;
+    try {
+      await window.TEUM_SYNC.deleteClassScheduleItem(classKey, itemId);
+      showUndoToast('공유 일정을 삭제했습니다.');
+    } catch (e) {
+      showUndoToast('삭제에 실패했습니다.');
+    }
+  }
+
+  function getSharedClassUrl() {
+    const classKey = `${state.grade}-${state.classNum}`;
+    if (window.TEUM_SYNC && typeof window.TEUM_SYNC.getClassScheduleShareUrl === 'function') {
+      return window.TEUM_SYNC.getClassScheduleShareUrl(classKey);
+    }
+    return `${window.location.origin}${window.location.pathname}?shared=${encodeURIComponent(classKey)}`;
+  }
+
   function buildScheduleCtx() {
+    const classKey = `${state.grade}-${state.classNum}`;
     return {
+      classKey,
       tasks: state.personalTasks,
       getTasks: () => state.personalTasks,
       logs: state.studyLogs,
       neisSchedule: Array.isArray(state.data.sources?.neis_schedule) ? state.data.sources.neis_schedule : [],
       uiState: state.schedule,
+      sharedItems: state.sharedClassKey === classKey ? state.sharedClassItems : [],
+      myDeviceId: window.TEUM_SYNC?.getStatus?.()?.deviceId || '',
+      isAdmin: canEditPortal(),
+      ensureSharedClassLoaded: ensureClassScheduleSubscribed,
+      importSharedTask,
+      publishTaskToClass,
+      deleteSharedTask,
+      getSharedClassUrl,
       getStudentSubjects,
       toggleTaskDone,
       toggleTaskImportant,
@@ -878,7 +996,7 @@
   }
 
   function ensureScheduleLoaded() {
-    return ensureScriptLoaded('./schedule.js?v=10', () => Boolean(window.TEUM_SCHEDULE)).then((ok) => {
+    return ensureScriptLoaded('./schedule.js?v=11', () => Boolean(window.TEUM_SCHEDULE)).then((ok) => {
       if (ok && window.TEUM_SCHEDULE) {
         if (Array.isArray(state.personalTasks)) {
           state.personalTasks = state.personalTasks.map((t) => window.TEUM_SCHEDULE.normalizeTask(t));
@@ -4336,7 +4454,24 @@
   renderFeed();
   syncServerStateIfAvailable();
 
-  const initialClubParam = new URLSearchParams(window.location.search).get('club');
+  const initialUrlParams = new URLSearchParams(window.location.search);
+  const initialSharedParam = initialUrlParams.get('shared');
+  if (initialSharedParam && /^[1-3]-([1-9]|10)$/.test(initialSharedParam)) {
+    const [g, c] = initialSharedParam.split('-');
+    state.grade = Number(g);
+    state.classNum = Number(c);
+    saveUserPrefs();
+    renderHeader();
+    state.schedule.sharedOpen = true;
+    switchTab('schedule');
+    try {
+      initialUrlParams.delete('shared');
+      const qs = initialUrlParams.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
+    } catch (e) {}
+  }
+
+  const initialClubParam = initialUrlParams.get('club');
   if (initialClubParam) {
     ensureClubsLoaded().then((ok) => {
       if (!ok || !window.TEUM_CLUBS) return;
