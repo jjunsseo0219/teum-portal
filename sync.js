@@ -345,7 +345,24 @@
     };
   }
 
-  async function enablePushNotifications(classKey) {
+  let pushReminderTimer = null;
+  let lastPushReminderSig = '';
+
+  function sanitizePushReminders(tasks) {
+    if (!Array.isArray(tasks)) return [];
+    const out = [];
+    for (const t of tasks) {
+      if (!t || t.done || t.archived) continue;
+      const dueDate = String(t.dueDate || '').trim();
+      const title = String(t.title || '').trim().slice(0, 80);
+      if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) continue;
+      out.push({ title, dueDate });
+    }
+    out.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    return out.slice(0, 40);
+  }
+
+  async function enablePushNotifications(classKey, tasks) {
     if (!isValidClassKey(classKey)) return { ok: false, error: '유효한 학년·반이 아닙니다.' };
     if (!isPushSupported()) return { ok: false, error: '이 브라우저는 웹 푸시 알림을 지원하지 않습니다.' };
     if (!isCloudConfigured()) return { ok: false, error: '클라우드 연결이 설정되지 않았습니다.' };
@@ -372,14 +389,17 @@
 
       const tokenId = await sha256Hex(token);
       if (!deviceId) deviceId = loadDeviceId();
+      const reminders = sanitizePushReminders(tasks);
       await fs.setDoc(fs.doc(db, collection, tokenId), {
         token,
         classKey,
         deviceId: String(deviceId).slice(0, 64),
         enabled: true,
+        reminders,
         updatedAt: Date.now(),
         version: 1
       });
+      lastPushReminderSig = `${classKey}|${JSON.stringify(reminders)}`;
       savePushLocalState({ enabled: true, token, classKey });
       return { ok: true, classKey };
     } catch (e) {
@@ -388,6 +408,11 @@
   }
 
   async function disablePushNotifications() {
+    if (pushReminderTimer) {
+      clearTimeout(pushReminderTimer);
+      pushReminderTimer = null;
+    }
+    lastPushReminderSig = '';
     const local = loadPushLocalState();
     savePushLocalState({ enabled: false, token: local.token, classKey: local.classKey });
     if (local.token && isCloudConfigured()) {
@@ -399,6 +424,39 @@
       } catch (e) {}
     }
     return { ok: true };
+  }
+
+  function syncPushReminders(tasks, classKey) {
+    if (!isCloudConfigured()) return;
+    const local = loadPushLocalState();
+    if (!local.enabled || !local.token) return;
+    const nextClass = isValidClassKey(classKey) ? classKey : (isValidClassKey(local.classKey) ? local.classKey : '1-1');
+    const reminders = sanitizePushReminders(tasks);
+    const sig = `${nextClass}|${JSON.stringify(reminders)}`;
+    if (sig === lastPushReminderSig) return;
+    if (pushReminderTimer) clearTimeout(pushReminderTimer);
+    pushReminderTimer = setTimeout(async () => {
+      pushReminderTimer = null;
+      const latest = loadPushLocalState();
+      if (!latest.enabled || !latest.token) return;
+      try {
+        const { collection } = getPushConfig();
+        const { db, fs } = await ensureFirestore();
+        const tokenId = await sha256Hex(latest.token);
+        if (!deviceId) deviceId = loadDeviceId();
+        await fs.setDoc(fs.doc(db, collection, tokenId), {
+          token: latest.token,
+          classKey: nextClass,
+          deviceId: String(deviceId).slice(0, 64),
+          enabled: true,
+          reminders,
+          updatedAt: Date.now(),
+          version: 1
+        });
+        lastPushReminderSig = sig;
+        savePushLocalState({ enabled: true, token: latest.token, classKey: nextClass });
+      } catch (e) {}
+    }, 800);
   }
 
   async function syncPushClassKey(classKey) {
@@ -417,7 +475,7 @@
         enabled: true,
         updatedAt: Date.now(),
         version: 1
-      });
+      }, { merge: true });
       savePushLocalState({ enabled: true, token: local.token, classKey });
     } catch (e) {}
   }
@@ -1784,6 +1842,7 @@
     enablePushNotifications,
     disablePushNotifications,
     syncPushClassKey,
+    syncPushReminders,
     uploadFile,
     downloadFile,
     triggerFileDownload,

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import os
-from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List
 
@@ -11,7 +10,6 @@ from firebase_admin import credentials, firestore, messaging
 
 KST = timezone(timedelta(hours=9))
 PUSH_COLLECTION = "teum_push_tokens"
-SCHEDULES_COLLECTION = "teum_class_schedules"
 
 
 def _summarize_titles(items: List[Dict[str, Any]], max_items: int = 3) -> str:
@@ -24,9 +22,9 @@ def _summarize_titles(items: List[Dict[str, Any]], max_items: int = 3) -> str:
     return head
 
 
-def _build_class_message(class_key: str, items: List[Dict[str, Any]], today_str: str, tomorrow_str: str, slot: str) -> tuple[str, str] | None:
-    today_items = [it for it in items if it.get("dueDate") == today_str]
-    tomorrow_items = [it for it in items if it.get("dueDate") == tomorrow_str]
+def _build_personal_message(items: List[Dict[str, Any]], today_str: str, tomorrow_str: str, slot: str) -> tuple[str, str] | None:
+    today_items = [it for it in items if isinstance(it, dict) and it.get("dueDate") == today_str]
+    tomorrow_items = [it for it in items if isinstance(it, dict) and it.get("dueDate") == tomorrow_str]
 
     parts: List[str] = []
     if slot == "morning":
@@ -43,7 +41,7 @@ def _build_class_message(class_key: str, items: List[Dict[str, Any]], today_str:
     if not parts:
         return None
 
-    title = f"틈 · {class_key} 일정 알림"
+    title = "틈 · 내 일정 알림"
     body = " / ".join(parts)[:180]
     return title, body
 
@@ -67,59 +65,43 @@ def main() -> int:
         slot = "morning" if now_kst.hour < 12 else "evening"
     dry_run = os.environ.get("PUSH_DRY_RUN", "").strip().lower() == "true"
 
-    tokens_by_class: Dict[str, List[tuple[str, str]]] = defaultdict(list)
+    messages: List[messaging.Message] = []
+    meta_refs: List[str] = []
+
     token_docs = db.collection(PUSH_COLLECTION).where("enabled", "==", True).stream()
     for doc in token_docs:
         data = doc.to_dict() or {}
         tok = str(data.get("token", "")).strip()
-        ck = str(data.get("classKey", "")).strip()
-        if tok and ck:
-            tokens_by_class[ck].append((doc.id, tok))
-
-    if not tokens_by_class:
-        print("[info] No active push tokens subscribed.")
-        return 0
-
-    messages: List[messaging.Message] = []
-    meta_refs: List[tuple[str, str]] = []
-
-    for class_key, token_entries in tokens_by_class.items():
-        items_snap = (
-            db.collection(SCHEDULES_COLLECTION)
-            .document(class_key)
-            .collection("items")
-            .limit(100)
-            .stream()
-        )
-        class_items = [d.to_dict() or {} for d in items_snap]
-        built = _build_class_message(class_key, class_items, today_str, tomorrow_str, slot)
+        reminders = data.get("reminders")
+        if not tok or not isinstance(reminders, list) or not reminders:
+            continue
+        built = _build_personal_message(reminders, today_str, tomorrow_str, slot)
         if not built:
             continue
         notif_title, notif_body = built
-        target_url = f"./?shared={class_key}"
-        for doc_id, tok in token_entries:
-            messages.append(
-                messaging.Message(
-                    token=tok,
-                    notification=messaging.Notification(title=notif_title, body=notif_body),
-                    data={"title": notif_title, "body": notif_body, "url": target_url, "tag": f"teum-{class_key}-{today_str}"},
-                    webpush=messaging.WebpushConfig(
-                        notification=messaging.WebpushNotification(
-                            title=notif_title,
-                            body=notif_body,
-                            icon="./assets/icons/icon-192.png?v=2",
-                        ),
-                        fcm_options=messaging.WebpushFCMOptions(link=target_url),
+        target_url = "./index.html"
+        messages.append(
+            messaging.Message(
+                token=tok,
+                notification=messaging.Notification(title=notif_title, body=notif_body),
+                data={"title": notif_title, "body": notif_body, "url": target_url, "tag": f"teum-personal-{today_str}"},
+                webpush=messaging.WebpushConfig(
+                    notification=messaging.WebpushNotification(
+                        title=notif_title,
+                        body=notif_body,
+                        icon="./assets/icons/icon-192.png?v=2",
                     ),
-                )
+                    fcm_options=messaging.WebpushFCMOptions(link=target_url),
+                ),
             )
-            meta_refs.append((doc_id, class_key))
+        )
+        meta_refs.append(doc.id)
 
     if not messages:
-        print(f"[info] No D-Day/D-1 schedule reminders for {today_str} ({slot}).")
+        print(f"[info] No personal D-Day/D-1 schedule reminders for {today_str} ({slot}).")
         return 0
 
-    print(f"[info] Preparing {len(messages)} push notification(s) across {len(tokens_by_class)} class(es) (dry_run={dry_run}).")
+    print(f"[info] Preparing {len(messages)} personal push notification(s) (dry_run={dry_run}).")
     if dry_run:
         return 0
 
@@ -127,12 +109,12 @@ def main() -> int:
     stale_doc_ids: List[str] = []
     for i in range(0, len(messages), 500):
         batch = messages[i : i + 500]
-        batch_meta = meta_refs[i : i + 500]
+        batch_ids = meta_refs[i : i + 500]
         resp = messaging.send_each(batch)
         sent += resp.success_count
         for idx, r in enumerate(resp.responses):
             if not r.success and isinstance(r.exception, messaging.UnregisteredError):
-                stale_doc_ids.append(batch_meta[idx][0])
+                stale_doc_ids.append(batch_ids[idx])
 
     for doc_id in stale_doc_ids:
         try:
@@ -140,7 +122,7 @@ def main() -> int:
         except Exception:
             pass
 
-    print(f"[ok] Sent {sent}/{len(messages)} notifications; cleaned {len(stale_doc_ids)} unregistered tokens.")
+    print(f"[ok] Sent {sent}/{len(messages)} personal notifications; cleaned {len(stale_doc_ids)} unregistered tokens.")
     return 0
 
 

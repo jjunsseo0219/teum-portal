@@ -113,6 +113,7 @@ rules_version = '2';
 //   - classKey: string (required, matches ^[1-3]-([1-9]|10)$)
 //   - deviceId: string (required, length 1..64)
 //   - enabled: bool (required)
+//   - reminders: list (optional, max 40 items)
 //   - updatedAt: int | float (required, > 0)
 //   - version: int (required, must equal 1)
 //
@@ -488,6 +489,7 @@ service cloud.firestore {
           'classKey',
           'deviceId',
           'enabled',
+          'reminders',
           'updatedAt',
           'version'
         ]) &&
@@ -503,6 +505,7 @@ service cloud.firestore {
         isValidClassKey(data.classKey) &&
         data.deviceId is string && data.deviceId.size() >= 1 && data.deviceId.size() <= 64 &&
         data.enabled is bool &&
+        isValidOptionalList(data, 'reminders', 40) &&
         (data.updatedAt is int || data.updatedAt is float) && data.updatedAt > 0 &&
         data.version is int && data.version == 1;
     }

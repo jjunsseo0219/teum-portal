@@ -481,6 +481,9 @@
     try {
       localStorage.setItem('teum_personal_tasks', JSON.stringify(state.personalTasks));
       notifyLocalChange();
+      if (window.TEUM_SYNC && typeof window.TEUM_SYNC.syncPushReminders === 'function') {
+        window.TEUM_SYNC.syncPushReminders(state.personalTasks, `${state.grade}-${state.classNum}`);
+      }
     } catch (e) {
       console.warn('[Teum] savePersonalTasks failed:', e);
     }
@@ -3441,8 +3444,8 @@
         state.grade = Number(e.target.value);
         saveUserPrefs();
         renderHeader();
-        if (window.TEUM_SYNC && typeof window.TEUM_SYNC.syncPushClassKey === 'function') {
-          window.TEUM_SYNC.syncPushClassKey(`${state.grade}-${state.classNum}`);
+        if (window.TEUM_SYNC && typeof window.TEUM_SYNC.syncPushReminders === 'function') {
+          window.TEUM_SYNC.syncPushReminders(state.personalTasks, `${state.grade}-${state.classNum}`);
         }
       }
     }, [1, 2, 3].map((g) => el('option', { value: g, selected: g === state.grade }, `${g}학년`)));
@@ -3454,8 +3457,8 @@
         state.classNum = Number(e.target.value);
         saveUserPrefs();
         renderHeader();
-        if (window.TEUM_SYNC && typeof window.TEUM_SYNC.syncPushClassKey === 'function') {
-          window.TEUM_SYNC.syncPushClassKey(`${state.grade}-${state.classNum}`);
+        if (window.TEUM_SYNC && typeof window.TEUM_SYNC.syncPushReminders === 'function') {
+          window.TEUM_SYNC.syncPushReminders(state.personalTasks, `${state.grade}-${state.classNum}`);
         }
       }
     }, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((c) => el('option', { value: c, selected: c === state.classNum }, `${c}반`)));
@@ -3522,8 +3525,8 @@
       pushSt.needsPwaInstall
         ? '아이폰·아이패드는 [홈 화면에 추가] 후 앱에서 켤 수 있습니다.'
         : (pushSt.enabled
-            ? `${state.grade}-${state.classNum} 마감 일정 알림 수신 중 (07:30 · 20:00)`
-            : '내일·오늘 마감인 우리 반 공유 일정을 푸시 알림으로 받습니다.')
+            ? '내 일정 마감 알림 수신 중 (07:30 · 20:00)'
+            : '내일·오늘 마감인 내 일정을 푸시 알림으로 받습니다.')
     );
     card.appendChild(
       el('div', { className: 'settings-group' },
@@ -3539,13 +3542,13 @@
               onClick: async () => {
                 if (!pushApi) return;
                 if (opt.id) {
-                  const res = await pushApi.enablePushNotifications(`${state.grade}-${state.classNum}`);
+                  const res = await pushApi.enablePushNotifications(`${state.grade}-${state.classNum}`, state.personalTasks);
                   if (!res || !res.ok) {
                     pushMsgEl.textContent = (res && res.error) || '알림 설정에 실패했습니다.';
                     pushMsgEl.style.color = 'var(--warn-text)';
                     return;
                   }
-                  showUndoToast(`${state.grade}-${state.classNum} 일정 알림을 켰습니다.`);
+                  showUndoToast('내 일정 마감 알림을 켰습니다.');
                 } else {
                   await pushApi.disablePushNotifications();
                   showUndoToast('일정 알림을 껐습니다.');
@@ -4525,6 +4528,9 @@
   }
 
   loadUserPrefs();
+  if (window.TEUM_SYNC && typeof window.TEUM_SYNC.syncPushReminders === 'function') {
+    window.TEUM_SYNC.syncPushReminders(state.personalTasks, `${state.grade}-${state.classNum}`);
+  }
   if (!isAdminPreview && window.TEUM_SYNC) {
     window.TEUM_SYNC.init({
       getSnapshot: collectSyncSnapshot,
