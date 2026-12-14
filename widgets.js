@@ -96,7 +96,7 @@
       defaultProps: { pomodoroMin: 25 }
     },
     study_links: {
-      label: '입시 · 학습 추천 사이트',
+      label: '사이트 바로가기',
       icon: '진학',
       description: '어디가 · 평가원 · EBSi 등 카테고리별 바로가기',
       defaultSource: 'study_links',
@@ -511,10 +511,13 @@
           }
         } else if (blk.type === 'paragraph') {
           if (blk.heading || blk.body) {
+            const trimmedBody = String(blk.body || '').trim();
+            const isTruncated = Boolean(trimmedBody && (trimmedBody.endsWith('…') || trimmedBody.endsWith('...')));
             wrap.appendChild(
               el('div', { className: 'article-sec' },
                 blk.heading ? el('h4', null, blk.heading) : null,
-                blk.body ? el('p', null, blk.body) : null
+                blk.body ? el('p', null, blk.body) : null,
+                isTruncated ? el('p', { className: 'sched-muted-hint', style: { marginTop: '6px' } }, '※ 일부 내용만 표시됩니다. 전체 내용은 아래 원문에서 확인해 주세요.') : null
               )
             );
           }
@@ -739,7 +742,6 @@
 
       card.appendChild(
         el('div', { className: 'carousel-head' },
-          el('span', { className: 'carousel-label' }, widget.subtitle || '휙휙 넘기는 중요 공지'),
           dotsWrap,
           el('div', { className: 'carousel-arrows' },
             el('button', {
@@ -782,15 +784,14 @@
 
       const header = el('div', { className: 'card-head' },
         el('div', { className: 'card-title-wrap' },
-          el('h2', { className: 'card-title' }, widget.title || '내 일정 & 수행 D-Day'),
-          widget.subtitle ? el('p', { className: 'card-subtitle' }, widget.subtitle) : null
+          el('h2', { className: 'card-title' }, widget.title || '내 일정 & 수행 D-Day')
         ),
         el('div', { className: 'planner-actions' },
           ctx.openScheduleTab ? el('button', {
             type: 'button',
             className: 'planner-mini-btn',
             onClick: () => ctx.openScheduleTab()
-          }, '일정 탭') : (ctx.openAssessmentPicker ? el('button', {
+          }, '일정') : (ctx.openAssessmentPicker ? el('button', {
             type: 'button',
             className: 'planner-mini-btn',
             onClick: () => ctx.openAssessmentPicker(assessments)
@@ -811,7 +812,7 @@
       if (visibleTasks.length === 0) {
         list.appendChild(
           el('p', { className: 'card-subtitle', style: { margin: '4px 0 0' } },
-            '등록된 일정이 없습니다. [+ 추가]를 누르거나 [일정 탭]에서 달력·할 일·기록을 관리해 보세요.'
+            '등록된 일정이 없습니다. [+ 추가]를 누르거나 [일정]에서 달력·할 일·기록을 관리해 보세요.'
           )
         );
       } else {
@@ -1226,8 +1227,7 @@
       const totalBadge = el('span', { className: 'badge-pill' }, `오늘 ${formatKoDur(totalTodaySec)}`);
       const head = el('div', { className: 'card-head' },
         el('div', { className: 'card-head-title-group' },
-          el('h2', { className: 'card-title' }, widget.title || '오늘의 공부 타이머'),
-          widget.subtitle ? el('p', { className: 'card-subtitle' }, widget.subtitle) : null
+          el('h2', { className: 'card-title' }, widget.title || '오늘의 공부 타이머')
         ),
         el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
           totalBadge,
@@ -1403,11 +1403,11 @@
         }
       }, '편집');
 
+      const linksHeading = (!widget.title || widget.title === '입시 · 학습 추천 사이트') ? '사이트 바로가기' : widget.title;
       card.appendChild(
         el('div', { className: 'card-head' },
           el('div', { className: 'card-head-title-group' },
-            el('h2', { className: 'card-title' }, widget.title || '입시 · 학습 추천 사이트'),
-            widget.subtitle ? el('p', { className: 'card-subtitle' }, widget.subtitle) : null
+            el('h2', { className: 'card-title' }, linksHeading)
           ),
           baseItems.length > 0 ? el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } }, editBtn) : null
         )
@@ -1629,8 +1629,7 @@
                 el('span', { className: 'study-link-cat' }, it.category || '추천'),
                 el('span', { className: 'study-link-arrow', 'aria-hidden': 'true' }, arrowText)
               ),
-              el('strong', { className: 'study-link-title' }, it.title || ''),
-              it.desc ? el('span', { className: 'study-link-desc' }, it.desc) : null
+              el('strong', { className: 'study-link-title' }, it.title || '')
             );
           })
         );

@@ -382,7 +382,7 @@
   },
   "study_links": {
     "type": "static",
-    "label": "입시 · 학습 추천 사이트",
+    "label": "사이트 바로가기",
     "data": [
       {
         "category": "학교·학사",

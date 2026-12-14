@@ -5909,3 +5909,7 @@ html[data-lite="1"] dialog.sheet .sheet-inner.is-full-inner {
   justify-content: flex-end;
   gap: 8px;
 }
+
+.sheet-kicker {
+  display: none;
+}

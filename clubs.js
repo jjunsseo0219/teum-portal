@@ -1136,7 +1136,7 @@
     const searchInput = el('input', {
       type: 'search',
       className: 'search-input',
-      placeholder: '동아리명 · 분야 · 키워드 검색 (예: 서쿱가온, SHB, 밴드)...',
+      placeholder: '동아리 찾기',
       value: exploreState.clubQuery || '',
       onInput: (e) => {
         exploreState.clubQuery = e.target.value;
@@ -1187,7 +1187,7 @@
       countBadge.textContent = `${filtered.length}개`;
       if (filtered.length === 0) {
         const emptyMsg = clubs.length === 0
-          ? '아직 등록된 동아리가 없습니다. 준비된 동아리부터 순차적으로 등록됩니다.'
+          ? '아직 등록된 동아리가 없습니다. 여러분의 동아리를 등록해 보세요!'
           : '조건에 맞는 동아리가 없습니다.';
         grid.replaceChildren(el('div', { className: 'empty-state' }, emptyMsg));
         return;

@@ -1039,7 +1039,7 @@
   }
 
   function ensureScheduleLoaded() {
-    return ensureScriptLoaded('./schedule.js?v=13', () => Boolean(window.TEUM_SCHEDULE)).then((ok) => {
+    return ensureScriptLoaded('./schedule.js?v=14', () => Boolean(window.TEUM_SCHEDULE)).then((ok) => {
       if (ok && window.TEUM_SCHEDULE) {
         if (Array.isArray(state.personalTasks)) {
           state.personalTasks = state.personalTasks.map((t) => window.TEUM_SCHEDULE.normalizeTask(t));
@@ -1056,7 +1056,7 @@
     if (window.TEUM_SYNC && typeof window.TEUM_SYNC.subscribeClubs === 'function') {
       window.TEUM_SYNC.subscribeClubs();
     }
-    return ensureScriptLoaded('./clubs.js?v=4', () => Boolean(window.TEUM_CLUBS));
+    return ensureScriptLoaded('./clubs.js?v=5', () => Boolean(window.TEUM_CLUBS));
   }
 
   function collectStudyLinksPrefs() {
@@ -2405,7 +2405,7 @@
           state.explore.subTab = 'posts';
           renderFeed();
         }
-      }, '소식 · 공지'),
+      }, '소식'),
       el('button', {
         type: 'button',
         role: 'tab',
@@ -2480,7 +2480,7 @@
     }, '+ 글쓰기') : null;
     controls.appendChild(
       el('div', { className: 'archive-head-row' },
-        el('h2', { className: 'section-heading' }, '소식 · 아카이브'),
+        el('h2', { className: 'section-heading' }, '소식'),
         el('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '8px' } }, writeBtn, countBadge)
       )
     );
@@ -2819,7 +2819,7 @@
     const funnelBox = el('section', { className: 'funnel-box' });
     funnelBox.appendChild(
       el('div', { className: 'archive-head-row' },
-        el('h2', { className: 'section-heading' }, '숲 · 투명 기록실'),
+        el('h2', { className: 'section-heading' }, '숲'),
         el('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
           canEditPortal() ? el('button', {
             type: 'button',
@@ -2837,7 +2837,7 @@
     const searchInput = el('input', {
       type: 'search',
       className: 'search-input',
-      placeholder: '키워드 검색 (예: 틈, 수능, 지산실, 잔반)...',
+      placeholder: '숲 찾기',
       value: state.forest.query,
       onInput: (e) => {
         state.forest.query = e.target.value;
@@ -3176,10 +3176,11 @@
     const card = el('section', { className: 'widget-card sync-card' },
       el('div', { className: 'card-head' },
         el('div', { className: 'card-title-wrap' },
-          el('h2', { className: 'card-title' }, '기기 동기화'),
-          el('p', { className: 'card-subtitle' }, '로그인 없이 동기화 코드로 폰·태블릿·PC 설정과 일정을 맞춥니다')
+          el('h2', { className: 'card-title' }, '기기 동기화')
         ),
-        el('span', { className: `badge-pill ${badgeInfo.cls}`.trim() }, badgeInfo.text)
+        status.state !== 'connected' || !status.cloudConfigured
+          ? el('span', { className: `badge-pill ${badgeInfo.cls}`.trim() }, badgeInfo.text)
+          : null
       )
     );
 
@@ -3399,8 +3400,7 @@
     card.appendChild(
       el('div', { className: 'card-head' },
         el('div', { className: 'card-title-wrap' },
-          el('h2', { className: 'card-title' }, `보관한 블로그 글 (${savedPosts.length})`),
-          el('p', { className: 'card-subtitle' }, '탐색 탭에서 [보관]을 누른 공지와 글이 모입니다')
+          el('h2', { className: 'card-title' }, `보관한 글 (${savedPosts.length})`)
         )
       )
     );
@@ -3434,8 +3434,7 @@
     card.appendChild(
       el('div', { className: 'card-head' },
         el('div', { className: 'card-title-wrap' },
-          el('h2', { className: 'card-title' }, '내 설정 & 환경'),
-          el('p', { className: 'card-subtitle' }, '변경 즉시 홈 피드에 반영됩니다')
+          el('h2', { className: 'card-title' }, '설정')
         )
       )
     );
@@ -3760,20 +3759,21 @@
 
       function renderSheetContent() {
         const customCount = Object.keys(state.customTimetable || {}).length;
-        const hintBar = el('div', { className: 'tt-hint-bar' },
-          el('span', { className: 'tt-hint-text' }, '칸을 눌러 내 선택과목으로 직접 바꿀 수 있습니다. (동기화 코드 연동)'),
-          customCount > 0 ? el('button', {
-            type: 'button',
-            className: 'planner-mini-btn',
-            onClick: () => {
-              state.customTimetable = {};
-              editingCell = null;
-              saveCustomTimetable();
-              renderSheetContent();
-              renderFeed();
-            }
-          }, '전체 초기화') : null
-        );
+        const hintBar = customCount > 0
+          ? el('div', { className: 'tt-hint-bar' },
+              el('button', {
+                type: 'button',
+                className: 'planner-mini-btn',
+                onClick: () => {
+                  state.customTimetable = {};
+                  editingCell = null;
+                  saveCustomTimetable();
+                  renderSheetContent();
+                  renderFeed();
+                }
+              }, '전체 초기화')
+            )
+          : null;
 
         let editorBar = null;
         if (editingCell) {

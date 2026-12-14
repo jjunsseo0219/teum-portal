@@ -766,9 +766,9 @@
     const quickInput = el('input', {
       type: 'text',
       className: 'planner-input sched-quick-input',
-      placeholder: '할 일 빠르게 적고 엔터... (예: 국어 독서감상문)',
+      placeholder: '일정 추가',
       maxLength: 80,
-      'aria-label': '할 일 빠른 입력'
+      'aria-label': '일정 추가'
     });
     const quickBar = el('form', {
       className: 'sched-quick-bar',
@@ -1346,7 +1346,7 @@
 
     const legend = el('div', { className: 'sched-cal-legend' },
       el('span', { className: 'sched-legend-item' }, el('i', { className: 'sched-dot is-neis' }), '학교 학사일정(NEIS)'),
-      el('span', { className: 'sched-legend-item' }, el('i', { className: 'sched-dot is-task' }), '내 일정 · 수행')
+      el('span', { className: 'sched-legend-item' }, el('i', { className: 'sched-dot is-task' }), '내 일정')
     );
 
     const DOW = ['일', '월', '화', '수', '목', '금', '토'];

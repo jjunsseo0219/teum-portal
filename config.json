@@ -10,7 +10,7 @@
         "type": "planner",
         "enabled": true,
         "title": "내 일정 & 수행 D-Day",
-        "subtitle": "직접 추가 · 공지/수행 1초 담기",
+        "subtitle": "",
         "sourceKey": "assessments",
         "accent": "",
         "props": {
@@ -26,7 +26,7 @@
         "type": "study_timer",
         "enabled": true,
         "title": "오늘의 공부 타이머",
-        "subtitle": "과목별 집중 측정 · 25분 뽀모도로",
+        "subtitle": "",
         "sourceKey": "",
         "accent": "",
         "props": {
@@ -41,15 +41,15 @@
         "id": "home-study-links",
         "type": "study_links",
         "enabled": true,
-        "title": "입시 · 학습 추천 사이트",
-        "subtitle": "수능 · 대입 · 인강 바로가기",
+        "title": "사이트 바로가기",
+        "subtitle": "",
         "sourceKey": "study_links",
         "accent": "",
         "props": {
           "maxItems": 12
         },
         "sheet": {
-          "title": "입시 · 학습 추천 사이트",
+          "title": "사이트 바로가기",
           "body": "관리자 스튜디오의 [고급 연결 (API)] → study_links에서 링크를 추가하거나 수정할 수 있습니다."
         }
       },
@@ -58,7 +58,7 @@
         "type": "carousel",
         "enabled": true,
         "title": "중요 공지",
-        "subtitle": "가로 스와이프 고정 공지",
+        "subtitle": "",
         "sourceKey": "archive_posts",
         "accent": "",
         "props": {
