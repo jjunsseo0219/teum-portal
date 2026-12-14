@@ -839,6 +839,62 @@
     notifyLocalChange();
   }
 
+  function getLiteMode() {
+    try {
+      return localStorage.getItem('teum_lite_mode') === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function applyLiteMode(enabled) {
+    const on = Boolean(enabled);
+    try {
+      if (on) localStorage.setItem('teum_lite_mode', '1');
+      else localStorage.removeItem('teum_lite_mode');
+    } catch (e) {}
+    if (on) document.documentElement.dataset.lite = '1';
+    else delete document.documentElement.dataset.lite;
+  }
+
+  const pendingScripts = new Map();
+
+  function ensureScriptLoaded(src, checkReady) {
+    if (checkReady()) return Promise.resolve(true);
+    if (pendingScripts.has(src)) return pendingScripts.get(src);
+    const p = new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve(Boolean(checkReady()));
+      s.onerror = () => {
+        pendingScripts.delete(src);
+        resolve(false);
+      };
+      document.body.appendChild(s);
+    });
+    pendingScripts.set(src, p);
+    return p;
+  }
+
+  function ensureScheduleLoaded() {
+    return ensureScriptLoaded('./schedule.js?v=10', () => Boolean(window.TEUM_SCHEDULE)).then((ok) => {
+      if (ok && window.TEUM_SCHEDULE) {
+        if (Array.isArray(state.personalTasks)) {
+          state.personalTasks = state.personalTasks.map((t) => window.TEUM_SCHEDULE.normalizeTask(t));
+        }
+        if (Array.isArray(state.studyLogs)) {
+          state.studyLogs = state.studyLogs.map((l) => window.TEUM_SCHEDULE.normalizeLog(l));
+        }
+      }
+      return ok;
+    });
+  }
+
+  function ensureClubsLoaded() {
+    return ensureScriptLoaded('./clubs.js?v=4', () => Boolean(window.TEUM_CLUBS));
+  }
+
   function collectStudyLinksPrefs() {
     const out = {};
     try {
@@ -988,10 +1044,17 @@
     return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
   }
 
+  function syncBodySheetState() {
+    const halfOpen = Boolean(halfSheet.open && !halfSheet.hasAttribute('data-closing'));
+    const fullOpen = Boolean(fullSheet.open && !fullSheet.hasAttribute('data-closing'));
+    document.body.classList.toggle('is-sheet-open', halfOpen || fullOpen);
+  }
+
   async function closeTopLayer(dialog) {
     if (!dialog.open) return;
     if (!supportsTopLayerExit()) {
       dialog.setAttribute('data-closing', '');
+      syncBodySheetState();
       const animations = dialog.getAnimations ? dialog.getAnimations({ subtree: true }) : [];
       if (animations.length > 0) {
         await Promise.race([
@@ -1003,10 +1066,12 @@
       dialog.removeAttribute('data-closing');
     }
     dialog.close();
+    syncBodySheetState();
   }
 
   function wireSheetDialog(dialog, closeBtn) {
     closeBtn.addEventListener('click', () => closeTopLayer(dialog));
+    dialog.addEventListener('close', syncBodySheetState);
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault();
       closeTopLayer(dialog);
@@ -1052,6 +1117,7 @@
       if (dialog.open && !dialog.matches(':modal')) dialog.close();
       if (!dialog.open) dialog.showModal();
     }
+    syncBodySheetState();
   }
 
   function openHalfSheet(kicker, title, bodyNode) {
@@ -2199,8 +2265,15 @@
     );
     container.appendChild(segBar);
 
-    if (curSub === 'clubs' && window.TEUM_CLUBS) {
-      window.TEUM_CLUBS.renderClubsView(container, getClubsCtx());
+    if (curSub === 'clubs') {
+      if (window.TEUM_CLUBS) {
+        window.TEUM_CLUBS.renderClubsView(container, getClubsCtx());
+      } else {
+        container.appendChild(el('div', { className: 'empty-state' }, '불러오는 중…'));
+        ensureClubsLoaded().then((ok) => {
+          if (ok && state.tab === 'explore' && state.explore.subTab === 'clubs') renderFeed();
+        });
+      }
       return;
     }
     if (curSub === 'forest') {
@@ -3255,6 +3328,28 @@
       )
     );
 
+    const isLite = getLiteMode();
+    card.appendChild(
+      el('div', { className: 'settings-group' },
+        el('span', { className: 'settings-label' }, '경량 모드'),
+        el('div', { className: 'segmented', role: 'group', 'aria-label': '경량 모드' },
+          [
+            { id: false, label: '끄기' },
+            { id: true, label: '켜기' }
+          ].map((opt) =>
+            el('button', {
+              type: 'button',
+              className: `seg-btn ${isLite === opt.id ? 'is-active' : ''}`.trim(),
+              onClick: () => {
+                applyLiteMode(opt.id);
+                renderFeed();
+              }
+            }, opt.label)
+          )
+        )
+      )
+    );
+
     const allergenGrid = el('div', { className: 'allergen-grid' });
     for (const [numStr, name] of Object.entries(ALLERGENS)) {
       const num = Number(numStr);
@@ -3825,7 +3920,13 @@
               openAddTaskSheet,
               openAssessmentPicker,
               openAllTasksSheet,
-              openTaskDetailSheet: (task, defaults) => window.TEUM_SCHEDULE && window.TEUM_SCHEDULE.openTaskDetailSheet(task, defaults, buildScheduleCtx()),
+              openTaskDetailSheet: (task, defaults) => {
+                ensureScheduleLoaded().then((ok) => {
+                  if (ok && window.TEUM_SCHEDULE) {
+                    window.TEUM_SCHEDULE.openTaskDetailSheet(task, defaults, buildScheduleCtx());
+                  }
+                });
+              },
               openScheduleTab: () => switchTab('schedule'),
               studyTimer: state.studyTimer,
               getStudyElapsedMs,
@@ -3917,8 +4018,15 @@
     syncScheduleSubNav();
     if (state.tab === 'explore') {
       renderExploreArchive(container);
-    } else if (state.tab === 'schedule' && window.TEUM_SCHEDULE) {
-      window.TEUM_SCHEDULE.renderScheduleTab(container, buildScheduleCtx());
+    } else if (state.tab === 'schedule') {
+      if (window.TEUM_SCHEDULE) {
+        window.TEUM_SCHEDULE.renderScheduleTab(container, buildScheduleCtx());
+      } else {
+        container.appendChild(el('div', { className: 'empty-state' }, '불러오는 중…'));
+        ensureScheduleLoaded().then((ok) => {
+          if (ok && state.tab === 'schedule') renderFeed();
+        });
+      }
     } else if (state.tab === 'forest') {
       renderForestFunnel(container);
     } else if (state.tab === 'my') {
@@ -3947,7 +4055,13 @@
         openAddTaskSheet,
         openAssessmentPicker,
         openAllTasksSheet,
-        openTaskDetailSheet: (task, defaults) => window.TEUM_SCHEDULE && window.TEUM_SCHEDULE.openTaskDetailSheet(task, defaults, buildScheduleCtx()),
+        openTaskDetailSheet: (task, defaults) => {
+          ensureScheduleLoaded().then((ok) => {
+            if (ok && window.TEUM_SCHEDULE) {
+              window.TEUM_SCHEDULE.openTaskDetailSheet(task, defaults, buildScheduleCtx());
+            }
+          });
+        },
         openScheduleTab: () => switchTab('schedule'),
         studyTimer: state.studyTimer,
         getStudyElapsedMs,
@@ -4198,14 +4312,17 @@
   syncServerStateIfAvailable();
 
   const initialClubParam = new URLSearchParams(window.location.search).get('club');
-  if (initialClubParam && window.TEUM_CLUBS) {
-    const cCtx = getClubsCtx();
-    const mergedClubs = window.TEUM_CLUBS.mergeClubs(cCtx.baseClubs, cCtx.clubOverrides);
-    const matchedClub = mergedClubs.find((c) => c.id === initialClubParam);
-    if (matchedClub) {
-      state.explore.subTab = 'clubs';
-      switchTab('explore');
-      window.TEUM_CLUBS.openClubDetailDrawer(matchedClub, cCtx);
-    }
+  if (initialClubParam) {
+    ensureClubsLoaded().then((ok) => {
+      if (!ok || !window.TEUM_CLUBS) return;
+      const cCtx = getClubsCtx();
+      const mergedClubs = window.TEUM_CLUBS.mergeClubs(cCtx.baseClubs, cCtx.clubOverrides);
+      const matchedClub = mergedClubs.find((c) => c.id === initialClubParam);
+      if (matchedClub) {
+        state.explore.subTab = 'clubs';
+        switchTab('explore');
+        window.TEUM_CLUBS.openClubDetailDrawer(matchedClub, cCtx);
+      }
+    });
   }
 })();
