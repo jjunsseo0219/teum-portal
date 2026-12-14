@@ -13,8 +13,10 @@
   const PUSH_DEBOUNCE_MS = 450;
   const FILES_COLLECTION = 'teum_files';
   const CLASS_SCHEDULES_COLLECTION = 'teum_class_schedules';
+  const AUDIT_LOGS_COLLECTION = 'teum_audit_logs';
   const CLASS_KEY_RE = /^[1-3]-([1-9]|10)$/;
   const CLASS_ITEM_ID_RE = /^[a-zA-Z0-9_-]{4,64}$/;
+  const AUDIT_ACTIONS = new Set(['share_create', 'share_delete', 'ban_device', 'unban_device', 'admin_post', 'admin_delete']);
   const MAX_FILE_BYTES = 4 * 1024 * 1024;
   const CHUNK_B64_SIZE = 720000;
   const MAX_CHUNKS = 8;
@@ -91,6 +93,9 @@
   let subscribingClassKey = '';
   let classScheduleCallback = null;
   let sharedClassItems = [];
+  let unsubscribeAuditLogs = null;
+  let auditLogCallback = null;
+  let auditLogItems = [];
   let channel = null;
   let firebaseApp = null;
   let firestoreCtx = null;
@@ -426,10 +431,17 @@
     const { db, fs } = await ensureFirestore();
     const docRef = fs.doc(db, CLASS_SCHEDULES_COLLECTION, classKey, 'items', itemId);
     await fs.setDoc(docRef, payload);
+    logAuditEvent({
+      action: 'share_create',
+      classKey,
+      targetTitle: title,
+      actor: `기기 #${String(deviceId).slice(0, 4)}`,
+      deviceId: String(deviceId)
+    });
     return payload;
   }
 
-  async function deleteClassScheduleItem(classKey, itemId) {
+  async function deleteClassScheduleItem(classKey, itemId, targetTitle) {
     if (!isCloudConfigured()) throw new Error('클라우드 동기화 설정이 없습니다.');
     if (!isValidClassKey(classKey) || !CLASS_ITEM_ID_RE.test(String(itemId || ''))) {
       throw new Error('삭제할 수 없는 항목입니다.');
@@ -437,6 +449,100 @@
     const { db, fs } = await ensureFirestore();
     const docRef = fs.doc(db, CLASS_SCHEDULES_COLLECTION, classKey, 'items', itemId);
     await fs.deleteDoc(docRef);
+    const dev = deviceId || loadDeviceId();
+    logAuditEvent({
+      action: 'share_delete',
+      classKey,
+      targetTitle: String(targetTitle || itemId).slice(0, 120),
+      actor: adminActive ? '관리자' : `기기 #${String(dev).slice(0, 4)}`,
+      deviceId: String(dev)
+    });
+  }
+
+  async function logAuditEvent(opts) {
+    if (!isCloudConfigured()) return;
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const action = String(o.action || '').trim();
+    if (!AUDIT_ACTIONS.has(action)) return;
+    const classKey = isValidClassKey(o.classKey) ? o.classKey : '';
+    const logId = `log-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    const payload = {
+      id: logId,
+      action,
+      classKey,
+      targetTitle: String(o.targetTitle || '').trim().slice(0, 120),
+      actor: (String(o.actor || '').trim() || '시스템').slice(0, 64),
+      deviceId: String(o.deviceId || '').trim().slice(0, 64),
+      createdAt: Date.now(),
+      version: 1
+    };
+    try {
+      const { db, fs } = await ensureFirestore();
+      await fs.setDoc(fs.doc(db, AUDIT_LOGS_COLLECTION, logId), payload);
+    } catch (e) {
+      console.warn('[Teum Sync] logAuditEvent failed:', e);
+    }
+  }
+
+  async function subscribeAuditLogs(onUpdate) {
+    auditLogCallback = typeof onUpdate === 'function' ? onUpdate : null;
+    if (!isCloudConfigured()) return () => {};
+    if (unsubscribeAuditLogs) return unsubscribeAuditLogs;
+    try {
+      const { db, fs } = await ensureFirestore();
+      const q = fs.query(
+        fs.collection(db, AUDIT_LOGS_COLLECTION),
+        fs.orderBy('createdAt', 'desc'),
+        fs.limit(100)
+      );
+      unsubscribeAuditLogs = fs.onSnapshot(
+        q,
+        (snap) => {
+          const rows = [];
+          snap.forEach((docSnap) => {
+            const d = docSnap.data();
+            if (d && typeof d === 'object') rows.push(d);
+          });
+          auditLogItems = rows;
+          if (typeof auditLogCallback === 'function') {
+            try { auditLogCallback(auditLogItems); } catch (e) {}
+          }
+        },
+        (err) => {
+          console.warn('[Teum Sync] audit logs snapshot error:', err);
+        }
+      );
+      return unsubscribeAuditLogs;
+    } catch (e) {
+      console.warn('[Teum Sync] subscribeAuditLogs failed:', e);
+      return () => {};
+    }
+  }
+
+  async function fetchAllClassSchedules() {
+    if (!isCloudConfigured()) return [];
+    const { db, fs } = await ensureFirestore();
+    const keys = [];
+    for (let g = 1; g <= 3; g++) {
+      for (let c = 1; c <= 10; c++) keys.push(`${g}-${c}`);
+    }
+    const results = await Promise.all(
+      keys.map(async (k) => {
+        try {
+          const q = fs.query(fs.collection(db, CLASS_SCHEDULES_COLLECTION, k, 'items'), fs.limit(100));
+          const snap = await fs.getDocs(q);
+          const list = [];
+          snap.forEach((docSnap) => {
+            const d = docSnap.data();
+            if (d && typeof d === 'object') list.push({ ...d, classKey: k });
+          });
+          return list;
+        } catch (e) {
+          return [];
+        }
+      })
+    );
+    return results.flat().sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
   }
 
   function getClassScheduleShareUrl(classKey) {
@@ -733,13 +839,21 @@
     if (!id) return { ok: false, error: '기기 ID가 없습니다.' };
     const prev = Array.isArray(publicOverrides.bannedDeviceIds) ? publicOverrides.bannedDeviceIds : [];
     if (prev.includes(id)) return { ok: true, data: publicOverrides };
-    return savePublicOverrides({ bannedDeviceIds: [...prev, id].slice(-300) });
+    const res = await savePublicOverrides({ bannedDeviceIds: [...prev, id].slice(-300) });
+    if (res && res.ok) {
+      logAuditEvent({ action: 'ban_device', targetTitle: `기기 #${id.slice(0, 4)}`, actor: '관리자', deviceId: id });
+    }
+    return res;
   }
 
   async function unbanDeviceId(targetDeviceId) {
     const id = String(targetDeviceId || '').trim();
     const prev = Array.isArray(publicOverrides.bannedDeviceIds) ? publicOverrides.bannedDeviceIds : [];
-    return savePublicOverrides({ bannedDeviceIds: prev.filter((x) => x !== id) });
+    const res = await savePublicOverrides({ bannedDeviceIds: prev.filter((x) => x !== id) });
+    if (res && res.ok) {
+      logAuditEvent({ action: 'unban_device', targetTitle: `기기 #${id.slice(0, 4)}`, actor: '관리자', deviceId: id });
+    }
+    return res;
   }
 
   function getClubShareUrl(clubId) {
@@ -1139,13 +1253,21 @@
     if (!id) return { ok: false, error: '기기 ID가 없습니다.' };
     const prev = Array.isArray(publicOverrides.bannedDeviceIds) ? publicOverrides.bannedDeviceIds : [];
     if (prev.includes(id)) return { ok: true, data: publicOverrides };
-    return savePublicOverrides({ bannedDeviceIds: [...prev, id].slice(-300) });
+    const res = await savePublicOverrides({ bannedDeviceIds: [...prev, id].slice(-300) });
+    if (res && res.ok) {
+      logAuditEvent({ action: 'ban_device', targetTitle: `기기 #${id.slice(0, 4)}`, actor: '관리자', deviceId: id });
+    }
+    return res;
   }
 
   async function unbanDeviceId(targetDeviceId) {
     const id = String(targetDeviceId || '').trim();
     const prev = Array.isArray(publicOverrides.bannedDeviceIds) ? publicOverrides.bannedDeviceIds : [];
-    return savePublicOverrides({ bannedDeviceIds: prev.filter((x) => x !== id) });
+    const res = await savePublicOverrides({ bannedDeviceIds: prev.filter((x) => x !== id) });
+    if (res && res.ok) {
+      logAuditEvent({ action: 'unban_device', targetTitle: `기기 #${id.slice(0, 4)}`, actor: '관리자', deviceId: id });
+    }
+    return res;
   }
 
   function safeApplyRemote(payload, remoteTs) {
@@ -1502,6 +1624,9 @@
     publishClassScheduleItem,
     deleteClassScheduleItem,
     getClassScheduleShareUrl,
+    subscribeAuditLogs,
+    fetchAllClassSchedules,
+    logAuditEvent,
     isDeviceBanned,
     banDeviceId,
     unbanDeviceId,

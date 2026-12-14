@@ -94,6 +94,18 @@ rules_version = '2';
 //   - createdAt: number (required, > 0)
 //   - version: int (required, must equal 1)
 //
+// Collection: teum_audit_logs
+// Document ID: {logId} (matches ^[a-zA-Z0-9_-]{4,64}$)
+// Append-only transparency audit log; publicly readable via get or bounded list, immutable on update/delete:
+//   - id: string (required, must equal logId)
+//   - action: string (required, one of ['share_create', 'share_delete', 'ban_device', 'unban_device', 'admin_post', 'admin_delete'])
+//   - classKey: string (required, '' or ^[1-3]-([1-9]|10)$)
+//   - targetTitle: string (required, length 0..120)
+//   - actor: string (required, length 1..64)
+//   - deviceId: string (required, length 0..64)
+//   - createdAt: number (required, > 0)
+//   - version: int (required, must equal 1)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -162,6 +174,10 @@ service cloud.firestore {
 
     function isValidClassScheduleItemId(itemId) {
       return itemId is string && itemId.matches('^[a-zA-Z0-9_-]{4,64}$');
+    }
+
+    function isValidLogId(logId) {
+      return logId is string && logId.matches('^[a-zA-Z0-9_-]{4,64}$');
     }
 
     function isAllowedFileMime(mime) {
@@ -418,6 +434,44 @@ service cloud.firestore {
         data.version is int && data.version == 1;
     }
 
+    function isValidAuditLogDoc(data, logId) {
+      return hasOnlyAllowedFields(data, [
+          'id',
+          'action',
+          'classKey',
+          'targetTitle',
+          'actor',
+          'deviceId',
+          'createdAt',
+          'version'
+        ]) &&
+        hasRequiredFields(data, [
+          'id',
+          'action',
+          'classKey',
+          'targetTitle',
+          'actor',
+          'deviceId',
+          'createdAt',
+          'version'
+        ]) &&
+        data.id is string && data.id == logId &&
+        data.action is string && data.action in [
+          'share_create',
+          'share_delete',
+          'ban_device',
+          'unban_device',
+          'admin_post',
+          'admin_delete'
+        ] &&
+        data.classKey is string && (data.classKey == '' || isValidClassKey(data.classKey)) &&
+        data.targetTitle is string && data.targetTitle.size() <= 120 &&
+        data.actor is string && data.actor.size() >= 1 && data.actor.size() <= 64 &&
+        data.deviceId is string && data.deviceId.size() <= 64 &&
+        data.createdAt is number && data.createdAt > 0 &&
+        data.version is int && data.version == 1;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -509,6 +563,19 @@ service cloud.firestore {
 
       // Zero-login students can remove their own mistakes (UI restricts delete button by deviceId/admin)
       allow delete: if isValidClassKey(classKey);
+    }
+
+    match /teum_audit_logs/{logId} {
+      // Transparency audit log: direct get for valid IDs, bounded list queries
+      allow get: if isValidLogId(logId);
+      allow list: if request.query.limit <= 100;
+
+      // Append-only creation with strict schema validation
+      allow create: if isValidLogId(logId) &&
+        isValidAuditLogDoc(request.resource.data, logId);
+
+      // Immutable tamper-proof audit log; even admin cannot edit or delete
+      allow update, delete: if false;
     }
 
     // Explicit default deny for all other paths and subcollections

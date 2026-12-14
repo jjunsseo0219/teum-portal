@@ -30,7 +30,15 @@
     config: { siteTitle: '틈.', schoolName: '서전고', accentColor: '#257A54', liveBarText: '', tabs: { home: [], explore: [], forest: [], my: [] } },
     sourcesConfig: {},
     sourcesData: {},
-    meta: {}
+    meta: {},
+    ops: {
+      loaded: false,
+      loading: false,
+      classFilter: 'all',
+      allShared: [],
+      auditLogs: [],
+      publicOverrides: { bannedDeviceIds: [] }
+    }
   };
 
   function deepClone(obj) {
@@ -1588,6 +1596,252 @@
     }
   }
 
+  const AUDIT_ACTION_LABELS = {
+    share_create: '공유 등록',
+    share_delete: '공유 삭제',
+    ban_device: '기기 차단',
+    unban_device: '차단 해제',
+    admin_post: '공지 편집',
+    admin_delete: '공지 삭제'
+  };
+
+  function formatAuditTime(ts) {
+    const d = new Date(Number(ts || 0));
+    if (Number.isNaN(d.getTime())) return '';
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    return `${mm}-${dd} ${hh}:${mi}`;
+  }
+
+  async function refreshOpsSharedSchedules() {
+    if (!window.TEUM_SYNC || typeof window.TEUM_SYNC.fetchAllClassSchedules !== 'function') return;
+    studio.ops.loading = true;
+    if (studio.studioTab === 'ops') renderStudioBody();
+    try {
+      studio.ops.allShared = await window.TEUM_SYNC.fetchAllClassSchedules();
+      studio.ops.loaded = true;
+    } catch (e) {
+      showToast('공유 일정 조회에 실패했습니다.');
+    } finally {
+      studio.ops.loading = false;
+      if (studio.studioTab === 'ops') renderStudioBody();
+    }
+  }
+
+  function renderOpsTab(body) {
+    const syncApi = window.TEUM_SYNC;
+    if (!syncApi) {
+      body.appendChild(el('div', { className: 'editor-card' }, el('p', null, '클라우드 동기화 모듈(sync.js)을 불러오지 못했습니다.')));
+      return;
+    }
+    if (!studio.ops.loaded && !studio.ops.loading) {
+      refreshOpsSharedSchedules();
+    }
+
+    const isAdmin = Boolean(syncApi.isAdminActive && syncApi.isAdminActive());
+    const authCard = el('div', { className: 'editor-card', style: { marginBottom: '14px' } },
+      el('h4', { style: { margin: '0 0 8px' } }, isAdmin ? '관리자 인증됨 (삭제 · 차단 가능)' : '관리자 로그인 (조회 전용 → 조치 권한 활성화)')
+    );
+
+    if (isAdmin) {
+      authCard.appendChild(
+        el('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' } },
+          el('span', { style: { fontSize: '0.85rem', color: 'var(--text-muted)' } }, '투명성 로그는 누구나 열람 가능하며 수정·삭제할 수 없습니다.'),
+          el('button', {
+            type: 'button',
+            className: 'btn btn-sm',
+            onClick: async () => {
+              await syncApi.signOutAdmin();
+              renderStudioBody();
+            }
+          }, '관리자 로그아웃')
+        )
+      );
+    } else {
+      const emailIn = el('input', { type: 'email', placeholder: '관리자 이메일', style: { flex: '1', minWidth: '160px' } });
+      const pwIn = el('input', { type: 'password', placeholder: '비밀번호', style: { flex: '1', minWidth: '140px' } });
+      const loginBtn = el('button', { type: 'submit', className: 'btn btn-primary btn-sm' }, '로그인');
+      const form = el('form', {
+        style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' },
+        onSubmit: async (e) => {
+          e.preventDefault();
+          loginBtn.disabled = true;
+          const res = await syncApi.activateAdmin(emailIn.value, pwIn.value);
+          loginBtn.disabled = false;
+          if (!res || !res.ok) {
+            showToast((res && res.error) || '로그인 실패');
+            return;
+          }
+          showToast('관리자 로그인 완료');
+          renderStudioBody();
+        }
+      }, emailIn, pwIn, loginBtn);
+      authCard.appendChild(form);
+    }
+    body.appendChild(authCard);
+
+    // 1. Immutable Transparency Audit Log
+    const logs = Array.isArray(studio.ops.auditLogs) ? studio.ops.auditLogs : [];
+    const logCard = el('div', { className: 'editor-card', style: { marginBottom: '14px' } },
+      el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' } },
+        el('h4', { style: { margin: 0 } }, `투명성 활동 로그 (${logs.length}건 · 위변조 불가)`),
+        el('span', { className: 'mode-pill is-server' }, '실시간')
+      ),
+      logs.length === 0
+        ? el('p', { style: { margin: 0, color: 'var(--text-muted)', fontSize: '0.85rem' } }, '아직 기록된 활동 로그가 없습니다.')
+        : el('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '260px', overflowY: 'auto' } },
+            logs.map((lg) => {
+              const label = AUDIT_ACTION_LABELS[lg.action] || lg.action || '활동';
+              const meta = [formatAuditTime(lg.createdAt), lg.actor, lg.classKey].filter(Boolean).join(' · ');
+              return el('div', {
+                style: {
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '10px',
+                  padding: '8px 10px',
+                  borderRadius: '10px',
+                  background: 'var(--surface-subtle, rgba(148,163,184,0.1))',
+                  fontSize: '0.84rem'
+                }
+              },
+                el('div', { style: { minWidth: 0, flex: '1' } },
+                  el('div', { style: { fontWeight: 700 } }, `[${label}] ${lg.targetTitle || '-'}`),
+                  el('div', { style: { fontSize: '0.76rem', color: 'var(--text-muted)' } }, meta)
+                )
+              );
+            })
+          )
+    );
+    body.appendChild(logCard);
+
+    // 2. All-classes Shared Schedule Monitor
+    const allItems = Array.isArray(studio.ops.allShared) ? studio.ops.allShared : [];
+    const classesPresent = Array.from(new Set(allItems.map((it) => it.classKey).filter(Boolean))).sort();
+    const classSel = el('select', {
+      onChange: (e) => {
+        studio.ops.classFilter = e.target.value;
+        renderStudioBody();
+      }
+    },
+      el('option', { value: 'all', selected: studio.ops.classFilter === 'all' }, `전체 반 (${allItems.length})`),
+      classesPresent.map((ck) =>
+        el('option', { value: ck, selected: studio.ops.classFilter === ck }, ck)
+      )
+    );
+    const filteredShared = studio.ops.classFilter === 'all'
+      ? allItems
+      : allItems.filter((it) => it.classKey === studio.ops.classFilter);
+
+    const monitorCard = el('div', { className: 'editor-card', style: { marginBottom: '14px' } },
+      el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' } },
+        el('h4', { style: { margin: 0 } }, '전체 반 공유 일정 현황'),
+        el('div', { style: { display: 'flex', gap: '8px', alignItems: 'center' } },
+          classSel,
+          el('button', {
+            type: 'button',
+            className: 'btn btn-sm',
+            disabled: studio.ops.loading,
+            onClick: refreshOpsSharedSchedules
+          }, studio.ops.loading ? '불러오는 중…' : '새로고침')
+        )
+      ),
+      filteredShared.length === 0
+        ? el('p', { style: { margin: 0, color: 'var(--text-muted)', fontSize: '0.85rem' } }, '표시할 공유 일정이 없습니다.')
+        : el('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '280px', overflowY: 'auto' } },
+            filteredShared.map((item) => {
+              const devShort = item.deviceId ? `#${String(item.deviceId).slice(0, 4)}` : '-';
+              return el('div', {
+                style: {
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '10px',
+                  padding: '8px 10px',
+                  borderRadius: '10px',
+                  background: 'var(--surface-subtle, rgba(148,163,184,0.1))',
+                  fontSize: '0.84rem'
+                }
+              },
+                el('div', { style: { minWidth: 0, flex: '1' } },
+                  el('div', { style: { fontWeight: 700 } }, `[${item.classKey}] ${item.title}`),
+                  el('div', { style: { fontSize: '0.76rem', color: 'var(--text-muted)' } },
+                    [item.subject, item.category, item.dueDate || '날짜 미정', `기기 ${devShort}`].filter(Boolean).join(' · ')
+                  )
+                ),
+                isAdmin
+                  ? el('div', { style: { display: 'flex', gap: '6px', flexShrink: 0 } },
+                      el('button', {
+                        type: 'button',
+                        className: 'btn btn-sm',
+                        onClick: async () => {
+                          await syncApi.deleteClassScheduleItem(item.classKey, item.id, item.title);
+                          showToast('삭제했습니다.');
+                          refreshOpsSharedSchedules();
+                        }
+                      }, '삭제'),
+                      item.deviceId
+                        ? el('button', {
+                            type: 'button',
+                            className: 'btn btn-sm',
+                            onClick: async () => {
+                              if (!window.confirm(`기기 ${devShort}를 차단하고 "${item.title}" 일정을 삭제할까요?`)) return;
+                              await syncApi.banDeviceId(item.deviceId);
+                              await syncApi.deleteClassScheduleItem(item.classKey, item.id, item.title);
+                              showToast('차단 및 삭제 완료');
+                              refreshOpsSharedSchedules();
+                            }
+                          }, '차단')
+                        : null
+                    )
+                  : null
+              );
+            })
+          )
+    );
+    body.appendChild(monitorCard);
+
+    // 3. Banned Devices Management
+    const bannedList = Array.isArray(studio.ops.publicOverrides?.bannedDeviceIds)
+      ? studio.ops.publicOverrides.bannedDeviceIds
+      : [];
+    const banCard = el('div', { className: 'editor-card' },
+      el('h4', { style: { margin: '0 0 10px' } }, `차단된 기기 목록 (${bannedList.length}건)`),
+      bannedList.length === 0
+        ? el('p', { style: { margin: 0, color: 'var(--text-muted)', fontSize: '0.85rem' } }, '차단된 기기가 없습니다.')
+        : el('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
+            bannedList.map((devId) =>
+              el('div', {
+                style: {
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '8px 10px',
+                  borderRadius: '10px',
+                  background: 'var(--surface-subtle, rgba(148,163,184,0.1))',
+                  fontSize: '0.84rem'
+                }
+              },
+                el('span', { title: devId }, `기기 #${String(devId).slice(0, 8)}`),
+                isAdmin
+                  ? el('button', {
+                      type: 'button',
+                      className: 'btn btn-sm',
+                      onClick: async () => {
+                        await syncApi.unbanDeviceId(devId);
+                        showToast('차단을 해제했습니다.');
+                      }
+                    }, '차단 해제')
+                  : null
+              )
+            )
+          )
+    );
+    body.appendChild(banCard);
+  }
+
   function renderStudioBody() {
     const body = document.getElementById('studioBody');
     body.replaceChildren();
@@ -1595,6 +1849,7 @@
     else if (studio.studioTab === 'posts') renderPostsTab(body);
     else if (studio.studioTab === 'forest') renderForestTab(body);
     else if (studio.studioTab === 'theme') renderThemeTab(body);
+    else if (studio.studioTab === 'ops') renderOpsTab(body);
     else renderSourcesTab(body);
   }
 
@@ -1788,6 +2043,23 @@
     }
 
     updateHeaderModeUI();
+    if (window.TEUM_SYNC && typeof window.TEUM_SYNC.init === 'function') {
+      window.TEUM_SYNC.init({
+        onStatusChange: () => {
+          if (studio.studioTab === 'ops') renderStudioBody();
+        },
+        onPublicUpdate: (pub) => {
+          studio.ops.publicOverrides = pub || { bannedDeviceIds: [] };
+          if (studio.studioTab === 'ops') renderStudioBody();
+        }
+      });
+      if (typeof window.TEUM_SYNC.subscribeAuditLogs === 'function') {
+        window.TEUM_SYNC.subscribeAuditLogs((logs) => {
+          studio.ops.auditLogs = Array.isArray(logs) ? logs : [];
+          if (studio.studioTab === 'ops') renderStudioBody();
+        });
+      }
+    }
     renderStudioBody();
     syncPreview();
   }
