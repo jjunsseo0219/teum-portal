@@ -317,6 +317,7 @@
 
   const SHARED_LINK_RE = /(https?:\/\/|www\.|open\.kakao\.com|discord\.gg|t\.me\/|instagram\.com|카톡\s*아이디|오픈채팅|@[a-z0-9_.]{3,})/i;
   const SHARED_PROFANITY_RE = /(씨발|시발|ㅅㅂ|병신|ㅂㅅ|개새끼|새끼|존나|ㅈㄴ|미친놈|미친년|지랄|ㅈㄹ|꺼져|닥쳐|느금|애미|창녀|보지|자지|섹스)/i;
+  const SHARED_SPACED_PROFANITY_RE = /(?:^|\s)(?:씨\s+발|시\s+발|ㅅ\s+ㅂ|병\s+신|ㅂ\s+ㅅ|개\s+새\s*끼|존\s+나|ㅈ\s+ㄴ|미\s+친\s*놈|미\s+친\s*년|지\s+랄|ㅈ\s+ㄹ)(?=\s|$)/i;
 
   function validateSharedScheduleText(title, memo) {
     const combined = `${title || ''}\n${memo || ''}`;
@@ -328,7 +329,7 @@
       .map((tok) => tok.replace(/[0-9!@#$%^&*()_+\-=[\]{};:'"\\|,.<>/?~`·]+/g, ''))
       .filter(Boolean)
       .join(' ');
-    if (SHARED_PROFANITY_RE.test(combined) || SHARED_PROFANITY_RE.test(normalizedTokens)) {
+    if (SHARED_PROFANITY_RE.test(combined) || SHARED_PROFANITY_RE.test(normalizedTokens) || SHARED_SPACED_PROFANITY_RE.test(normalizedTokens)) {
       throw new Error('부적절한 표현이 포함되어 공유할 수 없습니다.');
     }
   }
