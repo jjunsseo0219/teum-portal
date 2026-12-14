@@ -4131,6 +4131,31 @@
     });
   }
 
+  if (window.matchMedia) {
+    const desktopMq = window.matchMedia('(min-width: 1024px)');
+    const handleViewportBreakpointChange = () => {
+      if (halfSheet.open && !halfSheet.hasAttribute('data-closing')) {
+        showSheetForViewport(halfSheet);
+      } else if (fullSheet.open && !fullSheet.hasAttribute('data-closing')) {
+        showSheetForViewport(fullSheet);
+      } else {
+        syncBodySheetState();
+      }
+      if (!isDesktopLayout() && appShellEl) {
+        appShellEl.classList.remove('is-sidebar-collapsed');
+        if (brandTitleBtn) brandTitleBtn.setAttribute('aria-expanded', 'true');
+      }
+      if (state.tab === 'home' || state.inlineDetail) {
+        renderFeed();
+      }
+    };
+    if (typeof desktopMq.addEventListener === 'function') {
+      desktopMq.addEventListener('change', handleViewportBreakpointChange);
+    } else if (typeof desktopMq.addListener === 'function') {
+      desktopMq.addListener(handleViewportBreakpointChange);
+    }
+  }
+
   window.addEventListener('message', (event) => {
     if (!window.location.origin || window.location.origin === 'null' || event.origin !== window.location.origin) return;
     const msg = event.data;
