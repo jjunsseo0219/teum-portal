@@ -3146,6 +3146,50 @@
     window.TEUM_SYNC.renderQrSvg(qrBox, syncUrl);
   }
 
+  function openPortalShareQrSheet() {
+    const shareUrl = `${window.location.origin}${window.location.pathname}`;
+    const qrBox = el('div', { className: 'sync-qr-box' }, 'QR 생성 중...');
+    const msgEl = el('p', { className: 'card-subtitle', style: { margin: 0, textAlign: 'center' } }, '카메라로 스캔하면 틈이 바로 열립니다.');
+
+    const wrap = el('div', { className: 'sync-qr-wrap' },
+      qrBox,
+      el('div', { className: 'sync-code-value', style: { fontSize: '0.82rem', wordBreak: 'break-all' } }, shareUrl),
+      msgEl,
+      el('div', { className: 'backup-row', style: { justifyContent: 'center', width: '100%' } },
+        el('button', {
+          type: 'button',
+          className: 'planner-mini-btn is-primary',
+          onClick: async () => {
+            try {
+              await navigator.clipboard.writeText(shareUrl);
+              msgEl.textContent = '주소를 복사했습니다.';
+            } catch (e) {
+              msgEl.textContent = shareUrl;
+            }
+          }
+        }, '링크 복사'),
+        typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+          ? el('button', {
+              type: 'button',
+              className: 'planner-mini-btn',
+              onClick: async () => {
+                try {
+                  await navigator.share({ title: '틈 (Teum) · 서전고 포털', url: shareUrl });
+                } catch (e) {}
+              }
+            }, '공유')
+          : null
+      )
+    );
+
+    openHalfSheet('틈 공유', 'QR로 공유하기', wrap);
+    if (window.TEUM_SYNC && typeof window.TEUM_SYNC.renderQrSvg === 'function') {
+      window.TEUM_SYNC.renderQrSvg(qrBox, shareUrl);
+    } else {
+      qrBox.textContent = shareUrl;
+    }
+  }
+
   function buildMySyncCard() {
     const syncApi = window.TEUM_SYNC;
     const status = syncApi ? syncApi.getStatus() : {
@@ -3575,6 +3619,34 @@
       el('div', { className: 'settings-group' },
         el('span', { className: 'settings-label' }, '알레르기 주의 설정'),
         allergenGrid
+      )
+    );
+
+    card.appendChild(
+      el('div', { className: 'settings-group' },
+        el('span', { className: 'settings-label' }, '틈 공유'),
+        el('div', { className: 'backup-row', style: { alignItems: 'center' } },
+          el('button', {
+            type: 'button',
+            className: 'planner-mini-btn is-primary',
+            onClick: () => openPortalShareQrSheet()
+          }, 'QR 공유'),
+          el('button', {
+            type: 'button',
+            className: 'planner-mini-btn',
+            onClick: async (e) => {
+              const btn = e.currentTarget;
+              const url = `${window.location.origin}${window.location.pathname}`;
+              try {
+                await navigator.clipboard.writeText(url);
+                btn.textContent = '복사됨';
+                setTimeout(() => { btn.textContent = '링크 복사'; }, 1600);
+              } catch (err) {
+                window.prompt('주소를 복사해 주세요:', url);
+              }
+            }
+          }, '링크 복사')
+        )
       )
     );
 
