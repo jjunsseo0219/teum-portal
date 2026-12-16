@@ -6,11 +6,12 @@
   const SYNC_CODE_KEY = 'teum_sync_code_v1';
   const DEVICE_ID_KEY = 'teum_sync_device_v1';
   const LAST_SYNC_KEY = 'teum_sync_last_at_v1';
+  const DIRTY_SYNC_KEY = 'teum_sync_dirty_v1';
   const ADMIN_HINT_KEY = 'teum_admin_hint_v1';
   const CLUB_HINT_KEY = 'teum_club_auth_hint_v1';
   const CHANNEL_NAME = 'teum-sync-v1';
   const SNAPSHOT_HASH_PREFIX = '#teum-snap=';
-  const PUSH_DEBOUNCE_MS = 60000;
+  const PUSH_DEBOUNCE_MS = 3000;
   const FILES_COLLECTION = 'teum_files';
   const PUSH_STATE_KEY = 'teum_push_state_v1';
   const CLASS_SCHEDULES_COLLECTION = 'teum_class_schedules';
@@ -147,6 +148,21 @@
     } catch (e) {
       console.warn('[Teum Sync] saveLastSyncAt failed:', e);
     }
+  }
+
+  function isLocalDirty() {
+    try {
+      return localStorage.getItem(DIRTY_SYNC_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setLocalDirty(dirty) {
+    try {
+      if (dirty) localStorage.setItem(DIRTY_SYNC_KEY, '1');
+      else localStorage.removeItem(DIRTY_SYNC_KEY);
+    } catch (e) {}
   }
 
   function generateCode() {
@@ -1500,6 +1516,7 @@
     isApplyingRemote = true;
     try {
       callbacks.applySnapshot(payload);
+      setLocalDirty(false);
       if (remoteTs) {
         lastAppliedRemoteAt = Math.max(lastAppliedRemoteAt, Number(remoteTs) || 0);
         saveLastSyncAt(remoteTs);
@@ -1523,7 +1540,7 @@
   }
 
   async function pushToCloud(docRef, fs, payload) {
-    const ts = Date.now();
+    const ts = Math.max(Date.now(), Number(lastSyncedAt || 0) + 1, Number(lastAppliedRemoteAt || 0) + 1);
     setStatus('syncing', '');
     await fs.setDoc(docRef, {
       payload,
@@ -1531,6 +1548,7 @@
       deviceId,
       version: 1
     });
+    setLocalDirty(false);
     saveLastSyncAt(ts);
     setStatus('connected', '');
   }
@@ -1564,10 +1582,13 @@
         } else if (mode === 'create') {
           await pushToCloud(docRef, fs, callbacks.getSnapshot());
         } else {
-          // resume
-          if (remoteAt > lastSyncedAt && data.payload) {
+          // resume: never overwrite newer/unseen remote data with stale local state on page refresh
+          if (remoteAt > lastSyncedAt) {
+            lastAppliedRemoteAt = Math.max(lastAppliedRemoteAt, remoteAt);
+          }
+          if (data.payload && (remoteAt > lastSyncedAt || (!isLocalDirty() && remoteAt && remoteAt !== lastSyncedAt))) {
             safeApplyRemote(data.payload, remoteAt);
-          } else {
+          } else if (isLocalDirty()) {
             await pushToCloud(docRef, fs, callbacks.getSnapshot());
           }
         }
@@ -1635,13 +1656,14 @@
     broadcastLocal(payload);
 
     if (!activeCode) return;
+    setLocalDirty(true);
     if (!isCloudConfigured()) {
       saveLastSyncAt(Date.now());
       emitStatus();
       return;
     }
 
-    if (pushTimer) return;
+    if (pushTimer) window.clearTimeout(pushTimer);
     setStatus('syncing', '');
     pushTimer = window.setTimeout(flushPushNow, PUSH_DEBOUNCE_MS);
   }
