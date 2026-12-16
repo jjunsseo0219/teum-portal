@@ -3456,6 +3456,54 @@
     },
     "archive_posts": [
       {
+        "id": "school-M010501-5908201",
+        "date": "2026-12-16",
+        "dept": "서전고 공지사항",
+        "title": "2026학년도 겨울방학 방과후 신청 안내",
+        "excerpt": "첨부: 2026년도 겨울방학 방과후 수강신청 안내 가정통신문.pdf",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "ocean",
+        "thumbIcon": "공지",
+        "tags": [
+          "#학교공지"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010501/view/5908201",
+        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+        "article": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "heading": "안내",
+              "body": "서전고등학교 공식 홈페이지 [공지사항] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
+            }
+          ],
+          "sections": [],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 공지사항"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-16"
+            },
+            {
+              "label": "첨부파일",
+              "value": "2026년도 겨울방학 방과후 수강신청 안내 가정통신문.pdf"
+            }
+          ],
+          "externalFiles": [
+            {
+              "name": "2026년도 겨울방학 방과후 수강신청 안내 가정통신문.pdf",
+              "size": "178.71KB"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
         "id": "school-M010503-5904973",
         "date": "2026-12-14",
         "dept": "서전고 가정통신문",
@@ -3789,62 +3837,6 @@
             {
               "name": "2027학년도 대학수학능력시험 응시원서 온라인 사전입력 안내.hwp",
               "size": "1.42MB"
-            }
-          ],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010501-5806846",
-        "date": "2026-07-16",
-        "dept": "서전고 공지사항",
-        "title": "2026학년도 학생생활규정 제·개정 확정 공포",
-        "excerpt": "첨부: 2026학년도 학생생활규정 제·개정.pdf 외 2건",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "ocean",
-        "thumbIcon": "공지",
-        "tags": [
-          "#학교공지"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010501/view/5806846",
-        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-        "article": {
-          "blocks": [
-            {
-              "type": "paragraph",
-              "heading": "안내",
-              "body": "서전고등학교 공식 홈페이지 [공지사항] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
-            }
-          ],
-          "sections": [],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 공지사항"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-07-16"
-            },
-            {
-              "label": "첨부파일",
-              "value": "2026학년도 학생생활규정 제·개정.pdf, 2026학년도 학생자치회 임원 선거관리 규정 개정.pdf 외 1건"
-            }
-          ],
-          "externalFiles": [
-            {
-              "name": "2026학년도 학생생활규정 제·개정.pdf",
-              "size": "768.72KB"
-            },
-            {
-              "name": "2026학년도 학생자치회 임원 선거관리 규정 개정.pdf",
-              "size": "64.99KB"
-            },
-            {
-              "name": "2026학년도 학생생활규정 제개정 주요사항 및 신구대조표.pdf",
-              "size": "145.79KB"
             }
           ],
           "attachment": ""
@@ -3907,6 +3899,54 @@
     },
     "school_notices": [
       {
+        "id": "school-M010501-5908201",
+        "date": "2026-12-16",
+        "dept": "서전고 공지사항",
+        "title": "2026학년도 겨울방학 방과후 신청 안내",
+        "excerpt": "첨부: 2026년도 겨울방학 방과후 수강신청 안내 가정통신문.pdf",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "ocean",
+        "thumbIcon": "공지",
+        "tags": [
+          "#학교공지"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010501/view/5908201",
+        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+        "article": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "heading": "안내",
+              "body": "서전고등학교 공식 홈페이지 [공지사항] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
+            }
+          ],
+          "sections": [],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 공지사항"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-16"
+            },
+            {
+              "label": "첨부파일",
+              "value": "2026년도 겨울방학 방과후 수강신청 안내 가정통신문.pdf"
+            }
+          ],
+          "externalFiles": [
+            {
+              "name": "2026년도 겨울방학 방과후 수강신청 안내 가정통신문.pdf",
+              "size": "178.71KB"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
         "id": "school-M010503-5904973",
         "date": "2026-12-14",
         "dept": "서전고 가정통신문",
@@ -4240,62 +4280,6 @@
             {
               "name": "2027학년도 대학수학능력시험 응시원서 온라인 사전입력 안내.hwp",
               "size": "1.42MB"
-            }
-          ],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010501-5806846",
-        "date": "2026-07-16",
-        "dept": "서전고 공지사항",
-        "title": "2026학년도 학생생활규정 제·개정 확정 공포",
-        "excerpt": "첨부: 2026학년도 학생생활규정 제·개정.pdf 외 2건",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "ocean",
-        "thumbIcon": "공지",
-        "tags": [
-          "#학교공지"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010501/view/5806846",
-        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-        "article": {
-          "blocks": [
-            {
-              "type": "paragraph",
-              "heading": "안내",
-              "body": "서전고등학교 공식 홈페이지 [공지사항] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
-            }
-          ],
-          "sections": [],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 공지사항"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-07-16"
-            },
-            {
-              "label": "첨부파일",
-              "value": "2026학년도 학생생활규정 제·개정.pdf, 2026학년도 학생자치회 임원 선거관리 규정 개정.pdf 외 1건"
-            }
-          ],
-          "externalFiles": [
-            {
-              "name": "2026학년도 학생생활규정 제·개정.pdf",
-              "size": "768.72KB"
-            },
-            {
-              "name": "2026학년도 학생자치회 임원 선거관리 규정 개정.pdf",
-              "size": "64.99KB"
-            },
-            {
-              "name": "2026학년도 학생생활규정 제개정 주요사항 및 신구대조표.pdf",
-              "size": "145.79KB"
             }
           ],
           "attachment": ""
@@ -4424,6 +4408,20 @@
     "clubs": [],
     "forest_all": [
       {
+        "id": "notice-school-M010501-5908201",
+        "type": "notice",
+        "date": "2026-12-16",
+        "term": "10대 (2026)",
+        "dept": "서전고 공지사항",
+        "title": "2026학년도 겨울방학 방과후 신청 안내",
+        "tags": [
+          "#학교공지"
+        ],
+        "detail": "첨부: 2026년도 겨울방학 방과후 수강신청 안내 가정통신문.pdf",
+        "linkedPostId": "school-M010501-5908201",
+        "attachment": ""
+      },
+      {
         "id": "notice-school-M010503-5904973",
         "type": "notice",
         "date": "2026-12-14",
@@ -4519,20 +4517,6 @@
         ],
         "detail": "첨부: 2027학년도 대학수학능력시험 대리접수 방법 안내.hwp 외 2건",
         "linkedPostId": "school-M010501-5816105",
-        "attachment": ""
-      },
-      {
-        "id": "notice-school-M010501-5806846",
-        "type": "notice",
-        "date": "2026-07-16",
-        "term": "10대 (2026)",
-        "dept": "서전고 공지사항",
-        "title": "2026학년도 학생생활규정 제·개정 확정 공포",
-        "tags": [
-          "#학교공지"
-        ],
-        "detail": "첨부: 2026학년도 학생생활규정 제·개정.pdf 외 2건",
-        "linkedPostId": "school-M010501-5806846",
         "attachment": ""
       },
       {
@@ -5015,7 +4999,7 @@
     }
   },
   "_meta": {
-    "bakedAt": "2026-12-16 08:41:32 KST",
+    "bakedAt": "2026-12-16 18:27:44 KST",
     "archiveFiles": [
       "data/archive_2025.json",
       "data/archive_2026.json"
@@ -5026,21 +5010,21 @@
         "label": "NEIS 서전고 급식",
         "status": "live",
         "reason": "2026-12-16 외 12일치 NEIS 조·중·석식 연동",
-        "durationMs": 1389.3
+        "durationMs": 1520.7
       },
       "neis_schedule": {
         "type": "neis_schedule",
         "label": "NEIS 학사일정",
         "status": "live",
         "reason": "202612~202701 학사일정 8건 연동",
-        "durationMs": 3155.5
+        "durationMs": 3318.3
       },
       "timetable": {
         "type": "neis_timetable",
         "label": "NEIS 서전고 주간 시간표",
         "status": "live",
         "reason": "20261214~20261218 NEIS 시간표 30개 반 연동 · 컴시간 대조 115건 보정",
-        "durationMs": 1763.3
+        "durationMs": 1688.9
       },
       "archive_posts": {
         "type": "notion_db",
@@ -5075,7 +5059,7 @@
         "label": "서전고 홈페이지 공지·가정통신문",
         "status": "live",
         "reason": "서전고 홈페이지 9건 제목·첨부·원문 링크 연동",
-        "durationMs": 16451.5
+        "durationMs": 20015.5
       },
       "study_links": {
         "type": "static",
