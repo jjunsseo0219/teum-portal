@@ -774,7 +774,7 @@
     planner(widget, data, ctx) {
       const card = createCardShell(widget);
       const assessments = Array.isArray(data) ? data : [];
-      const tasks = Array.isArray(ctx.personalTasks) ? [...ctx.personalTasks] : [];
+      const tasks = Array.isArray(ctx.personalTasks) ? ctx.personalTasks.filter((t) => t && !t.archived) : [];
 
       tasks.sort((a, b) => {
         if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;

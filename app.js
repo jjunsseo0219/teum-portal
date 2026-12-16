@@ -2160,7 +2160,7 @@
   function openAllTasksSheet() {
     const wrap = el('div', { className: 'planner-list' });
     function renderAll() {
-      const sorted = [...state.personalTasks].sort((a, b) => {
+      const sorted = state.personalTasks.filter((t) => t && !t.archived).sort((a, b) => {
         if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
         return String(a.dueDate || '9999').localeCompare(String(b.dueDate || '9999'));
       });
