@@ -145,33 +145,38 @@
     "neis_meal": {
       "officeCode": "M10",
       "schoolCode": "8000376",
-      "date": "2026-12-16",
+      "date": "2026-12-17",
       "mealType": "중식",
-      "calories": "742.4 Kcal",
+      "calories": "923.7 Kcal",
       "dishes": [
         {
-          "name": "참치비빔밥",
+          "name": "혼합잡곡밥",
+          "allergens": [
+            5
+          ]
+        },
+        {
+          "name": "우렁된장찌개",
+          "allergens": [
+            5,
+            6
+          ]
+        },
+        {
+          "name": "매콤돼지갈비떡찜",
           "allergens": [
             5,
             6,
+            10,
             13
           ]
         },
         {
-          "name": "알볼로피자",
-          "allergens": [
-            2,
-            5,
-            6,
-            18
-          ]
-        },
-        {
-          "name": "달걀파국",
+          "name": "옥수수계란찜",
           "allergens": [
             1,
-            5,
-            6
+            2,
+            13
           ]
         },
         {
@@ -181,195 +186,11 @@
           ]
         },
         {
-          "name": "쿨피스(자두)",
+          "name": "딸기",
           "allergens": []
         }
       ],
       "days": {
-        "2026-12-14": {
-          "date": "2026-12-14",
-          "mealType": "중식",
-          "calories": "774.6 Kcal",
-          "dishes": [
-            {
-              "name": "혼합잡곡밥",
-              "allergens": [
-                5
-              ]
-            },
-            {
-              "name": "먹물소금빵",
-              "allergens": [
-                5,
-                6
-              ]
-            },
-            {
-              "name": "삼색수제비국",
-              "allergens": [
-                5,
-                6
-              ]
-            },
-            {
-              "name": "김치제육볶음",
-              "allergens": [
-                5,
-                6,
-                9,
-                10,
-                13
-              ]
-            },
-            {
-              "name": "우엉채꿀강정",
-              "allergens": [
-                5,
-                6,
-                12,
-                13
-              ]
-            },
-            {
-              "name": "총각김치",
-              "allergens": [
-                9
-              ]
-            }
-          ],
-          "meals": {
-            "1": {
-              "code": "1",
-              "mealType": "조식",
-              "calories": "356.0 Kcal",
-              "dishes": [
-                {
-                  "name": "고구마찰빵",
-                  "allergens": [
-                    1,
-                    2,
-                    6,
-                    14
-                  ]
-                },
-                {
-                  "name": "오란다",
-                  "allergens": [
-                    5,
-                    13
-                  ]
-                },
-                {
-                  "name": "사과음료",
-                  "allergens": []
-                }
-              ]
-            },
-            "2": {
-              "code": "2",
-              "mealType": "중식",
-              "calories": "774.6 Kcal",
-              "dishes": [
-                {
-                  "name": "혼합잡곡밥",
-                  "allergens": [
-                    5
-                  ]
-                },
-                {
-                  "name": "먹물소금빵",
-                  "allergens": [
-                    5,
-                    6
-                  ]
-                },
-                {
-                  "name": "삼색수제비국",
-                  "allergens": [
-                    5,
-                    6
-                  ]
-                },
-                {
-                  "name": "김치제육볶음",
-                  "allergens": [
-                    5,
-                    6,
-                    9,
-                    10,
-                    13
-                  ]
-                },
-                {
-                  "name": "우엉채꿀강정",
-                  "allergens": [
-                    5,
-                    6,
-                    12,
-                    13
-                  ]
-                },
-                {
-                  "name": "총각김치",
-                  "allergens": [
-                    9
-                  ]
-                }
-              ]
-            },
-            "3": {
-              "code": "3",
-              "mealType": "석식",
-              "calories": "1643.4 Kcal",
-              "dishes": [
-                {
-                  "name": "혼합잡곡밥",
-                  "allergens": [
-                    5
-                  ]
-                },
-                {
-                  "name": "고추장호박감자국",
-                  "allergens": [
-                    5,
-                    6,
-                    10
-                  ]
-                },
-                {
-                  "name": "바질크림츄볶이",
-                  "allergens": [
-                    1,
-                    5,
-                    6,
-                    13
-                  ]
-                },
-                {
-                  "name": "생선까스+타르S",
-                  "allergens": [
-                    1,
-                    5,
-                    6,
-                    13
-                  ]
-                },
-                {
-                  "name": "깍두기",
-                  "allergens": [
-                    9
-                  ]
-                },
-                {
-                  "name": "청사과주스",
-                  "allergens": [
-                    13
-                  ]
-                }
-              ]
-            }
-          }
-        },
         "2026-12-15": {
           "date": "2026-12-15",
           "mealType": "중식",
@@ -4999,7 +4820,7 @@
     }
   },
   "_meta": {
-    "bakedAt": "2026-12-16 23:46:08 KST",
+    "bakedAt": "2026-12-17 10:43:52 KST",
     "archiveFiles": [
       "data/archive_2025.json",
       "data/archive_2026.json"
@@ -5009,22 +4830,22 @@
         "type": "neis_meal",
         "label": "NEIS 서전고 급식",
         "status": "live",
-        "reason": "2026-12-16 외 12일치 NEIS 조·중·석식 연동",
-        "durationMs": 1908.9
+        "reason": "2026-12-17 외 11일치 NEIS 조·중·석식 연동",
+        "durationMs": 1684.6
       },
       "neis_schedule": {
         "type": "neis_schedule",
         "label": "NEIS 학사일정",
         "status": "live",
         "reason": "202612~202701 학사일정 8건 연동",
-        "durationMs": 4599.7
+        "durationMs": 5293.9
       },
       "timetable": {
         "type": "neis_timetable",
         "label": "NEIS 서전고 주간 시간표",
         "status": "live",
         "reason": "20261214~20261218 NEIS 시간표 30개 반 연동 · 컴시간 대조 115건 보정",
-        "durationMs": 3497.0
+        "durationMs": 2671.1
       },
       "archive_posts": {
         "type": "notion_db",
@@ -5059,7 +4880,7 @@
         "label": "서전고 홈페이지 공지·가정통신문",
         "status": "live",
         "reason": "서전고 홈페이지 9건 제목·첨부·원문 링크 연동",
-        "durationMs": 23804.8
+        "durationMs": 22706.0
       },
       "study_links": {
         "type": "static",
