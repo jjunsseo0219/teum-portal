@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-12-17 19:23:37 KST",
+  "checkedAt": "2026-12-18 09:16:53 KST",
   "school": "서전고등학교",
   "week": "26-12-14 ~ 26-12-19",
-  "comciUpdatedAt": "수정일: 2026-12-17 15:09:07",
+  "comciUpdatedAt": "수정일: 2026-12-18 08:38:46",
   "classesChecked": 30,
-  "mismatchCount": 115,
-  "appliedCount": 115,
+  "mismatchCount": 116,
+  "appliedCount": 116,
   "mismatches": [
     {
       "classKey": "1-1",
@@ -354,6 +354,15 @@
       "day": "금",
       "period": 3,
       "neis": "자율·자치활동",
+      "comciRaw": "한국2",
+      "resolved": "한국사2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-7",
+      "day": "금",
+      "period": 6,
+      "neis": "한국사2",
       "comciRaw": "통사2",
       "resolved": "통합사회2",
       "changedFlag": true
@@ -892,15 +901,6 @@
     {
       "classKey": "3-4",
       "day": "금",
-      "period": 5,
-      "neis": "-",
-      "comciRaw": "창체",
-      "resolved": "창체",
-      "changedFlag": false
-    },
-    {
-      "classKey": "3-5",
-      "day": "수",
       "period": 5,
       "neis": "-",
       "comciRaw": "창체",

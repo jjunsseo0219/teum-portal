@@ -145,9 +145,9 @@
     "neis_meal": {
       "officeCode": "M10",
       "schoolCode": "8000376",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "mealType": "중식",
-      "calories": "923.7 Kcal",
+      "calories": "877.2 Kcal",
       "dishes": [
         {
           "name": "혼합잡곡밥",
@@ -156,237 +156,43 @@
           ]
         },
         {
-          "name": "우렁된장찌개",
+          "name": "감자미역국",
           "allergens": [
             5,
             6
           ]
         },
         {
-          "name": "매콤돼지갈비떡찜",
+          "name": "메밀비빔막국수",
           "allergens": [
+            3,
             5,
             6,
-            10,
             13
           ]
         },
         {
-          "name": "옥수수계란찜",
+          "name": "삼겹살오븐구이",
           "allergens": [
-            1,
-            2,
-            13
+            10
           ]
         },
         {
-          "name": "배추김치",
+          "name": "보쌈김치",
           "allergens": [
             9
           ]
         },
         {
-          "name": "딸기",
-          "allergens": []
+          "name": "상추쌈+두부쌈장",
+          "allergens": [
+            5,
+            6,
+            13
+          ]
         }
       ],
       "days": {
-        "2026-12-15": {
-          "date": "2026-12-15",
-          "mealType": "중식",
-          "calories": "954.2 Kcal",
-          "dishes": [
-            {
-              "name": "혼합잡곡밥",
-              "allergens": [
-                5
-              ]
-            },
-            {
-              "name": "부대찌개",
-              "allergens": [
-                1,
-                2,
-                5,
-                6,
-                9,
-                10,
-                13,
-                15,
-                16
-              ]
-            },
-            {
-              "name": "쑥갓두부무침",
-              "allergens": [
-                5,
-                6
-              ]
-            },
-            {
-              "name": "뿌링클치킨(수제)",
-              "allergens": [
-                1,
-                2,
-                5,
-                6,
-                13,
-                15
-              ]
-            },
-            {
-              "name": "치킨무",
-              "allergens": []
-            },
-            {
-              "name": "레몬음료",
-              "allergens": []
-            }
-          ],
-          "meals": {
-            "1": {
-              "code": "1",
-              "mealType": "조식",
-              "calories": "671.5 Kcal",
-              "dishes": [
-                {
-                  "name": "찹쌀밥",
-                  "allergens": []
-                },
-                {
-                  "name": "맑은콩나물국",
-                  "allergens": [
-                    5
-                  ]
-                },
-                {
-                  "name": "시금치무침",
-                  "allergens": []
-                },
-                {
-                  "name": "매콤쭈꾸미떡볶음",
-                  "allergens": [
-                    5,
-                    6,
-                    13
-                  ]
-                },
-                {
-                  "name": "배추김치",
-                  "allergens": [
-                    9
-                  ]
-                },
-                {
-                  "name": "단감",
-                  "allergens": []
-                }
-              ]
-            },
-            "2": {
-              "code": "2",
-              "mealType": "중식",
-              "calories": "954.2 Kcal",
-              "dishes": [
-                {
-                  "name": "혼합잡곡밥",
-                  "allergens": [
-                    5
-                  ]
-                },
-                {
-                  "name": "부대찌개",
-                  "allergens": [
-                    1,
-                    2,
-                    5,
-                    6,
-                    9,
-                    10,
-                    13,
-                    15,
-                    16
-                  ]
-                },
-                {
-                  "name": "쑥갓두부무침",
-                  "allergens": [
-                    5,
-                    6
-                  ]
-                },
-                {
-                  "name": "뿌링클치킨(수제)",
-                  "allergens": [
-                    1,
-                    2,
-                    5,
-                    6,
-                    13,
-                    15
-                  ]
-                },
-                {
-                  "name": "치킨무",
-                  "allergens": []
-                },
-                {
-                  "name": "레몬음료",
-                  "allergens": []
-                }
-              ]
-            },
-            "3": {
-              "code": "3",
-              "mealType": "석식",
-              "calories": "1127.7 Kcal",
-              "dishes": [
-                {
-                  "name": "혼합잡곡밥",
-                  "allergens": [
-                    5
-                  ]
-                },
-                {
-                  "name": "황태무채국",
-                  "allergens": [
-                    1,
-                    5,
-                    6
-                  ]
-                },
-                {
-                  "name": "돈육목살고추장볶음",
-                  "allergens": [
-                    5,
-                    6,
-                    10,
-                    13
-                  ]
-                },
-                {
-                  "name": "옥수수콘치즈구이",
-                  "allergens": [
-                    1,
-                    2,
-                    5,
-                    13
-                  ]
-                },
-                {
-                  "name": "배추김치",
-                  "allergens": [
-                    9
-                  ]
-                },
-                {
-                  "name": "거봉포도",
-                  "allergens": []
-                }
-              ]
-            }
-          }
-        },
         "2026-12-16": {
           "date": "2026-12-16",
           "mealType": "중식",
@@ -2609,10 +2415,10 @@
         "금": [
           "공통국어2",
           "통합과학2",
-          "통합사회2",
+          "한국사2",
           "과학탐구실험2",
           "공통영어2",
-          "한국사2",
+          "통합사회2",
           "통합사회2"
         ]
       },
@@ -4820,7 +4626,7 @@
     }
   },
   "_meta": {
-    "bakedAt": "2026-12-17 19:21:40 KST",
+    "bakedAt": "2026-12-18 09:14:58 KST",
     "archiveFiles": [
       "data/archive_2025.json",
       "data/archive_2026.json"
@@ -4830,22 +4636,22 @@
         "type": "neis_meal",
         "label": "NEIS 서전고 급식",
         "status": "live",
-        "reason": "2026-12-17 외 11일치 NEIS 조·중·석식 연동",
-        "durationMs": 1373.8
+        "reason": "2026-12-18 외 10일치 NEIS 조·중·석식 연동",
+        "durationMs": 2576.4
       },
       "neis_schedule": {
         "type": "neis_schedule",
         "label": "NEIS 학사일정",
         "status": "live",
         "reason": "202612~202701 학사일정 8건 연동",
-        "durationMs": 3429.9
+        "durationMs": 3253.0
       },
       "timetable": {
         "type": "neis_timetable",
         "label": "NEIS 서전고 주간 시간표",
         "status": "live",
-        "reason": "20261214~20261218 NEIS 시간표 30개 반 연동 · 컴시간 대조 115건 보정",
-        "durationMs": 1963.7
+        "reason": "20261214~20261218 NEIS 시간표 30개 반 연동 · 컴시간 대조 116건 보정",
+        "durationMs": 1811.6
       },
       "archive_posts": {
         "type": "notion_db",
@@ -4880,7 +4686,7 @@
         "label": "서전고 홈페이지 공지·가정통신문",
         "status": "live",
         "reason": "서전고 홈페이지 9건 제목·첨부·원문 링크 연동",
-        "durationMs": 17202.5
+        "durationMs": 17232.2
       },
       "study_links": {
         "type": "static",
