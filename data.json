@@ -3083,6 +3083,54 @@
     },
     "archive_posts": [
       {
+        "id": "school-M010503-5910065",
+        "date": "2026-12-18",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 독감 예방 가정 통신문",
+        "excerpt": "첨부: 1. 독감 가정 통신문.hwpx",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5910065",
+        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+        "article": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "heading": "안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
+            }
+          ],
+          "sections": [],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-18"
+            },
+            {
+              "label": "첨부파일",
+              "value": "1. 독감 가정 통신문.hwpx"
+            }
+          ],
+          "externalFiles": [
+            {
+              "name": "1. 독감 가정 통신문.hwpx",
+              "size": "68.41KB"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
         "id": "school-M010501-5908201",
         "date": "2026-12-16",
         "dept": "서전고 공지사항",
@@ -3264,54 +3312,6 @@
             {
               "name": "2026. 3학년 졸업앨범비 납입 가정통신문.hwp",
               "size": "733.5KB"
-            }
-          ],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010503-5902057",
-        "date": "2026-12-11",
-        "dept": "서전고 가정통신문",
-        "title": "2026. 학생보호인력(배움터 지킴이) 운영 만족도 조사",
-        "excerpt": "첨부: 2026. 학생보호인력(배움터지킴이) 운영 만족도 조사 안내 가정통신문.hwp",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "forest",
-        "thumbIcon": "가정",
-        "tags": [
-          "#가정통신문"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5902057",
-        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-        "article": {
-          "blocks": [
-            {
-              "type": "paragraph",
-              "heading": "안내",
-              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
-            }
-          ],
-          "sections": [],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 가정통신문"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-12-11"
-            },
-            {
-              "label": "첨부파일",
-              "value": "2026. 학생보호인력(배움터지킴이) 운영 만족도 조사 안내 가정통신문.hwp"
-            }
-          ],
-          "externalFiles": [
-            {
-              "name": "2026. 학생보호인력(배움터지킴이) 운영 만족도 조사 안내 가정통신문.hwp",
-              "size": "1.61MB"
             }
           ],
           "attachment": ""
@@ -3526,6 +3526,54 @@
     },
     "school_notices": [
       {
+        "id": "school-M010503-5910065",
+        "date": "2026-12-18",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 독감 예방 가정 통신문",
+        "excerpt": "첨부: 1. 독감 가정 통신문.hwpx",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5910065",
+        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+        "article": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "heading": "안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
+            }
+          ],
+          "sections": [],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-18"
+            },
+            {
+              "label": "첨부파일",
+              "value": "1. 독감 가정 통신문.hwpx"
+            }
+          ],
+          "externalFiles": [
+            {
+              "name": "1. 독감 가정 통신문.hwpx",
+              "size": "68.41KB"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
         "id": "school-M010501-5908201",
         "date": "2026-12-16",
         "dept": "서전고 공지사항",
@@ -3707,54 +3755,6 @@
             {
               "name": "2026. 3학년 졸업앨범비 납입 가정통신문.hwp",
               "size": "733.5KB"
-            }
-          ],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010503-5902057",
-        "date": "2026-12-11",
-        "dept": "서전고 가정통신문",
-        "title": "2026. 학생보호인력(배움터 지킴이) 운영 만족도 조사",
-        "excerpt": "첨부: 2026. 학생보호인력(배움터지킴이) 운영 만족도 조사 안내 가정통신문.hwp",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "forest",
-        "thumbIcon": "가정",
-        "tags": [
-          "#가정통신문"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5902057",
-        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-        "article": {
-          "blocks": [
-            {
-              "type": "paragraph",
-              "heading": "안내",
-              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
-            }
-          ],
-          "sections": [],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 가정통신문"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-12-11"
-            },
-            {
-              "label": "첨부파일",
-              "value": "2026. 학생보호인력(배움터지킴이) 운영 만족도 조사 안내 가정통신문.hwp"
-            }
-          ],
-          "externalFiles": [
-            {
-              "name": "2026. 학생보호인력(배움터지킴이) 운영 만족도 조사 안내 가정통신문.hwp",
-              "size": "1.61MB"
             }
           ],
           "attachment": ""
@@ -4035,6 +4035,20 @@
     "clubs": [],
     "forest_all": [
       {
+        "id": "notice-school-M010503-5910065",
+        "type": "notice",
+        "date": "2026-12-18",
+        "term": "10대 (2026)",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 독감 예방 가정 통신문",
+        "tags": [
+          "#가정통신문"
+        ],
+        "detail": "첨부: 1. 독감 가정 통신문.hwpx",
+        "linkedPostId": "school-M010503-5910065",
+        "attachment": ""
+      },
+      {
         "id": "notice-school-M010501-5908201",
         "type": "notice",
         "date": "2026-12-16",
@@ -4088,20 +4102,6 @@
         ],
         "detail": "첨부: 2026. 3학년 졸업앨범비 납입 가정통신문.hwp",
         "linkedPostId": "school-M010503-5902189",
-        "attachment": ""
-      },
-      {
-        "id": "notice-school-M010503-5902057",
-        "type": "notice",
-        "date": "2026-12-11",
-        "term": "10대 (2026)",
-        "dept": "서전고 가정통신문",
-        "title": "2026. 학생보호인력(배움터 지킴이) 운영 만족도 조사",
-        "tags": [
-          "#가정통신문"
-        ],
-        "detail": "첨부: 2026. 학생보호인력(배움터지킴이) 운영 만족도 조사 안내 가정통신문.hwp",
-        "linkedPostId": "school-M010503-5902057",
         "attachment": ""
       },
       {
@@ -4626,7 +4626,7 @@
     }
   },
   "_meta": {
-    "bakedAt": "2026-12-18 11:17:05 KST",
+    "bakedAt": "2026-12-18 18:58:54 KST",
     "archiveFiles": [
       "data/archive_2025.json",
       "data/archive_2026.json"
@@ -4637,21 +4637,21 @@
         "label": "NEIS 서전고 급식",
         "status": "live",
         "reason": "2026-12-18 외 10일치 NEIS 조·중·석식 연동",
-        "durationMs": 1523.8
+        "durationMs": 1614.3
       },
       "neis_schedule": {
         "type": "neis_schedule",
         "label": "NEIS 학사일정",
         "status": "live",
         "reason": "202612~202701 학사일정 8건 연동",
-        "durationMs": 1778.1
+        "durationMs": 5240.3
       },
       "timetable": {
         "type": "neis_timetable",
         "label": "NEIS 서전고 주간 시간표",
         "status": "live",
         "reason": "20261214~20261218 NEIS 시간표 30개 반 연동 · 컴시간 대조 116건 보정",
-        "durationMs": 1913.7
+        "durationMs": 3564.2
       },
       "archive_posts": {
         "type": "notion_db",
@@ -4686,7 +4686,7 @@
         "label": "서전고 홈페이지 공지·가정통신문",
         "status": "live",
         "reason": "서전고 홈페이지 9건 제목·첨부·원문 링크 연동",
-        "durationMs": 17347.0
+        "durationMs": 45235.8
       },
       "study_links": {
         "type": "static",
