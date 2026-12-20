@@ -236,18 +236,19 @@ html, body {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px 6px;
+  flex-wrap: wrap;
 }
 
 .bento-title {
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
 .bento-meta {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   color: var(--text-muted);
   white-space: nowrap;
@@ -1718,7 +1719,7 @@ dialog.sheet {
 }
 
 dialog.sheet.is-half {
-  max-height: 58dvh;
+  max-height: 76dvh;
 }
 
 dialog.sheet.is-full {
@@ -1762,7 +1763,7 @@ dialog.sheet[open]:where(:not([data-closing])) {
 .sheet-inner {
   padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0));
   overflow-y: auto;
-  max-height: 58dvh;
+  max-height: 76dvh;
 }
 
 .sheet-inner.is-full-inner {
@@ -3424,6 +3425,24 @@ dialog.sheet[open]:where(:not([data-closing])) {
 }
 
 @media (max-width: 520px) {
+  .tds-now-strip {
+    padding: 9px 11px;
+    gap: 6px;
+  }
+
+  .tds-now-text {
+    font-size: 0.82rem;
+  }
+
+  .tds-now-next {
+    font-size: 0.73rem;
+  }
+
+  .planner-row {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
   .tt-period-col {
     width: 38px;
   }

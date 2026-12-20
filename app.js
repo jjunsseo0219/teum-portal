@@ -3913,7 +3913,8 @@
             )
           )
         );
-        const children = [hintBar];
+        const children = [];
+        if (hintBar) children.push(hintBar);
         if (editorBar) children.push(editorBar);
         children.push(el('div', { className: 'tt-table-wrap' }, table));
         rootWrap.replaceChildren(...children);
@@ -4104,7 +4105,11 @@
               })
             )
           : el('p', { className: 'bento-empty' }, '시간표가 없습니다.'),
-        el('div', { className: 'bento-foot' }, '주간 전체 시간표')
+        el('div', { className: 'bento-foot' },
+          (!ttExpanded && periods.length > previewPeriods.length)
+            ? `외 ${periods.length - previewPeriods.length}교시 더보기 · 전체`
+            : '주간 전체 시간표'
+        )
       )
     );
 
