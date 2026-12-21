@@ -2,36 +2,166 @@
   color-scheme: light dark;
   --accent-light: #007AFF;
   --accent-dark: #0A84FF;
-  --accent: light-dark(var(--accent-light), var(--accent-dark));
-  --accent-fg: light-dark(#FFFFFF, #FFFFFF);
-  --accent-weak: light-dark(rgba(0, 122, 255, 0.12), rgba(10, 132, 255, 0.2));
-  --bg: light-dark(#EEF3FA, #050507);
-  --surface: light-dark(rgba(255, 255, 255, 0.72), rgba(28, 28, 32, 0.76));
-  --surface-solid: light-dark(#FFFFFF, #141416);
-  --surface-subtle: light-dark(rgba(242, 245, 250, 0.92), rgba(255, 255, 255, 0.07));
-  --text: light-dark(#111827, #F5F5F7);
-  --text-muted: light-dark(#64748B, #8E8E93);
-  --border: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.09));
-  --border-hairline: light-dark(rgba(15, 23, 42, 0.05), rgba(255, 255, 255, 0.08));
-  --chip-bg: light-dark(rgba(233, 238, 246, 0.95), rgba(255, 255, 255, 0.09));
-  --shadow: 0 12px 32px light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.55));
-  --warn-bg: light-dark(rgba(255, 59, 48, 0.1), rgba(255, 69, 58, 0.16));
-  --warn-text: light-dark(#DC2626, #FF6961);
-  --live-bg: light-dark(rgba(0, 122, 255, 0.1), rgba(10, 132, 255, 0.18));
-  --live-text: light-dark(#007AFF, #38BDF8);
-  --fallback-bg: light-dark(rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.18));
-  --fallback-text: light-dark(#B45309, #FBBF24);
+  --accent: var(--accent-light);
+  --accent-fg: #FFFFFF;
+  --accent-weak: rgba(0, 122, 255, 0.12);
+  --bg: #EEF3FA;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-solid: #FFFFFF;
+  --surface-subtle: rgba(242, 245, 250, 0.92);
+  --text: #111827;
+  --text-muted: #64748B;
+  --border: rgba(255, 255, 255, 0.85);
+  --border-hairline: rgba(15, 23, 42, 0.05);
+  --chip-bg: rgba(233, 238, 246, 0.95);
+  --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  --warn-bg: rgba(255, 59, 48, 0.1);
+  --warn-text: #DC2626;
+  --live-bg: rgba(0, 122, 255, 0.1);
+  --live-text: #007AFF;
+  --fallback-bg: rgba(245, 158, 11, 0.12);
+  --fallback-text: #B45309;
+  --card-bg: rgba(255, 255, 255, 0.92);
+  --nav-bg: rgba(255, 255, 255, 0.88);
+  --nav-shadow: 0 14px 36px rgba(15, 23, 42, 0.1);
+  --backdrop-bg: rgba(15, 23, 42, 0.25);
+  --sheet-bg: rgba(255, 255, 255, 0.96);
+  --sheet-bg-desktop: rgba(255, 255, 255, 0.96);
+  --sheet-shadow-desktop: 0 20px 56px rgba(15, 23, 42, 0.14);
+  --page-bg-image:
+    radial-gradient(at 15% 10%, rgba(186, 214, 255, 0.55) 0px, transparent 52%),
+    radial-gradient(at 88% 18%, rgba(216, 208, 255, 0.45) 0px, transparent 48%),
+    linear-gradient(180deg, #F3F6FB 0%, #E7EFF9 55%, #EFF3FA 100%);
+  --ok-text: #047857;
+  --ok-bg: rgba(16, 185, 129, 0.14);
+  --lite-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  --lite-nav-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  --lite-sheet-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
   --scrollbar-track: transparent;
-  --scrollbar-thumb: light-dark(rgba(15, 23, 42, 0.18), rgba(248, 250, 252, 0.22));
+  --scrollbar-thumb: rgba(15, 23, 42, 0.18);
   accent-color: var(--accent);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
 
-  &:has(> head > meta[name="color-scheme"][content="dark"]) {
-    color-scheme: dark;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: var(--accent-dark);
+    --accent-fg: #FFFFFF;
+    --accent-weak: rgba(10, 132, 255, 0.2);
+    --bg: #050507;
+    --surface: rgba(28, 28, 32, 0.76);
+    --surface-solid: #141416;
+    --surface-subtle: rgba(255, 255, 255, 0.07);
+    --text: #F5F5F7;
+    --text-muted: #8E8E93;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-hairline: rgba(255, 255, 255, 0.08);
+    --chip-bg: rgba(255, 255, 255, 0.09);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    --warn-bg: rgba(255, 69, 58, 0.16);
+    --warn-text: #FF6961;
+    --live-bg: rgba(10, 132, 255, 0.18);
+    --live-text: #38BDF8;
+    --fallback-bg: rgba(245, 158, 11, 0.18);
+    --fallback-text: #FBBF24;
+    --card-bg: rgba(28, 28, 32, 0.92);
+    --nav-bg: rgba(24, 24, 27, 0.9);
+    --nav-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    --backdrop-bg: rgba(0, 0, 0, 0.55);
+    --sheet-bg: rgba(20, 20, 23, 0.96);
+    --sheet-bg-desktop: rgba(22, 22, 26, 0.96);
+    --sheet-shadow-desktop: 0 20px 56px rgba(0, 0, 0, 0.65);
+    --page-bg-image:
+      radial-gradient(at 15% 10%, rgba(56, 189, 248, 0.08) 0px, transparent 52%),
+      radial-gradient(at 88% 18%, rgba(255, 255, 255, 0.04) 0px, transparent 48%),
+      linear-gradient(180deg, #050507 0%, #0B0B0E 55%, #08080A 100%);
+    --ok-text: #34D399;
+    --ok-bg: rgba(52, 211, 153, 0.18);
+    --lite-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    --lite-nav-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    --lite-sheet-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    --scrollbar-thumb: rgba(248, 250, 252, 0.22);
   }
-  &:has(> head > meta[name="color-scheme"][content="light"]) {
-    color-scheme: light;
-  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+  --accent: var(--accent-light);
+  --accent-fg: #FFFFFF;
+  --accent-weak: rgba(0, 122, 255, 0.12);
+  --bg: #EEF3FA;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-solid: #FFFFFF;
+  --surface-subtle: rgba(242, 245, 250, 0.92);
+  --text: #111827;
+  --text-muted: #64748B;
+  --border: rgba(255, 255, 255, 0.85);
+  --border-hairline: rgba(15, 23, 42, 0.05);
+  --chip-bg: rgba(233, 238, 246, 0.95);
+  --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  --warn-bg: rgba(255, 59, 48, 0.1);
+  --warn-text: #DC2626;
+  --live-bg: rgba(0, 122, 255, 0.1);
+  --live-text: #007AFF;
+  --fallback-bg: rgba(245, 158, 11, 0.12);
+  --fallback-text: #B45309;
+  --card-bg: rgba(255, 255, 255, 0.92);
+  --nav-bg: rgba(255, 255, 255, 0.88);
+  --nav-shadow: 0 14px 36px rgba(15, 23, 42, 0.1);
+  --backdrop-bg: rgba(15, 23, 42, 0.25);
+  --sheet-bg: rgba(255, 255, 255, 0.96);
+  --sheet-bg-desktop: rgba(255, 255, 255, 0.96);
+  --sheet-shadow-desktop: 0 20px 56px rgba(15, 23, 42, 0.14);
+  --page-bg-image:
+    radial-gradient(at 15% 10%, rgba(186, 214, 255, 0.55) 0px, transparent 52%),
+    radial-gradient(at 88% 18%, rgba(216, 208, 255, 0.45) 0px, transparent 48%),
+    linear-gradient(180deg, #F3F6FB 0%, #E7EFF9 55%, #EFF3FA 100%);
+  --ok-text: #047857;
+  --ok-bg: rgba(16, 185, 129, 0.14);
+  --lite-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  --lite-nav-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  --lite-sheet-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+  --scrollbar-thumb: rgba(15, 23, 42, 0.18);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --accent: var(--accent-dark);
+  --accent-fg: #FFFFFF;
+  --accent-weak: rgba(10, 132, 255, 0.2);
+  --bg: #050507;
+  --surface: rgba(28, 28, 32, 0.76);
+  --surface-solid: #141416;
+  --surface-subtle: rgba(255, 255, 255, 0.07);
+  --text: #F5F5F7;
+  --text-muted: #8E8E93;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --chip-bg: rgba(255, 255, 255, 0.09);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --warn-bg: rgba(255, 69, 58, 0.16);
+  --warn-text: #FF6961;
+  --live-bg: rgba(10, 132, 255, 0.18);
+  --live-text: #38BDF8;
+  --fallback-bg: rgba(245, 158, 11, 0.18);
+  --fallback-text: #FBBF24;
+  --card-bg: rgba(28, 28, 32, 0.92);
+  --nav-bg: rgba(24, 24, 27, 0.9);
+  --nav-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  --backdrop-bg: rgba(0, 0, 0, 0.55);
+  --sheet-bg: rgba(20, 20, 23, 0.96);
+  --sheet-bg-desktop: rgba(22, 22, 26, 0.96);
+  --sheet-shadow-desktop: 0 20px 56px rgba(0, 0, 0, 0.65);
+  --page-bg-image:
+    radial-gradient(at 15% 10%, rgba(56, 189, 248, 0.08) 0px, transparent 52%),
+    radial-gradient(at 88% 18%, rgba(255, 255, 255, 0.04) 0px, transparent 48%),
+    linear-gradient(180deg, #050507 0%, #0B0B0E 55%, #08080A 100%);
+  --ok-text: #34D399;
+  --ok-bg: rgba(52, 211, 153, 0.18);
+  --lite-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  --lite-nav-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  --lite-sheet-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --scrollbar-thumb: rgba(248, 250, 252, 0.22);
 }
 
 *, *::before, *::after {
@@ -3505,7 +3635,7 @@ dialog.sheet[open]:where(:not([data-closing])) {
   gap: 4px;
   padding: 4px;
   border-radius: 9999px;
-  background: light-dark(rgba(255, 255, 255, 0.92), rgba(28, 28, 32, 0.92));
+  background: var(--card-bg);
   border: 0;
   box-shadow: var(--shadow);
 }
@@ -4613,10 +4743,7 @@ dialog.sheet[open]:where(:not([data-closing])) {
 
 html, body {
   background-color: var(--bg);
-  background-image:
-    radial-gradient(at 15% 10%, light-dark(rgba(186, 214, 255, 0.55), rgba(56, 189, 248, 0.08)) 0px, transparent 52%),
-    radial-gradient(at 88% 18%, light-dark(rgba(216, 208, 255, 0.45), rgba(255, 255, 255, 0.04)) 0px, transparent 48%),
-    linear-gradient(180deg, light-dark(#F3F6FB, #050507) 0%, light-dark(#E7EFF9, #0B0B0E) 55%, light-dark(#EFF3FA, #08080A) 100%);
+  background-image: var(--page-bg-image);
   background-repeat: no-repeat;
 }
 
@@ -4688,7 +4815,7 @@ html, body {
 .blog-row,
 .pwa-install-bar,
 .sched-section-card {
-  background: light-dark(rgba(255, 255, 255, 0.92), rgba(28, 28, 32, 0.92));
+  background: var(--card-bg);
   border: 0;
   border-radius: 26px;
   box-shadow: var(--shadow);
@@ -4755,11 +4882,11 @@ html, body {
   height: 64px;
   padding: 6px 10px;
   border-radius: 9999px;
-  background: light-dark(rgba(255, 255, 255, 0.88), rgba(24, 24, 27, 0.9));
+  background: var(--nav-bg);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border);
-  box-shadow: 0 14px 36px light-dark(rgba(15, 23, 42, 0.1), rgba(0, 0, 0, 0.65));
+  box-shadow: var(--nav-shadow);
 }
 
 .nav-btn {
@@ -4776,11 +4903,11 @@ html, body {
 
 /* Glass Sheets (Half & Full, GPU-lightweight) */
 dialog.sheet::backdrop {
-  background: light-dark(rgba(15, 23, 42, 0.25), rgba(0, 0, 0, 0.55));
+  background: var(--backdrop-bg);
 }
 
 dialog.sheet .sheet-inner {
-  background: light-dark(rgba(255, 255, 255, 0.96), rgba(20, 20, 23, 0.96));
+  background: var(--sheet-bg);
   border: 1px solid var(--border);
   border-radius: 28px 28px 0 0;
   box-shadow: var(--shadow);
@@ -4936,9 +5063,9 @@ dialog.sheet .sheet-inner {
     padding: 0;
     overflow: hidden;
     border-radius: 26px;
-    background: light-dark(rgba(255, 255, 255, 0.96), rgba(22, 22, 26, 0.96));
+    background: var(--sheet-bg-desktop);
     border: 1px solid var(--border);
-    box-shadow: 0 20px 56px light-dark(rgba(15, 23, 42, 0.14), rgba(0, 0, 0, 0.65));
+    box-shadow: var(--sheet-shadow-desktop);
   }
 
   dialog.sheet .sheet-header {
@@ -5008,7 +5135,7 @@ dialog.sheet .sheet-inner {
   width: 100%;
   max-width: 420px;
   border-radius: 9999px;
-  background: light-dark(rgba(255, 255, 255, 0.92), rgba(28, 28, 32, 0.92));
+  background: var(--card-bg);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
 }
@@ -5082,7 +5209,7 @@ dialog.sheet .sheet-inner {
   gap: 10px;
   padding: 18px;
   border-radius: 26px;
-  background: light-dark(rgba(255, 255, 255, 0.92), rgba(28, 28, 32, 0.92));
+  background: var(--card-bg);
   border: 0;
   box-shadow: var(--shadow);
   cursor: pointer;
@@ -5171,8 +5298,8 @@ dialog.sheet .sheet-inner {
 }
 
 .club-recruit-pill.is-open {
-  color: light-dark(#047857, #34D399);
-  background: light-dark(rgba(16, 185, 129, 0.14), rgba(52, 211, 153, 0.18));
+  color: var(--ok-text);
+  background: var(--ok-bg);
 }
 
 .club-recruit-pill.is-always {
@@ -5803,7 +5930,7 @@ dialog.sheet .sheet-inner {
 
 /* Optional Lite Mode (minimal GPU/shadow/blur overhead for low-end tablets) */
 html[data-lite="1"] {
-  --shadow: 0 1px 4px light-dark(rgba(15, 23, 42, 0.05), rgba(0, 0, 0, 0.35));
+  --shadow: var(--lite-shadow);
 }
 
 html[data-lite="1"],
@@ -5815,12 +5942,12 @@ html[data-lite="1"] .bottom-nav {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   background: var(--surface-solid);
-  box-shadow: 0 2px 10px light-dark(rgba(15, 23, 42, 0.08), rgba(0, 0, 0, 0.45));
+  box-shadow: var(--lite-nav-shadow);
 }
 
 html[data-lite="1"] dialog.sheet .sheet-inner,
 html[data-lite="1"] dialog.sheet .sheet-inner.is-full-inner {
-  box-shadow: 0 4px 16px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.5));
+  box-shadow: var(--lite-sheet-shadow);
 }
 
 /* Class Shared Schedule (Collapsible + Bidirectional DnD + Warning) */
