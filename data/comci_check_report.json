@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-12-21 11:03:05 KST",
+  "checkedAt": "2026-12-21 20:05:56 KST",
   "school": "서전고등학교",
   "week": "26-12-21 ~ 26-12-26",
-  "comciUpdatedAt": "수정일: 2026-12-21 10:13:42",
+  "comciUpdatedAt": "수정일: 2026-12-21 15:22:07",
   "classesChecked": 30,
-  "mismatchCount": 78,
-  "appliedCount": 78,
+  "mismatchCount": 80,
+  "appliedCount": 80,
   "mismatches": [
     {
       "classKey": "1-1",
@@ -15,6 +15,15 @@
       "comciRaw": "창체",
       "resolved": "창체",
       "changedFlag": false
+    },
+    {
+      "classKey": "1-1",
+      "day": "화",
+      "period": 5,
+      "neis": "한국사2",
+      "comciRaw": "통과2",
+      "resolved": "통합과학2",
+      "changedFlag": true
     },
     {
       "classKey": "1-10",
@@ -87,6 +96,15 @@
       "comciRaw": "창체",
       "resolved": "창체",
       "changedFlag": false
+    },
+    {
+      "classKey": "1-3",
+      "day": "수",
+      "period": 2,
+      "neis": "한국사2",
+      "comciRaw": "영어2",
+      "resolved": "공통영어2",
+      "changedFlag": true
     },
     {
       "classKey": "1-4",
