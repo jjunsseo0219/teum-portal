@@ -993,9 +993,11 @@
     if (mode === 'light' || mode === 'dark') {
       try { localStorage.setItem('color-scheme', mode); } catch (e) {}
       if (meta) meta.content = mode;
+      document.documentElement.dataset.theme = mode;
     } else {
       try { localStorage.removeItem('color-scheme'); } catch (e) {}
       if (meta) meta.content = 'light dark';
+      delete document.documentElement.dataset.theme;
     }
     notifyLocalChange();
   }
@@ -1155,10 +1157,12 @@
       try { localStorage.setItem('color-scheme', snap.theme); } catch (e) {}
       const meta = document.querySelector('meta[name="color-scheme"]');
       if (meta) meta.content = snap.theme;
+      document.documentElement.dataset.theme = snap.theme;
     } else if (snap.theme === 'system') {
       try { localStorage.removeItem('color-scheme'); } catch (e) {}
       const meta = document.querySelector('meta[name="color-scheme"]');
       if (meta) meta.content = 'light dark';
+      delete document.documentElement.dataset.theme;
     }
 
     renderHeader();
@@ -1180,6 +1184,8 @@
     if (e.key === 'color-scheme') {
       const meta = document.querySelector('meta[name="color-scheme"]');
       if (meta) meta.content = e.newValue || 'light dark';
+      if (e.newValue === 'light' || e.newValue === 'dark') document.documentElement.dataset.theme = e.newValue;
+      else delete document.documentElement.dataset.theme;
       if (state.tab === 'my') renderFeed();
     }
   });
