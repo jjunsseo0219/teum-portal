@@ -1640,8 +1640,8 @@
         "월": [
           "공통영어2",
           "통합사회2",
-          "연극",
-          "연극",
+          "통합사회2",
+          "공통영어2",
           "체육2",
           "통합과학2",
           "공통영어2"
@@ -2207,7 +2207,7 @@
       "2-6": {
         "월": [
           "-",
-          "영어Ⅱ",
+          "화법과 언어",
           "-",
           "미적분Ⅰ",
           "음악",
@@ -2525,6 +2525,54 @@
     },
     "archive_posts": [
       {
+        "id": "school-M010503-5910716",
+        "date": "2026-12-21",
+        "dept": "서전고 가정통신문",
+        "title": "다채움 오늘의 학습 겨울방학 생활 서비스 제공 및 활용 안내 가정통신문",
+        "excerpt": "첨부: 스스로채움 겨울방학 생활 안내 가정통신문.pdf",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5910716",
+        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+        "article": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "heading": "안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
+            }
+          ],
+          "sections": [],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-21"
+            },
+            {
+              "label": "첨부파일",
+              "value": "스스로채움 겨울방학 생활 안내 가정통신문.pdf"
+            }
+          ],
+          "externalFiles": [
+            {
+              "name": "스스로채움 겨울방학 생활 안내 가정통신문.pdf",
+              "size": "184.64KB"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
         "id": "school-M010503-5910065",
         "date": "2026-12-18",
         "dept": "서전고 가정통신문",
@@ -2706,54 +2754,6 @@
             {
               "name": "출결 증빙서류 허위 작성·제출 예방 가정통신문.hwp",
               "size": "1.6MB"
-            }
-          ],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010503-5902189",
-        "date": "2026-12-11",
-        "dept": "서전고 가정통신문",
-        "title": "2026학년도 3학년 졸업앨범비 납입 가정통신문",
-        "excerpt": "첨부: 2026. 3학년 졸업앨범비 납입 가정통신문.hwp",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "forest",
-        "thumbIcon": "가정",
-        "tags": [
-          "#가정통신문"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5902189",
-        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-        "article": {
-          "blocks": [
-            {
-              "type": "paragraph",
-              "heading": "안내",
-              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
-            }
-          ],
-          "sections": [],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 가정통신문"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-12-11"
-            },
-            {
-              "label": "첨부파일",
-              "value": "2026. 3학년 졸업앨범비 납입 가정통신문.hwp"
-            }
-          ],
-          "externalFiles": [
-            {
-              "name": "2026. 3학년 졸업앨범비 납입 가정통신문.hwp",
-              "size": "733.5KB"
             }
           ],
           "attachment": ""
@@ -2968,6 +2968,54 @@
     },
     "school_notices": [
       {
+        "id": "school-M010503-5910716",
+        "date": "2026-12-21",
+        "dept": "서전고 가정통신문",
+        "title": "다채움 오늘의 학습 겨울방학 생활 서비스 제공 및 활용 안내 가정통신문",
+        "excerpt": "첨부: 스스로채움 겨울방학 생활 안내 가정통신문.pdf",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5910716",
+        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+        "article": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "heading": "안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
+            }
+          ],
+          "sections": [],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-21"
+            },
+            {
+              "label": "첨부파일",
+              "value": "스스로채움 겨울방학 생활 안내 가정통신문.pdf"
+            }
+          ],
+          "externalFiles": [
+            {
+              "name": "스스로채움 겨울방학 생활 안내 가정통신문.pdf",
+              "size": "184.64KB"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
         "id": "school-M010503-5910065",
         "date": "2026-12-18",
         "dept": "서전고 가정통신문",
@@ -3149,54 +3197,6 @@
             {
               "name": "출결 증빙서류 허위 작성·제출 예방 가정통신문.hwp",
               "size": "1.6MB"
-            }
-          ],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010503-5902189",
-        "date": "2026-12-11",
-        "dept": "서전고 가정통신문",
-        "title": "2026학년도 3학년 졸업앨범비 납입 가정통신문",
-        "excerpt": "첨부: 2026. 3학년 졸업앨범비 납입 가정통신문.hwp",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "forest",
-        "thumbIcon": "가정",
-        "tags": [
-          "#가정통신문"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5902189",
-        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-        "article": {
-          "blocks": [
-            {
-              "type": "paragraph",
-              "heading": "안내",
-              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
-            }
-          ],
-          "sections": [],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 가정통신문"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-12-11"
-            },
-            {
-              "label": "첨부파일",
-              "value": "2026. 3학년 졸업앨범비 납입 가정통신문.hwp"
-            }
-          ],
-          "externalFiles": [
-            {
-              "name": "2026. 3학년 졸업앨범비 납입 가정통신문.hwp",
-              "size": "733.5KB"
             }
           ],
           "attachment": ""
@@ -3477,6 +3477,20 @@
     "clubs": [],
     "forest_all": [
       {
+        "id": "notice-school-M010503-5910716",
+        "type": "notice",
+        "date": "2026-12-21",
+        "term": "10대 (2026)",
+        "dept": "서전고 가정통신문",
+        "title": "다채움 오늘의 학습 겨울방학 생활 서비스 제공 및 활용 안내 가정통신문",
+        "tags": [
+          "#가정통신문"
+        ],
+        "detail": "첨부: 스스로채움 겨울방학 생활 안내 가정통신문.pdf",
+        "linkedPostId": "school-M010503-5910716",
+        "attachment": ""
+      },
+      {
         "id": "notice-school-M010503-5910065",
         "type": "notice",
         "date": "2026-12-18",
@@ -3530,20 +3544,6 @@
         ],
         "detail": "첨부: 출결 증빙서류 허위 작성·제출 예방 가정통신문.hwp",
         "linkedPostId": "school-M010503-5902477",
-        "attachment": ""
-      },
-      {
-        "id": "notice-school-M010503-5902189",
-        "type": "notice",
-        "date": "2026-12-11",
-        "term": "10대 (2026)",
-        "dept": "서전고 가정통신문",
-        "title": "2026학년도 3학년 졸업앨범비 납입 가정통신문",
-        "tags": [
-          "#가정통신문"
-        ],
-        "detail": "첨부: 2026. 3학년 졸업앨범비 납입 가정통신문.hwp",
-        "linkedPostId": "school-M010503-5902189",
         "attachment": ""
       },
       {
@@ -4068,7 +4068,7 @@
     }
   },
   "_meta": {
-    "bakedAt": "2026-12-21 09:14:22 KST",
+    "bakedAt": "2026-12-21 10:29:34 KST",
     "archiveFiles": [
       "data/archive_2025.json",
       "data/archive_2026.json"
@@ -4079,21 +4079,21 @@
         "label": "NEIS 서전고 급식",
         "status": "live",
         "reason": "2026-12-21 외 7일치 NEIS 조·중·석식 연동",
-        "durationMs": 867.8
+        "durationMs": 1451.0
       },
       "neis_schedule": {
         "type": "neis_schedule",
         "label": "NEIS 학사일정",
         "status": "live",
         "reason": "202612~202701 학사일정 8건 연동",
-        "durationMs": 3104.2
+        "durationMs": 3369.4
       },
       "timetable": {
         "type": "neis_timetable",
         "label": "NEIS 서전고 주간 시간표",
         "status": "live",
-        "reason": "20261221~20261225 NEIS 시간표 30개 반 연동 · 컴시간 대조 75건 보정",
-        "durationMs": 2060.3
+        "reason": "20261221~20261225 NEIS 시간표 30개 반 연동 · 컴시간 대조 78건 보정",
+        "durationMs": 3312.8
       },
       "archive_posts": {
         "type": "notion_db",
@@ -4128,7 +4128,7 @@
         "label": "서전고 홈페이지 공지·가정통신문",
         "status": "live",
         "reason": "서전고 홈페이지 9건 제목·첨부·원문 링크 연동",
-        "durationMs": 19938.9
+        "durationMs": 23944.6
       },
       "study_links": {
         "type": "static",
