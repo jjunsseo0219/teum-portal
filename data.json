@@ -145,9 +145,9 @@
     "neis_meal": {
       "officeCode": "M10",
       "schoolCode": "8000376",
-      "date": "2026-12-21",
+      "date": "2026-12-22",
       "mealType": "중식",
-      "calories": "533.5 Kcal",
+      "calories": "795.2 Kcal",
       "dishes": [
         {
           "name": "혼합잡곡밥",
@@ -156,45 +156,44 @@
           ]
         },
         {
-          "name": "꽃게탕",
+          "name": "차돌박이된장찌개",
           "allergens": [
             5,
             6,
-            8
+            16
           ]
         },
         {
-          "name": "고구마함박+소스",
+          "name": "단호박견과류샐러드",
           "allergens": [
             1,
-            2,
             5,
-            6,
-            10,
-            12,
             13,
-            15,
-            16,
-            18
+            14
           ]
         },
         {
-          "name": "돌나물무침",
+          "name": "춘천식닭갈비(고)",
           "allergens": [
             5,
             6,
-            13
+            13,
+            15
           ]
         },
         {
-          "name": "배추겉절이",
+          "name": "배추김치",
           "allergens": [
             9
           ]
         },
         {
-          "name": "사과",
-          "allergens": []
+          "name": "딸기크림보름떡",
+          "allergens": [
+            2,
+            5,
+            6
+          ]
         }
       ],
       "days": {
@@ -1382,14 +1381,14 @@
         "tag": "휴업일"
       },
       {
-        "title": "겨울방학",
-        "date": "2027-01-01",
-        "tag": "휴업일"
-      },
-      {
         "title": "신정",
         "date": "2027-01-01",
         "tag": "공휴일"
+      },
+      {
+        "title": "겨울방학",
+        "date": "2027-01-01",
+        "tag": "휴업일"
       },
       {
         "title": "겨울방학",
@@ -2525,6 +2524,49 @@
     },
     "archive_posts": [
       {
+        "id": "school-M010503-5911599",
+        "date": "2026-12-21",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 2학기 아동학대 및 가정폭력 예방 학부모 교육 관련 가정통신문",
+        "excerpt": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5911599",
+        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+        "article": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "heading": "안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 아래 원문 링크에서 전체 내용을 확인할 수 있습니다."
+            }
+          ],
+          "sections": [],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-21"
+            },
+            {
+              "label": "첨부파일",
+              "value": "없음"
+            }
+          ],
+          "externalFiles": [],
+          "attachment": ""
+        }
+      },
+      {
         "id": "school-M010503-5911503",
         "date": "2026-12-21",
         "dept": "서전고 가정통신문",
@@ -2713,49 +2755,6 @@
               "size": "178.71KB"
             }
           ],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010503-5904973",
-        "date": "2026-12-14",
-        "dept": "서전고 가정통신문",
-        "title": "2027. 미디어 콘텐츠 창작 겨울방학 학생특강 운영 가정통신문",
-        "excerpt": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "forest",
-        "thumbIcon": "가정",
-        "tags": [
-          "#가정통신문"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5904973",
-        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-        "article": {
-          "blocks": [
-            {
-              "type": "paragraph",
-              "heading": "안내",
-              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 아래 원문 링크에서 전체 내용을 확인할 수 있습니다."
-            }
-          ],
-          "sections": [],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 가정통신문"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-12-14"
-            },
-            {
-              "label": "첨부파일",
-              "value": "있음 (원문 확인)"
-            }
-          ],
-          "externalFiles": [],
           "attachment": ""
         }
       },
@@ -2968,6 +2967,49 @@
     },
     "school_notices": [
       {
+        "id": "school-M010503-5911599",
+        "date": "2026-12-21",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 2학기 아동학대 및 가정폭력 예방 학부모 교육 관련 가정통신문",
+        "excerpt": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5911599",
+        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+        "article": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "heading": "안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 아래 원문 링크에서 전체 내용을 확인할 수 있습니다."
+            }
+          ],
+          "sections": [],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-21"
+            },
+            {
+              "label": "첨부파일",
+              "value": "없음"
+            }
+          ],
+          "externalFiles": [],
+          "attachment": ""
+        }
+      },
+      {
         "id": "school-M010503-5911503",
         "date": "2026-12-21",
         "dept": "서전고 가정통신문",
@@ -3156,49 +3198,6 @@
               "size": "178.71KB"
             }
           ],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010503-5904973",
-        "date": "2026-12-14",
-        "dept": "서전고 가정통신문",
-        "title": "2027. 미디어 콘텐츠 창작 겨울방학 학생특강 운영 가정통신문",
-        "excerpt": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "forest",
-        "thumbIcon": "가정",
-        "tags": [
-          "#가정통신문"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5904973",
-        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-        "article": {
-          "blocks": [
-            {
-              "type": "paragraph",
-              "heading": "안내",
-              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 아래 원문 링크에서 전체 내용을 확인할 수 있습니다."
-            }
-          ],
-          "sections": [],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 가정통신문"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-12-14"
-            },
-            {
-              "label": "첨부파일",
-              "value": "있음 (원문 확인)"
-            }
-          ],
-          "externalFiles": [],
           "attachment": ""
         }
       },
@@ -3477,6 +3476,20 @@
     "clubs": [],
     "forest_all": [
       {
+        "id": "notice-school-M010503-5911599",
+        "type": "notice",
+        "date": "2026-12-21",
+        "term": "10대 (2026)",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 2학기 아동학대 및 가정폭력 예방 학부모 교육 관련 가정통신문",
+        "tags": [
+          "#가정통신문"
+        ],
+        "detail": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
+        "linkedPostId": "school-M010503-5911599",
+        "attachment": ""
+      },
+      {
         "id": "notice-school-M010503-5911503",
         "type": "notice",
         "date": "2026-12-21",
@@ -3530,20 +3543,6 @@
         ],
         "detail": "첨부: 2026년도 겨울방학 방과후 수강신청 안내 가정통신문.pdf",
         "linkedPostId": "school-M010501-5908201",
-        "attachment": ""
-      },
-      {
-        "id": "notice-school-M010503-5904973",
-        "type": "notice",
-        "date": "2026-12-14",
-        "term": "10대 (2026)",
-        "dept": "서전고 가정통신문",
-        "title": "2027. 미디어 콘텐츠 창작 겨울방학 학생특강 운영 가정통신문",
-        "tags": [
-          "#가정통신문"
-        ],
-        "detail": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
-        "linkedPostId": "school-M010503-5904973",
         "attachment": ""
       },
       {
@@ -4068,7 +4067,7 @@
     }
   },
   "_meta": {
-    "bakedAt": "2026-12-21 20:03:58 KST",
+    "bakedAt": "2026-12-22 11:35:08 KST",
     "archiveFiles": [
       "data/archive_2025.json",
       "data/archive_2026.json"
@@ -4078,22 +4077,22 @@
         "type": "neis_meal",
         "label": "NEIS 서전고 급식",
         "status": "live",
-        "reason": "2026-12-21 외 7일치 NEIS 조·중·석식 연동",
-        "durationMs": 1528.4
+        "reason": "2026-12-22 외 7일치 NEIS 조·중·석식 연동",
+        "durationMs": 1292.4
       },
       "neis_schedule": {
         "type": "neis_schedule",
         "label": "NEIS 학사일정",
         "status": "live",
         "reason": "202612~202701 학사일정 8건 연동",
-        "durationMs": 3468.3
+        "durationMs": 3216.7
       },
       "timetable": {
         "type": "neis_timetable",
         "label": "NEIS 서전고 주간 시간표",
         "status": "live",
         "reason": "20261221~20261225 NEIS 시간표 30개 반 연동 · 컴시간 대조 80건 보정",
-        "durationMs": 3263.8
+        "durationMs": 2338.5
       },
       "archive_posts": {
         "type": "notion_db",
@@ -4128,7 +4127,7 @@
         "label": "서전고 홈페이지 공지·가정통신문",
         "status": "live",
         "reason": "서전고 홈페이지 9건 제목·첨부·원문 링크 연동",
-        "durationMs": 22799.6
+        "durationMs": 18890.6
       },
       "study_links": {
         "type": "static",
