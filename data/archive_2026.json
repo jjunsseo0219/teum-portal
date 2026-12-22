@@ -1,7 +1,98 @@
 {
   "year": "2026",
-  "bakedAt": "2026-12-22 12:53:59 KST",
+  "bakedAt": "2026-12-22 19:40:13 KST",
   "posts": [
+    {
+      "id": "school-M010503-5912168",
+      "date": "2026-12-22",
+      "dept": "서전고 가정통신문",
+      "title": "2027. 동계 AI·SW 아카데미 운영안내 가정통신문",
+      "excerpt": "첨부: 2027. 동계 AI·SW 아카데미 운영 안내 가정통신문.pdf",
+      "pinned": false,
+      "thumbUrl": "",
+      "thumbTheme": "forest",
+      "thumbIcon": "가정",
+      "tags": [
+        "#가정통신문"
+      ],
+      "likes": 0,
+      "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5912168",
+      "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+      "article": {
+        "blocks": [
+          {
+            "type": "paragraph",
+            "heading": "안내",
+            "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
+          }
+        ],
+        "sections": [],
+        "facts": [
+          {
+            "label": "게시판",
+            "value": "서전고 가정통신문"
+          },
+          {
+            "label": "등록일",
+            "value": "2026-12-22"
+          },
+          {
+            "label": "첨부파일",
+            "value": "2027. 동계 AI·SW 아카데미 운영 안내 가정통신문.pdf"
+          }
+        ],
+        "externalFiles": [
+          {
+            "name": "2027. 동계 AI·SW 아카데미 운영 안내 가정통신문.pdf",
+            "size": "95.79KB"
+          }
+        ],
+        "attachment": ""
+      }
+    },
+    {
+      "id": "school-M010503-5912157",
+      "date": "2026-12-22",
+      "dept": "서전고 가정통신문",
+      "title": "2026. 서전 동계 스키.보드캠프 현장체험학습비 납입 가정통신문",
+      "excerpt": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
+      "pinned": false,
+      "thumbUrl": "",
+      "thumbTheme": "forest",
+      "thumbIcon": "가정",
+      "tags": [
+        "#가정통신문"
+      ],
+      "likes": 0,
+      "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5912157",
+      "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+      "article": {
+        "blocks": [
+          {
+            "type": "paragraph",
+            "heading": "안내",
+            "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 아래 원문 링크에서 전체 내용을 확인할 수 있습니다."
+          }
+        ],
+        "sections": [],
+        "facts": [
+          {
+            "label": "게시판",
+            "value": "서전고 가정통신문"
+          },
+          {
+            "label": "등록일",
+            "value": "2026-12-22"
+          },
+          {
+            "label": "첨부파일",
+            "value": "있음 (원문 확인)"
+          }
+        ],
+        "externalFiles": [],
+        "attachment": ""
+      }
+    },
     {
       "id": "school-M010503-5911599",
       "date": "2026-12-21",
@@ -88,102 +179,6 @@
           {
             "name": "2026. 서전 동계 스키·보드 캠프 안내 가정통신문.hwpx",
             "size": "1.07MB"
-          }
-        ],
-        "attachment": ""
-      }
-    },
-    {
-      "id": "school-M010503-5910716",
-      "date": "2026-12-21",
-      "dept": "서전고 가정통신문",
-      "title": "다채움 오늘의 학습 겨울방학 생활 서비스 제공 및 활용 안내 가정통신문",
-      "excerpt": "첨부: 스스로채움 겨울방학 생활 안내 가정통신문.pdf",
-      "pinned": false,
-      "thumbUrl": "",
-      "thumbTheme": "forest",
-      "thumbIcon": "가정",
-      "tags": [
-        "#가정통신문"
-      ],
-      "likes": 0,
-      "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5910716",
-      "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-      "article": {
-        "blocks": [
-          {
-            "type": "paragraph",
-            "heading": "안내",
-            "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
-          }
-        ],
-        "sections": [],
-        "facts": [
-          {
-            "label": "게시판",
-            "value": "서전고 가정통신문"
-          },
-          {
-            "label": "등록일",
-            "value": "2026-12-21"
-          },
-          {
-            "label": "첨부파일",
-            "value": "스스로채움 겨울방학 생활 안내 가정통신문.pdf"
-          }
-        ],
-        "externalFiles": [
-          {
-            "name": "스스로채움 겨울방학 생활 안내 가정통신문.pdf",
-            "size": "184.64KB"
-          }
-        ],
-        "attachment": ""
-      }
-    },
-    {
-      "id": "school-M010503-5910065",
-      "date": "2026-12-18",
-      "dept": "서전고 가정통신문",
-      "title": "2026. 독감 예방 가정 통신문",
-      "excerpt": "첨부: 1. 독감 가정 통신문.hwpx",
-      "pinned": false,
-      "thumbUrl": "",
-      "thumbTheme": "forest",
-      "thumbIcon": "가정",
-      "tags": [
-        "#가정통신문"
-      ],
-      "likes": 0,
-      "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5910065",
-      "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-      "article": {
-        "blocks": [
-          {
-            "type": "paragraph",
-            "heading": "안내",
-            "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
-          }
-        ],
-        "sections": [],
-        "facts": [
-          {
-            "label": "게시판",
-            "value": "서전고 가정통신문"
-          },
-          {
-            "label": "등록일",
-            "value": "2026-12-18"
-          },
-          {
-            "label": "첨부파일",
-            "value": "1. 독감 가정 통신문.hwpx"
-          }
-        ],
-        "externalFiles": [
-          {
-            "name": "1. 독감 가정 통신문.hwpx",
-            "size": "68.41KB"
           }
         ],
         "attachment": ""
@@ -392,6 +387,34 @@
   ],
   "forest": [
     {
+      "id": "notice-school-M010503-5912168",
+      "type": "notice",
+      "date": "2026-12-22",
+      "term": "10대 (2026)",
+      "dept": "서전고 가정통신문",
+      "title": "2027. 동계 AI·SW 아카데미 운영안내 가정통신문",
+      "tags": [
+        "#가정통신문"
+      ],
+      "detail": "첨부: 2027. 동계 AI·SW 아카데미 운영 안내 가정통신문.pdf",
+      "linkedPostId": "school-M010503-5912168",
+      "attachment": ""
+    },
+    {
+      "id": "notice-school-M010503-5912157",
+      "type": "notice",
+      "date": "2026-12-22",
+      "term": "10대 (2026)",
+      "dept": "서전고 가정통신문",
+      "title": "2026. 서전 동계 스키.보드캠프 현장체험학습비 납입 가정통신문",
+      "tags": [
+        "#가정통신문"
+      ],
+      "detail": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
+      "linkedPostId": "school-M010503-5912157",
+      "attachment": ""
+    },
+    {
       "id": "notice-school-M010503-5911599",
       "type": "notice",
       "date": "2026-12-21",
@@ -417,34 +440,6 @@
       ],
       "detail": "첨부: 2026. 서전 동계 스키·보드 캠프 안내 가정통신문.hwpx",
       "linkedPostId": "school-M010503-5911503",
-      "attachment": ""
-    },
-    {
-      "id": "notice-school-M010503-5910716",
-      "type": "notice",
-      "date": "2026-12-21",
-      "term": "10대 (2026)",
-      "dept": "서전고 가정통신문",
-      "title": "다채움 오늘의 학습 겨울방학 생활 서비스 제공 및 활용 안내 가정통신문",
-      "tags": [
-        "#가정통신문"
-      ],
-      "detail": "첨부: 스스로채움 겨울방학 생활 안내 가정통신문.pdf",
-      "linkedPostId": "school-M010503-5910716",
-      "attachment": ""
-    },
-    {
-      "id": "notice-school-M010503-5910065",
-      "type": "notice",
-      "date": "2026-12-18",
-      "term": "10대 (2026)",
-      "dept": "서전고 가정통신문",
-      "title": "2026. 독감 예방 가정 통신문",
-      "tags": [
-        "#가정통신문"
-      ],
-      "detail": "첨부: 1. 독감 가정 통신문.hwpx",
-      "linkedPostId": "school-M010503-5910065",
       "attachment": ""
     },
     {
