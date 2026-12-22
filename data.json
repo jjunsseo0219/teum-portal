@@ -4067,7 +4067,7 @@
     }
   },
   "_meta": {
-    "bakedAt": "2026-12-22 11:35:08 KST",
+    "bakedAt": "2026-12-22 12:27:36 KST",
     "archiveFiles": [
       "data/archive_2025.json",
       "data/archive_2026.json"
@@ -4078,21 +4078,21 @@
         "label": "NEIS 서전고 급식",
         "status": "live",
         "reason": "2026-12-22 외 7일치 NEIS 조·중·석식 연동",
-        "durationMs": 1292.4
+        "durationMs": 1268.1
       },
       "neis_schedule": {
         "type": "neis_schedule",
         "label": "NEIS 학사일정",
         "status": "live",
         "reason": "202612~202701 학사일정 8건 연동",
-        "durationMs": 3216.7
+        "durationMs": 3178.0
       },
       "timetable": {
         "type": "neis_timetable",
         "label": "NEIS 서전고 주간 시간표",
         "status": "live",
         "reason": "20261221~20261225 NEIS 시간표 30개 반 연동 · 컴시간 대조 80건 보정",
-        "durationMs": 2338.5
+        "durationMs": 1931.4
       },
       "archive_posts": {
         "type": "notion_db",
@@ -4127,7 +4127,7 @@
         "label": "서전고 홈페이지 공지·가정통신문",
         "status": "live",
         "reason": "서전고 홈페이지 9건 제목·첨부·원문 링크 연동",
-        "durationMs": 18890.6
+        "durationMs": 19500.8
       },
       "study_links": {
         "type": "static",
