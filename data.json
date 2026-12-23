@@ -2521,6 +2521,54 @@
     },
     "archive_posts": [
       {
+        "id": "school-M010503-5912928",
+        "date": "2026-12-23",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 겨울방학 중 위기학생 보호 및 지원 안내 가정통신문",
+        "excerpt": "첨부: 2026. 겨울방학 중 위기학생 보호 및 지원 안내 가정통신문.hwpx",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5912928",
+        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+        "article": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "heading": "안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
+            }
+          ],
+          "sections": [],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-23"
+            },
+            {
+              "label": "첨부파일",
+              "value": "2026. 겨울방학 중 위기학생 보호 및 지원 안내 가정통신문.hwpx"
+            }
+          ],
+          "externalFiles": [
+            {
+              "name": "2026. 겨울방학 중 위기학생 보호 및 지원 안내 가정통신문.hwpx",
+              "size": "864.79KB"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
         "id": "school-M010503-5912168",
         "date": "2026-12-22",
         "dept": "서전고 가정통신문",
@@ -2651,54 +2699,6 @@
             }
           ],
           "externalFiles": [],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010503-5911503",
-        "date": "2026-12-21",
-        "dept": "서전고 가정통신문",
-        "title": "2026. 서전 동계 스키·보드 캠프 안내 가정통신문",
-        "excerpt": "첨부: 2026. 서전 동계 스키·보드 캠프 안내 가정통신문.hwpx",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "forest",
-        "thumbIcon": "가정",
-        "tags": [
-          "#가정통신문"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5911503",
-        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-        "article": {
-          "blocks": [
-            {
-              "type": "paragraph",
-              "heading": "안내",
-              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
-            }
-          ],
-          "sections": [],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 가정통신문"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-12-21"
-            },
-            {
-              "label": "첨부파일",
-              "value": "2026. 서전 동계 스키·보드 캠프 안내 가정통신문.hwpx"
-            }
-          ],
-          "externalFiles": [
-            {
-              "name": "2026. 서전 동계 스키·보드 캠프 안내 가정통신문.hwpx",
-              "size": "1.07MB"
-            }
-          ],
           "attachment": ""
         }
       },
@@ -2959,6 +2959,54 @@
     },
     "school_notices": [
       {
+        "id": "school-M010503-5912928",
+        "date": "2026-12-23",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 겨울방학 중 위기학생 보호 및 지원 안내 가정통신문",
+        "excerpt": "첨부: 2026. 겨울방학 중 위기학생 보호 및 지원 안내 가정통신문.hwpx",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5912928",
+        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+        "article": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "heading": "안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
+            }
+          ],
+          "sections": [],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-23"
+            },
+            {
+              "label": "첨부파일",
+              "value": "2026. 겨울방학 중 위기학생 보호 및 지원 안내 가정통신문.hwpx"
+            }
+          ],
+          "externalFiles": [
+            {
+              "name": "2026. 겨울방학 중 위기학생 보호 및 지원 안내 가정통신문.hwpx",
+              "size": "864.79KB"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
         "id": "school-M010503-5912168",
         "date": "2026-12-22",
         "dept": "서전고 가정통신문",
@@ -3089,54 +3137,6 @@
             }
           ],
           "externalFiles": [],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010503-5911503",
-        "date": "2026-12-21",
-        "dept": "서전고 가정통신문",
-        "title": "2026. 서전 동계 스키·보드 캠프 안내 가정통신문",
-        "excerpt": "첨부: 2026. 서전 동계 스키·보드 캠프 안내 가정통신문.hwpx",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "forest",
-        "thumbIcon": "가정",
-        "tags": [
-          "#가정통신문"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5911503",
-        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-        "article": {
-          "blocks": [
-            {
-              "type": "paragraph",
-              "heading": "안내",
-              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
-            }
-          ],
-          "sections": [],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 가정통신문"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-12-21"
-            },
-            {
-              "label": "첨부파일",
-              "value": "2026. 서전 동계 스키·보드 캠프 안내 가정통신문.hwpx"
-            }
-          ],
-          "externalFiles": [
-            {
-              "name": "2026. 서전 동계 스키·보드 캠프 안내 가정통신문.hwpx",
-              "size": "1.07MB"
-            }
-          ],
           "attachment": ""
         }
       },
@@ -3463,6 +3463,20 @@
     "clubs": [],
     "forest_all": [
       {
+        "id": "notice-school-M010503-5912928",
+        "type": "notice",
+        "date": "2026-12-23",
+        "term": "10대 (2026)",
+        "dept": "서전고 가정통신문",
+        "title": "2026. 겨울방학 중 위기학생 보호 및 지원 안내 가정통신문",
+        "tags": [
+          "#가정통신문"
+        ],
+        "detail": "첨부: 2026. 겨울방학 중 위기학생 보호 및 지원 안내 가정통신문.hwpx",
+        "linkedPostId": "school-M010503-5912928",
+        "attachment": ""
+      },
+      {
         "id": "notice-school-M010503-5912168",
         "type": "notice",
         "date": "2026-12-22",
@@ -3502,20 +3516,6 @@
         ],
         "detail": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
         "linkedPostId": "school-M010503-5911599",
-        "attachment": ""
-      },
-      {
-        "id": "notice-school-M010503-5911503",
-        "type": "notice",
-        "date": "2026-12-21",
-        "term": "10대 (2026)",
-        "dept": "서전고 가정통신문",
-        "title": "2026. 서전 동계 스키·보드 캠프 안내 가정통신문",
-        "tags": [
-          "#가정통신문"
-        ],
-        "detail": "첨부: 2026. 서전 동계 스키·보드 캠프 안내 가정통신문.hwpx",
-        "linkedPostId": "school-M010503-5911503",
         "attachment": ""
       },
       {
@@ -4054,7 +4054,7 @@
     }
   },
   "_meta": {
-    "bakedAt": "2026-12-23 11:45:46 KST",
+    "bakedAt": "2026-12-23 12:19:55 KST",
     "archiveFiles": [
       "data/archive_2025.json",
       "data/archive_2026.json"
@@ -4065,21 +4065,21 @@
         "label": "NEIS 서전고 급식",
         "status": "live",
         "reason": "2026-12-23 외 7일치 NEIS 조·중·석식 연동",
-        "durationMs": 1673.5
+        "durationMs": 1388.9
       },
       "neis_schedule": {
         "type": "neis_schedule",
         "label": "NEIS 학사일정",
         "status": "live",
         "reason": "202612~202701 학사일정 8건 연동",
-        "durationMs": 4164.1
+        "durationMs": 5263.4
       },
       "timetable": {
         "type": "neis_timetable",
         "label": "NEIS 서전고 주간 시간표",
         "status": "live",
         "reason": "20261221~20261225 NEIS 시간표 30개 반 연동 · 컴시간 대조 80건 보정",
-        "durationMs": 2395.7
+        "durationMs": 2693.7
       },
       "archive_posts": {
         "type": "notion_db",
@@ -4112,9 +4112,9 @@
       "school_notices": {
         "type": "school_board",
         "label": "서전고 홈페이지 공지·가정통신문",
-        "status": "fallback",
-        "reason": "홈페이지 수집 실패 (M010501:<urlopen error timed out>, M010503:<urlopen error timed out>) (이전 캐시 유지)",
-        "durationMs": 60378.5
+        "status": "live",
+        "reason": "서전고 홈페이지 9건 제목·첨부·원문 링크 연동",
+        "durationMs": 41434.7
       },
       "study_links": {
         "type": "static",
