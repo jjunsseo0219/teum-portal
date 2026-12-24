@@ -1,14 +1,32 @@
 {
-  "checkedAt": "2026-12-23 19:44:44 KST",
+  "checkedAt": "2026-12-24 10:15:27 KST",
   "school": "서전고등학교",
   "week": "26-12-21 ~ 26-12-26",
-  "comciUpdatedAt": "수정일: 2026-12-23 10:24:58",
+  "comciUpdatedAt": "수정일: 2026-12-24 08:47:23",
   "classesChecked": 30,
-  "mismatchCount": 80,
-  "appliedCount": 80,
+  "mismatchCount": 89,
+  "appliedCount": 89,
   "mismatches": [
     {
       "classKey": "1-1",
+      "day": "월",
+      "period": 3,
+      "neis": "[보강]공통수학2",
+      "comciRaw": "수학2",
+      "resolved": "공통수학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-1",
+      "day": "월",
+      "period": 6,
+      "neis": "[보강]한국사2",
+      "comciRaw": "한국2",
+      "resolved": "한국사2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-1",
       "day": "화",
       "period": 4,
       "neis": "-",
@@ -19,73 +37,64 @@
     {
       "classKey": "1-1",
       "day": "화",
-      "period": 5,
-      "neis": "한국사2",
-      "comciRaw": "통과2",
-      "resolved": "통합과학2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-10",
-      "day": "월",
-      "period": 3,
-      "neis": "연극",
-      "comciRaw": "통사2",
-      "resolved": "통합사회2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-10",
-      "day": "월",
-      "period": 4,
-      "neis": "연극",
-      "comciRaw": "영어2",
-      "resolved": "공통영어2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-10",
-      "day": "월",
       "period": 7,
-      "neis": "공통수학2",
-      "comciRaw": "영어2",
-      "resolved": "공통영어2",
+      "neis": "[보강]공통수학2",
+      "comciRaw": "수학2",
+      "resolved": "공통수학2",
       "changedFlag": true
     },
     {
       "classKey": "1-10",
-      "day": "목",
-      "period": 3,
-      "neis": "공통영어2",
-      "comciRaw": "과탐2",
-      "resolved": "과학탐구실험2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-3",
-      "day": "월",
+      "day": "화",
       "period": 4,
-      "neis": "진로와 직업",
+      "neis": "[보강]통합과학2",
       "comciRaw": "통과2",
       "resolved": "통합과학2",
       "changedFlag": true
     },
     {
-      "classKey": "1-3",
+      "classKey": "1-2",
+      "day": "월",
+      "period": 5,
+      "neis": "[보강]공통수학2",
+      "comciRaw": "수학2",
+      "resolved": "공통수학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-2",
       "day": "화",
-      "period": 4,
-      "neis": "통합과학2",
-      "comciRaw": "진직",
-      "resolved": "진로와 직업",
+      "period": 2,
+      "neis": "[보강]한국사2",
+      "comciRaw": "한국2",
+      "resolved": "한국사2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-2",
+      "day": "화",
+      "period": 3,
+      "neis": "[보강]공통수학2",
+      "comciRaw": "수학2",
+      "resolved": "공통수학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-3",
+      "day": "월",
+      "period": 2,
+      "neis": "[보강]공통수학2",
+      "comciRaw": "수학2",
+      "resolved": "공통수학2",
       "changedFlag": true
     },
     {
       "classKey": "1-3",
       "day": "화",
-      "period": 5,
-      "neis": "통합사회2",
-      "comciRaw": "과탐2",
-      "resolved": "과학탐구실험2",
+      "period": 6,
+      "neis": "[보강]공통수학2",
+      "comciRaw": "수학2",
+      "resolved": "공통수학2",
       "changedFlag": true
     },
     {
@@ -96,15 +105,6 @@
       "comciRaw": "창체",
       "resolved": "창체",
       "changedFlag": false
-    },
-    {
-      "classKey": "1-3",
-      "day": "수",
-      "period": 2,
-      "neis": "한국사2",
-      "comciRaw": "영어2",
-      "resolved": "공통영어2",
-      "changedFlag": true
     },
     {
       "classKey": "1-4",
@@ -119,9 +119,36 @@
       "classKey": "1-4",
       "day": "월",
       "period": 4,
-      "neis": "한국사2",
+      "neis": "[보강]한국사2",
       "comciRaw": "생환1",
       "resolved": "생태와 환경",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-4",
+      "day": "월",
+      "period": 6,
+      "neis": "[보강]공통수학2",
+      "comciRaw": "수학2",
+      "resolved": "공통수학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-4",
+      "day": "화",
+      "period": 2,
+      "neis": "[보강]공통수학2",
+      "comciRaw": "수학2",
+      "resolved": "공통수학2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-4",
+      "day": "화",
+      "period": 3,
+      "neis": "[보강]한국사2",
+      "comciRaw": "한국2",
+      "resolved": "한국사2",
       "changedFlag": true
     },
     {
@@ -145,15 +172,6 @@
     {
       "classKey": "1-5",
       "day": "화",
-      "period": 3,
-      "neis": "통합과학2",
-      "comciRaw": "체육2",
-      "resolved": "체육2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-5",
-      "day": "화",
       "period": 4,
       "neis": "-",
       "comciRaw": "창체",
@@ -162,11 +180,11 @@
     },
     {
       "classKey": "1-5",
-      "day": "수",
-      "period": 3,
-      "neis": "체육2",
-      "comciRaw": "통과2",
-      "resolved": "통합과학2",
+      "day": "화",
+      "period": 6,
+      "neis": "[보강]한국사2",
+      "comciRaw": "한국2",
+      "resolved": "한국사2",
       "changedFlag": true
     },
     {
@@ -181,6 +199,15 @@
     {
       "classKey": "1-6",
       "day": "월",
+      "period": 3,
+      "neis": "[보강]한국사2",
+      "comciRaw": "한국2",
+      "resolved": "한국사2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-6",
+      "day": "월",
       "period": 5,
       "neis": "-",
       "comciRaw": "창체",
@@ -189,20 +216,29 @@
     },
     {
       "classKey": "1-6",
-      "day": "수",
-      "period": 4,
-      "neis": "체육2",
-      "comciRaw": "수학2",
-      "resolved": "공통수학2",
+      "day": "화",
+      "period": 5,
+      "neis": "[보강]연극",
+      "comciRaw": "연극",
+      "resolved": "연극",
       "changedFlag": true
     },
     {
-      "classKey": "1-6",
-      "day": "목",
-      "period": 2,
-      "neis": "공통수학2",
-      "comciRaw": "체육2",
-      "resolved": "체육2",
+      "classKey": "1-7",
+      "day": "월",
+      "period": 6,
+      "neis": "[보강]연극",
+      "comciRaw": "연극",
+      "resolved": "연극",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-7",
+      "day": "월",
+      "period": 7,
+      "neis": "[보강]연극",
+      "comciRaw": "연극",
+      "resolved": "연극",
       "changedFlag": true
     },
     {
@@ -217,28 +253,10 @@
     {
       "classKey": "1-8",
       "day": "월",
-      "period": 1,
-      "neis": "한국사2",
-      "comciRaw": "과탐2",
-      "resolved": "과학탐구실험2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-8",
-      "day": "월",
       "period": 4,
       "neis": "체육2",
       "comciRaw": "수학2",
       "resolved": "공통수학2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-8",
-      "day": "화",
-      "period": 3,
-      "neis": "통합과학2",
-      "comciRaw": "과탐2",
-      "resolved": "과학탐구실험2",
       "changedFlag": true
     },
     {
@@ -249,15 +267,6 @@
       "comciRaw": "창체",
       "resolved": "창체",
       "changedFlag": false
-    },
-    {
-      "classKey": "1-8",
-      "day": "수",
-      "period": 1,
-      "neis": "과학탐구실험2",
-      "comciRaw": "한국2",
-      "resolved": "한국사2",
-      "changedFlag": true
     },
     {
       "classKey": "1-8",
@@ -272,45 +281,18 @@
       "classKey": "1-9",
       "day": "월",
       "period": 3,
-      "neis": "공통수학2",
+      "neis": "-",
       "comciRaw": "창체",
       "resolved": "창체",
       "changedFlag": true
     },
     {
       "classKey": "1-9",
-      "day": "월",
-      "period": 5,
-      "neis": "한국사2",
-      "comciRaw": "국어2",
-      "resolved": "공통국어2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-9",
-      "day": "화",
-      "period": 4,
-      "neis": "공통국어2",
-      "comciRaw": "한국2",
-      "resolved": "한국사2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-9",
-      "day": "화",
-      "period": 6,
-      "neis": "-",
+      "day": "목",
+      "period": 3,
+      "neis": "연극",
       "comciRaw": "수학2",
       "resolved": "공통수학2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-9",
-      "day": "수",
-      "period": 3,
-      "neis": "공통수학2",
-      "comciRaw": "과탐2",
-      "resolved": "과학탐구실험2",
       "changedFlag": true
     },
     {
@@ -326,7 +308,7 @@
       "classKey": "2-1",
       "day": "월",
       "period": 5,
-      "neis": "미적분Ⅰ",
+      "neis": "-",
       "comciRaw": "창체",
       "resolved": "창체",
       "changedFlag": true
@@ -342,6 +324,15 @@
     },
     {
       "classKey": "2-10",
+      "day": "화",
+      "period": 4,
+      "neis": "[보강]화법과 언어",
+      "comciRaw": "화언",
+      "resolved": "화법과 언어",
+      "changedFlag": true
+    },
+    {
+      "classKey": "2-10",
       "day": "목",
       "period": 4,
       "neis": "지속 가능 발전 탐구",
@@ -351,11 +342,29 @@
     },
     {
       "classKey": "2-2",
-      "day": "월",
+      "day": "화",
+      "period": 1,
+      "neis": "[보강]화법과 언어",
+      "comciRaw": "화언",
+      "resolved": "화법과 언어",
+      "changedFlag": true
+    },
+    {
+      "classKey": "2-3",
+      "day": "화",
       "period": 2,
-      "neis": "미적분Ⅰ",
-      "comciRaw": "지가",
-      "resolved": "지속 가능 발전 탐구",
+      "neis": "[보강]화법과 언어",
+      "comciRaw": "화언",
+      "resolved": "화법과 언어",
+      "changedFlag": true
+    },
+    {
+      "classKey": "2-4",
+      "day": "화",
+      "period": 4,
+      "neis": "[보강]화법과 언어",
+      "comciRaw": "화언",
+      "resolved": "화법과 언어",
       "changedFlag": true
     },
     {
@@ -365,6 +374,33 @@
       "neis": "-",
       "comciRaw": "창체",
       "resolved": "창체",
+      "changedFlag": true
+    },
+    {
+      "classKey": "2-5",
+      "day": "월",
+      "period": 1,
+      "neis": "[보강]영어Ⅱ",
+      "comciRaw": "영2",
+      "resolved": "영어Ⅱ",
+      "changedFlag": true
+    },
+    {
+      "classKey": "2-5",
+      "day": "화",
+      "period": 2,
+      "neis": "[보강]영어Ⅱ",
+      "comciRaw": "영2",
+      "resolved": "영어Ⅱ",
+      "changedFlag": true
+    },
+    {
+      "classKey": "2-5",
+      "day": "화",
+      "period": 5,
+      "neis": "[보강]영어Ⅱ",
+      "comciRaw": "영2",
+      "resolved": "영어Ⅱ",
       "changedFlag": true
     },
     {
@@ -379,10 +415,37 @@
     {
       "classKey": "2-6",
       "day": "월",
-      "period": 2,
-      "neis": "영어Ⅱ",
-      "comciRaw": "화언",
-      "resolved": "화법과 언어",
+      "period": 6,
+      "neis": "[보강]영어Ⅱ",
+      "comciRaw": "영2",
+      "resolved": "영어Ⅱ",
+      "changedFlag": true
+    },
+    {
+      "classKey": "2-6",
+      "day": "화",
+      "period": 4,
+      "neis": "[보강]영어Ⅱ",
+      "comciRaw": "영2",
+      "resolved": "영어Ⅱ",
+      "changedFlag": true
+    },
+    {
+      "classKey": "2-6",
+      "day": "화",
+      "period": 5,
+      "neis": "[보강]미적분Ⅰ",
+      "comciRaw": "미적",
+      "resolved": "미적분Ⅰ",
+      "changedFlag": true
+    },
+    {
+      "classKey": "2-7",
+      "day": "화",
+      "period": 1,
+      "neis": "[보강]영어Ⅱ",
+      "comciRaw": "영2",
+      "resolved": "영어Ⅱ",
       "changedFlag": true
     },
     {
@@ -396,12 +459,30 @@
     },
     {
       "classKey": "2-8",
+      "day": "화",
+      "period": 5,
+      "neis": "[보강]화법과 언어",
+      "comciRaw": "화언",
+      "resolved": "화법과 언어",
+      "changedFlag": true
+    },
+    {
+      "classKey": "2-8",
       "day": "목",
       "period": 4,
       "neis": "-",
       "comciRaw": "창체",
       "resolved": "창체",
       "changedFlag": false
+    },
+    {
+      "classKey": "2-9",
+      "day": "화",
+      "period": 4,
+      "neis": "[보강]미적분Ⅰ",
+      "comciRaw": "미적",
+      "resolved": "미적분Ⅰ",
+      "changedFlag": true
     },
     {
       "classKey": "2-9",

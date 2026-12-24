@@ -145,238 +145,64 @@
     "neis_meal": {
       "officeCode": "M10",
       "schoolCode": "8000376",
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "mealType": "중식",
-      "calories": "894.1 Kcal",
+      "calories": "1185.2 Kcal",
       "dishes": [
         {
-          "name": "혼합잡곡밥",
-          "allergens": [
-            5
-          ]
+          "name": "밥(자율)",
+          "allergens": []
         },
         {
-          "name": "한우갈비탕",
-          "allergens": [
-            1,
-            5,
-            6,
-            13,
-            16
-          ]
-        },
-        {
-          "name": "참나물무생채",
-          "allergens": [
-            13
-          ]
-        },
-        {
-          "name": "슈프림가자미구이",
+          "name": "토마토스파게티",
           "allergens": [
             1,
             2,
             5,
             6,
+            9,
+            10,
             12,
             13
           ]
         },
         {
-          "name": "석박지",
+          "name": "트리도넛",
+          "allergens": [
+            1,
+            2,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "바베큐장각구이",
+          "allergens": [
+            5,
+            6,
+            12,
+            13,
+            15
+          ]
+        },
+        {
+          "name": "깍두기",
           "allergens": [
             9
           ]
         },
         {
-          "name": "키위",
-          "allergens": []
+          "name": "야채샐러드+블루베리드레싱",
+          "allergens": [
+            1,
+            2,
+            5,
+            6,
+            12
+          ]
         }
       ],
       "days": {
-        "2026-12-21": {
-          "date": "2026-12-21",
-          "mealType": "중식",
-          "calories": "533.5 Kcal",
-          "dishes": [
-            {
-              "name": "혼합잡곡밥",
-              "allergens": [
-                5
-              ]
-            },
-            {
-              "name": "꽃게탕",
-              "allergens": [
-                5,
-                6,
-                8
-              ]
-            },
-            {
-              "name": "고구마함박+소스",
-              "allergens": [
-                1,
-                2,
-                5,
-                6,
-                10,
-                12,
-                13,
-                15,
-                16,
-                18
-              ]
-            },
-            {
-              "name": "돌나물무침",
-              "allergens": [
-                5,
-                6,
-                13
-              ]
-            },
-            {
-              "name": "배추겉절이",
-              "allergens": [
-                9
-              ]
-            },
-            {
-              "name": "사과",
-              "allergens": []
-            }
-          ],
-          "meals": {
-            "1": {
-              "code": "1",
-              "mealType": "조식",
-              "calories": "301.5 Kcal",
-              "dishes": [
-                {
-                  "name": "에그듬뿍샌드위치",
-                  "allergens": [
-                    1,
-                    2,
-                    5,
-                    6
-                  ]
-                },
-                {
-                  "name": "고구마바",
-                  "allergens": [
-                    5
-                  ]
-                },
-                {
-                  "name": "포도음료",
-                  "allergens": [
-                    13
-                  ]
-                }
-              ]
-            },
-            "2": {
-              "code": "2",
-              "mealType": "중식",
-              "calories": "533.5 Kcal",
-              "dishes": [
-                {
-                  "name": "혼합잡곡밥",
-                  "allergens": [
-                    5
-                  ]
-                },
-                {
-                  "name": "꽃게탕",
-                  "allergens": [
-                    5,
-                    6,
-                    8
-                  ]
-                },
-                {
-                  "name": "고구마함박+소스",
-                  "allergens": [
-                    1,
-                    2,
-                    5,
-                    6,
-                    10,
-                    12,
-                    13,
-                    15,
-                    16,
-                    18
-                  ]
-                },
-                {
-                  "name": "돌나물무침",
-                  "allergens": [
-                    5,
-                    6,
-                    13
-                  ]
-                },
-                {
-                  "name": "배추겉절이",
-                  "allergens": [
-                    9
-                  ]
-                },
-                {
-                  "name": "사과",
-                  "allergens": []
-                }
-              ]
-            },
-            "3": {
-              "code": "3",
-              "mealType": "석식",
-              "calories": "792.0 Kcal",
-              "dishes": [
-                {
-                  "name": "찹쌀밥",
-                  "allergens": []
-                },
-                {
-                  "name": "쇠고기무국",
-                  "allergens": [
-                    5,
-                    6,
-                    16
-                  ]
-                },
-                {
-                  "name": "간장찜닭(당면)",
-                  "allergens": [
-                    5,
-                    6,
-                    13,
-                    15
-                  ]
-                },
-                {
-                  "name": "취나물볶음",
-                  "allergens": [
-                    5,
-                    6
-                  ]
-                },
-                {
-                  "name": "배추김치",
-                  "allergens": [
-                    9
-                  ]
-                },
-                {
-                  "name": "제리뽀젤리",
-                  "allergens": []
-                }
-              ]
-            }
-          }
-        },
         "2026-12-22": {
           "date": "2026-12-22",
           "mealType": "중식",
@@ -1984,7 +1810,7 @@
         "목": [
           "자율·자치활동",
           "연극",
-          "연극",
+          "공통수학2",
           "통합사회2",
           "공통영어2",
           "통합과학2",
@@ -4054,7 +3880,7 @@
     }
   },
   "_meta": {
-    "bakedAt": "2026-12-23 19:42:45 KST",
+    "bakedAt": "2026-12-24 10:13:28 KST",
     "archiveFiles": [
       "data/archive_2025.json",
       "data/archive_2026.json"
@@ -4064,22 +3890,22 @@
         "type": "neis_meal",
         "label": "NEIS 서전고 급식",
         "status": "live",
-        "reason": "2026-12-23 외 7일치 NEIS 조·중·석식 연동",
-        "durationMs": 1519.1
+        "reason": "2026-12-24 외 6일치 NEIS 조·중·석식 연동",
+        "durationMs": 1710.0
       },
       "neis_schedule": {
         "type": "neis_schedule",
         "label": "NEIS 학사일정",
         "status": "live",
         "reason": "202612~202701 학사일정 8건 연동",
-        "durationMs": 3365.5
+        "durationMs": 3987.5
       },
       "timetable": {
         "type": "neis_timetable",
         "label": "NEIS 서전고 주간 시간표",
         "status": "live",
-        "reason": "20261221~20261225 NEIS 시간표 30개 반 연동 · 컴시간 대조 80건 보정",
-        "durationMs": 2721.5
+        "reason": "20261221~20261225 NEIS 시간표 30개 반 연동 · 컴시간 대조 89건 보정",
+        "durationMs": 3147.8
       },
       "archive_posts": {
         "type": "notion_db",
@@ -4114,7 +3940,7 @@
         "label": "서전고 홈페이지 공지·가정통신문",
         "status": "live",
         "reason": "서전고 홈페이지 9건 제목·첨부·원문 링크 연동",
-        "durationMs": 26828.1
+        "durationMs": 22719.1
       },
       "study_links": {
         "type": "static",
