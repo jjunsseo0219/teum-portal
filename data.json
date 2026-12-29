@@ -145,56 +145,45 @@
     "neis_meal": {
       "officeCode": "M10",
       "schoolCode": "8000376",
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "mealType": "중식",
-      "calories": "732.6 Kcal",
+      "calories": "1033.2 Kcal",
       "dishes": [
         {
-          "name": "혼합잡곡밥",
-          "allergens": [
-            5
-          ]
+          "name": "밥(자율)",
+          "allergens": []
         },
         {
-          "name": "도토리묵국",
-          "allergens": [
-            5,
-            6,
-            9,
-            13
-          ]
-        },
-        {
-          "name": "쫄면야채무침(콩)",
-          "allergens": [
-            5,
-            6,
-            13
-          ]
-        },
-        {
-          "name": "치즈돈까스+소스",
+          "name": "꼬치어묵우동",
           "allergens": [
             1,
             2,
             5,
             6,
-            10,
-            12,
-            13,
-            16
+            9
           ]
         },
         {
-          "name": "깍두기",
+          "name": "칠리새우",
+          "allergens": [
+            1,
+            5,
+            6,
+            9,
+            12,
+            13
+          ]
+        },
+        {
+          "name": "배추겉절이",
           "allergens": [
             9
           ]
         },
         {
-          "name": "방울토마토",
+          "name": "오렌지음료",
           "allergens": [
-            12
+            13
           ]
         }
       ],
@@ -940,11 +929,11 @@
           "공통국어2",
           "통합과학2",
           "통합사회2",
-          "공통수학2",
+          "공통영어2",
           "창체"
         ],
         "수": [
-          "공통영어2",
+          "공통수학2",
           "한국사2",
           "생태와 환경",
           "통합과학2",
@@ -1771,6 +1760,102 @@
     },
     "archive_posts": [
       {
+        "id": "school-M010503-5915898",
+        "date": "2026-12-29",
+        "dept": "서전고 가정통신문",
+        "title": "다채움 앱 배포 및 활용 안내 가정통신문",
+        "excerpt": "첨부: 다채움 앱 배포 및 활용 가정통신문.pdf",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5915898",
+        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+        "article": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "heading": "안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
+            }
+          ],
+          "sections": [],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-29"
+            },
+            {
+              "label": "첨부파일",
+              "value": "다채움 앱 배포 및 활용 가정통신문.pdf"
+            }
+          ],
+          "externalFiles": [
+            {
+              "name": "다채움 앱 배포 및 활용 가정통신문.pdf",
+              "size": "373.88KB"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010503-5915750",
+        "date": "2026-12-29",
+        "dept": "서전고 가정통신문",
+        "title": "2026학년도 함께학교 진로・학업 설계 상담 서비스 안내",
+        "excerpt": "첨부: 2026학년도 함께학교 진로학업 설계 상담 서비스 안내 가정통신문.pdf",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5915750",
+        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+        "article": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "heading": "안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
+            }
+          ],
+          "sections": [],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-29"
+            },
+            {
+              "label": "첨부파일",
+              "value": "2026학년도 함께학교 진로학업 설계 상담 서비스 안내 가정통신문.pdf"
+            }
+          ],
+          "externalFiles": [
+            {
+              "name": "2026학년도 함께학교 진로학업 설계 상담 서비스 안내 가정통신문.pdf",
+              "size": "163.62KB"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
         "id": "school-M010503-5912928",
         "date": "2026-12-23",
         "dept": "서전고 가정통신문",
@@ -1863,92 +1948,6 @@
               "size": "95.79KB"
             }
           ],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010503-5912157",
-        "date": "2026-12-22",
-        "dept": "서전고 가정통신문",
-        "title": "2026. 서전 동계 스키.보드캠프 현장체험학습비 납입 가정통신문",
-        "excerpt": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "forest",
-        "thumbIcon": "가정",
-        "tags": [
-          "#가정통신문"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5912157",
-        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-        "article": {
-          "blocks": [
-            {
-              "type": "paragraph",
-              "heading": "안내",
-              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 아래 원문 링크에서 전체 내용을 확인할 수 있습니다."
-            }
-          ],
-          "sections": [],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 가정통신문"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-12-22"
-            },
-            {
-              "label": "첨부파일",
-              "value": "있음 (원문 확인)"
-            }
-          ],
-          "externalFiles": [],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010503-5911599",
-        "date": "2026-12-21",
-        "dept": "서전고 가정통신문",
-        "title": "2026. 2학기 아동학대 및 가정폭력 예방 학부모 교육 관련 가정통신문",
-        "excerpt": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "forest",
-        "thumbIcon": "가정",
-        "tags": [
-          "#가정통신문"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5911599",
-        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-        "article": {
-          "blocks": [
-            {
-              "type": "paragraph",
-              "heading": "안내",
-              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 아래 원문 링크에서 전체 내용을 확인할 수 있습니다."
-            }
-          ],
-          "sections": [],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 가정통신문"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-12-21"
-            },
-            {
-              "label": "첨부파일",
-              "value": "없음"
-            }
-          ],
-          "externalFiles": [],
           "attachment": ""
         }
       },
@@ -2209,6 +2208,102 @@
     },
     "school_notices": [
       {
+        "id": "school-M010503-5915898",
+        "date": "2026-12-29",
+        "dept": "서전고 가정통신문",
+        "title": "다채움 앱 배포 및 활용 안내 가정통신문",
+        "excerpt": "첨부: 다채움 앱 배포 및 활용 가정통신문.pdf",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5915898",
+        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+        "article": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "heading": "안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
+            }
+          ],
+          "sections": [],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-29"
+            },
+            {
+              "label": "첨부파일",
+              "value": "다채움 앱 배포 및 활용 가정통신문.pdf"
+            }
+          ],
+          "externalFiles": [
+            {
+              "name": "다채움 앱 배포 및 활용 가정통신문.pdf",
+              "size": "373.88KB"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
+        "id": "school-M010503-5915750",
+        "date": "2026-12-29",
+        "dept": "서전고 가정통신문",
+        "title": "2026학년도 함께학교 진로・학업 설계 상담 서비스 안내",
+        "excerpt": "첨부: 2026학년도 함께학교 진로학업 설계 상담 서비스 안내 가정통신문.pdf",
+        "pinned": false,
+        "thumbUrl": "",
+        "thumbTheme": "forest",
+        "thumbIcon": "가정",
+        "tags": [
+          "#가정통신문"
+        ],
+        "likes": 0,
+        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5915750",
+        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
+        "article": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "heading": "안내",
+              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 본문 내용과 첨부파일은 아래 원문 링크에서 확인할 수 있습니다."
+            }
+          ],
+          "sections": [],
+          "facts": [
+            {
+              "label": "게시판",
+              "value": "서전고 가정통신문"
+            },
+            {
+              "label": "등록일",
+              "value": "2026-12-29"
+            },
+            {
+              "label": "첨부파일",
+              "value": "2026학년도 함께학교 진로학업 설계 상담 서비스 안내 가정통신문.pdf"
+            }
+          ],
+          "externalFiles": [
+            {
+              "name": "2026학년도 함께학교 진로학업 설계 상담 서비스 안내 가정통신문.pdf",
+              "size": "163.62KB"
+            }
+          ],
+          "attachment": ""
+        }
+      },
+      {
         "id": "school-M010503-5912928",
         "date": "2026-12-23",
         "dept": "서전고 가정통신문",
@@ -2301,92 +2396,6 @@
               "size": "95.79KB"
             }
           ],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010503-5912157",
-        "date": "2026-12-22",
-        "dept": "서전고 가정통신문",
-        "title": "2026. 서전 동계 스키.보드캠프 현장체험학습비 납입 가정통신문",
-        "excerpt": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "forest",
-        "thumbIcon": "가정",
-        "tags": [
-          "#가정통신문"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5912157",
-        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-        "article": {
-          "blocks": [
-            {
-              "type": "paragraph",
-              "heading": "안내",
-              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 아래 원문 링크에서 전체 내용을 확인할 수 있습니다."
-            }
-          ],
-          "sections": [],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 가정통신문"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-12-22"
-            },
-            {
-              "label": "첨부파일",
-              "value": "있음 (원문 확인)"
-            }
-          ],
-          "externalFiles": [],
-          "attachment": ""
-        }
-      },
-      {
-        "id": "school-M010503-5911599",
-        "date": "2026-12-21",
-        "dept": "서전고 가정통신문",
-        "title": "2026. 2학기 아동학대 및 가정폭력 예방 학부모 교육 관련 가정통신문",
-        "excerpt": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
-        "pinned": false,
-        "thumbUrl": "",
-        "thumbTheme": "forest",
-        "thumbIcon": "가정",
-        "tags": [
-          "#가정통신문"
-        ],
-        "likes": 0,
-        "ctaUrl": "https://school.cbe.go.kr/seojeon-h/M010503/view/5911599",
-        "ctaLabel": "서전고 홈페이지 원문 보기 ↗",
-        "article": {
-          "blocks": [
-            {
-              "type": "paragraph",
-              "heading": "안내",
-              "body": "서전고등학교 공식 홈페이지 [가정통신문] 게시물입니다. 아래 원문 링크에서 전체 내용을 확인할 수 있습니다."
-            }
-          ],
-          "sections": [],
-          "facts": [
-            {
-              "label": "게시판",
-              "value": "서전고 가정통신문"
-            },
-            {
-              "label": "등록일",
-              "value": "2026-12-21"
-            },
-            {
-              "label": "첨부파일",
-              "value": "없음"
-            }
-          ],
-          "externalFiles": [],
           "attachment": ""
         }
       },
@@ -2713,6 +2722,34 @@
     "clubs": [],
     "forest_all": [
       {
+        "id": "notice-school-M010503-5915898",
+        "type": "notice",
+        "date": "2026-12-29",
+        "term": "10대 (2026)",
+        "dept": "서전고 가정통신문",
+        "title": "다채움 앱 배포 및 활용 안내 가정통신문",
+        "tags": [
+          "#가정통신문"
+        ],
+        "detail": "첨부: 다채움 앱 배포 및 활용 가정통신문.pdf",
+        "linkedPostId": "school-M010503-5915898",
+        "attachment": ""
+      },
+      {
+        "id": "notice-school-M010503-5915750",
+        "type": "notice",
+        "date": "2026-12-29",
+        "term": "10대 (2026)",
+        "dept": "서전고 가정통신문",
+        "title": "2026학년도 함께학교 진로・학업 설계 상담 서비스 안내",
+        "tags": [
+          "#가정통신문"
+        ],
+        "detail": "첨부: 2026학년도 함께학교 진로학업 설계 상담 서비스 안내 가정통신문.pdf",
+        "linkedPostId": "school-M010503-5915750",
+        "attachment": ""
+      },
+      {
         "id": "notice-school-M010503-5912928",
         "type": "notice",
         "date": "2026-12-23",
@@ -2738,34 +2775,6 @@
         ],
         "detail": "첨부: 2027. 동계 AI·SW 아카데미 운영 안내 가정통신문.pdf",
         "linkedPostId": "school-M010503-5912168",
-        "attachment": ""
-      },
-      {
-        "id": "notice-school-M010503-5912157",
-        "type": "notice",
-        "date": "2026-12-22",
-        "term": "10대 (2026)",
-        "dept": "서전고 가정통신문",
-        "title": "2026. 서전 동계 스키.보드캠프 현장체험학습비 납입 가정통신문",
-        "tags": [
-          "#가정통신문"
-        ],
-        "detail": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
-        "linkedPostId": "school-M010503-5912157",
-        "attachment": ""
-      },
-      {
-        "id": "notice-school-M010503-5911599",
-        "type": "notice",
-        "date": "2026-12-21",
-        "term": "10대 (2026)",
-        "dept": "서전고 가정통신문",
-        "title": "2026. 2학기 아동학대 및 가정폭력 예방 학부모 교육 관련 가정통신문",
-        "tags": [
-          "#가정통신문"
-        ],
-        "detail": "서전고 공식 홈페이지 가정통신문 게시물 · 원문에서 확인",
-        "linkedPostId": "school-M010503-5911599",
         "attachment": ""
       },
       {
@@ -3304,7 +3313,7 @@
     }
   },
   "_meta": {
-    "bakedAt": "2026-12-28 21:11:51 KST",
+    "bakedAt": "2026-12-29 12:30:12 KST",
     "archiveFiles": [
       "data/archive_2025.json",
       "data/archive_2026.json"
@@ -3314,22 +3323,22 @@
         "type": "neis_meal",
         "label": "NEIS 서전고 급식",
         "status": "live",
-        "reason": "2026-12-28 외 3일치 NEIS 조·중·석식 연동",
-        "durationMs": 1378.3
+        "reason": "2026-12-29 외 3일치 NEIS 조·중·석식 연동",
+        "durationMs": 1463.8
       },
       "neis_schedule": {
         "type": "neis_schedule",
         "label": "NEIS 학사일정",
         "status": "live",
         "reason": "202612~202701 학사일정 8건 연동",
-        "durationMs": 4606.5
+        "durationMs": 3434.7
       },
       "timetable": {
         "type": "neis_timetable",
         "label": "NEIS 서전고 주간 시간표",
         "status": "live",
-        "reason": "20261228~20270101 NEIS 시간표 30개 반 연동 · 컴시간 대조 153건 보정",
-        "durationMs": 2952.8
+        "reason": "20261228~20270101 NEIS 시간표 30개 반 연동 · 컴시간 대조 149건 보정",
+        "durationMs": 2478.8
       },
       "archive_posts": {
         "type": "notion_db",
@@ -3364,7 +3373,7 @@
         "label": "서전고 홈페이지 공지·가정통신문",
         "status": "live",
         "reason": "서전고 홈페이지 9건 제목·첨부·원문 링크 연동",
-        "durationMs": 28032.8
+        "durationMs": 26740.9
       },
       "study_links": {
         "type": "static",

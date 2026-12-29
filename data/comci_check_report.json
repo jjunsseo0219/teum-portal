@@ -1,21 +1,12 @@
 {
-  "checkedAt": "2026-12-28 21:13:51 KST",
+  "checkedAt": "2026-12-29 12:32:20 KST",
   "school": "서전고등학교",
   "week": "26-12-28 ~ 27-01-02",
-  "comciUpdatedAt": "수정일: 2026-12-28 14:29:40",
+  "comciUpdatedAt": "수정일: 2026-12-29 12:15:08",
   "classesChecked": 30,
-  "mismatchCount": 153,
-  "appliedCount": 153,
+  "mismatchCount": 149,
+  "appliedCount": 149,
   "mismatches": [
-    {
-      "classKey": "1-1",
-      "day": "월",
-      "period": 2,
-      "neis": "과학탐구실험2",
-      "comciRaw": "생환1",
-      "resolved": "생태와 환경",
-      "changedFlag": true
-    },
     {
       "classKey": "1-1",
       "day": "화",
@@ -234,42 +225,6 @@
     },
     {
       "classKey": "1-3",
-      "day": "월",
-      "period": 1,
-      "neis": "통합사회2",
-      "comciRaw": "영어2",
-      "resolved": "공통영어2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-3",
-      "day": "월",
-      "period": 2,
-      "neis": "공통수학2",
-      "comciRaw": "통사2",
-      "resolved": "통합사회2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-3",
-      "day": "월",
-      "period": 6,
-      "neis": "공통영어2",
-      "comciRaw": "통사2",
-      "resolved": "통합사회2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-3",
-      "day": "월",
-      "period": 7,
-      "neis": "생태와 환경",
-      "comciRaw": "수학2",
-      "resolved": "공통수학2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-3",
       "day": "화",
       "period": 1,
       "neis": "자율·자치활동",
@@ -298,11 +253,29 @@
     {
       "classKey": "1-3",
       "day": "화",
+      "period": 6,
+      "neis": "공통수학2",
+      "comciRaw": "영어2",
+      "resolved": "공통영어2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-3",
+      "day": "화",
       "period": 7,
       "neis": "-",
       "comciRaw": "창체",
       "resolved": "창체",
       "changedFlag": false
+    },
+    {
+      "classKey": "1-3",
+      "day": "수",
+      "period": 1,
+      "neis": "공통영어2",
+      "comciRaw": "수학2",
+      "resolved": "공통수학2",
+      "changedFlag": true
     },
     {
       "classKey": "1-3",
@@ -351,6 +324,15 @@
     },
     {
       "classKey": "1-4",
+      "day": "월",
+      "period": 3,
+      "neis": "[보강]과학탐구실험2",
+      "comciRaw": "과탐2",
+      "resolved": "과학탐구실험2",
+      "changedFlag": true
+    },
+    {
+      "classKey": "1-4",
       "day": "화",
       "period": 1,
       "neis": "자율·자치활동",
@@ -411,24 +393,6 @@
       "comciRaw": "창체",
       "resolved": "창체",
       "changedFlag": false
-    },
-    {
-      "classKey": "1-5",
-      "day": "월",
-      "period": 2,
-      "neis": "생태와 환경",
-      "comciRaw": "통사2",
-      "resolved": "통합사회2",
-      "changedFlag": true
-    },
-    {
-      "classKey": "1-5",
-      "day": "월",
-      "period": 6,
-      "neis": "통합사회2",
-      "comciRaw": "생환1",
-      "resolved": "생태와 환경",
-      "changedFlag": true
     },
     {
       "classKey": "1-5",
@@ -900,6 +864,42 @@
     },
     {
       "classKey": "2-2",
+      "day": "수",
+      "period": 6,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "2-3",
+      "day": "화",
+      "period": 1,
+      "neis": "자율·자치활동",
+      "comciRaw": "영2",
+      "resolved": "영어Ⅱ",
+      "changedFlag": false
+    },
+    {
+      "classKey": "2-3",
+      "day": "화",
+      "period": 2,
+      "neis": "자율·자치활동",
+      "comciRaw": "화언",
+      "resolved": "화법과 언어",
+      "changedFlag": false
+    },
+    {
+      "classKey": "2-3",
+      "day": "수",
+      "period": 5,
+      "neis": "-",
+      "comciRaw": "창체",
+      "resolved": "창체",
+      "changedFlag": false
+    },
+    {
+      "classKey": "2-3",
       "day": "수",
       "period": 6,
       "neis": "-",
