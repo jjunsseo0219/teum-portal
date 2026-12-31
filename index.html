@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#F3F6FB" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#050507" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="틈 (Teum) · 서전고 오늘 급식 · 시간표 · 공지">
-  <meta property="og:description" content="광고 없이 빠르게 확인하는 서전고 디지털 포털">
+  <meta property="og:title" content="틈 (Teum) · 베타 테스트 종료">
+  <meta property="og:description" content="틈 베타 테스트를 종료했습니다. 그동안 이용해 주셔서 감사합니다.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -18,102 +18,136 @@
       var __t = localStorage.getItem('color-scheme');
       document.querySelector('meta[name="color-scheme"]').content = __t ?? 'light dark';
       if (__t === 'light' || __t === 'dark') document.documentElement.dataset.theme = __t;
-      if (localStorage.getItem('teum_lite_mode') === '1') document.documentElement.dataset.lite = '1';
     } catch (e) {}
   </script>
-  <title>틈 (Teum) · 서전고 디지털 포털</title>
+  <title>틈 (Teum)</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png?v=2">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./style.css?v=75">
+  <style>
+    :root {
+      --bg: #EEF3FA;
+      --bg-grad-1: rgba(186, 214, 255, 0.55);
+      --bg-grad-2: rgba(216, 208, 255, 0.45);
+      --bg-top: #F3F6FB;
+      --bg-mid: #E7EFF9;
+      --bg-bot: #EFF3FA;
+      --surface: rgba(255, 255, 255, 0.72);
+      --text: #111827;
+      --text-muted: #64748B;
+      --border: rgba(255, 255, 255, 0.85);
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #050507;
+        --bg-grad-1: rgba(56, 189, 248, 0.08);
+        --bg-grad-2: rgba(255, 255, 255, 0.04);
+        --bg-top: #050507;
+        --bg-mid: #0B0B0E;
+        --bg-bot: #08080A;
+        --surface: rgba(28, 28, 32, 0.76);
+        --text: #F5F5F7;
+        --text-muted: #8E8E93;
+        --border: rgba(255, 255, 255, 0.09);
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #050507;
+      --bg-grad-1: rgba(56, 189, 248, 0.08);
+      --bg-grad-2: rgba(255, 255, 255, 0.04);
+      --bg-top: #050507;
+      --bg-mid: #0B0B0E;
+      --bg-bot: #08080A;
+      --surface: rgba(28, 28, 32, 0.76);
+      --text: #F5F5F7;
+      --text-muted: #8E8E93;
+      --border: rgba(255, 255, 255, 0.09);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 15% 10%, var(--bg-grad-1) 0px, transparent 52%),
+        radial-gradient(at 88% 18%, var(--bg-grad-2) 0px, transparent 48%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 36px 28px;
+      border-radius: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      text-align: center;
+    }
+
+    .brand {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      word-break: keep-all;
+    }
+
+    p + p {
+      margin-top: 6px;
+    }
+  </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="top-bar" id="topBar">
-      <div class="top-bar-row">
-        <div class="brand-group">
-          <h1 class="brand-mark" id="brandTitle" role="button" tabindex="0" aria-expanded="true" title="사이드바 접기/펼치기">틈.</h1>
-        </div>
-        <div class="top-actions">
-          <button type="button" class="school-pill" id="schoolClassPill" aria-label="우리 반 설정으로 이동">서전고 1-1</button>
-        </div>
-      </div>
-    </header>
-
-    <main class="feed" id="feedContainer" aria-live="polite"></main>
-
-    <nav class="bottom-nav" aria-label="메인 탭 메뉴">
-      <button type="button" class="nav-btn" data-tab="home" aria-label="홈" aria-current="page">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z" />
-        </svg>
-        <span>홈</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="schedule" aria-label="일정">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2" />
-          <path d="M8 3v4M16 3v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-        </svg>
-        <span>일정</span>
-      </button>
-      <div class="nav-sub-group" id="scheduleSubNav" aria-label="일정 하위 메뉴">
-        <div class="nav-sub-inner">
-          <button type="button" class="nav-sub-btn" data-sched-view="tasks">일정</button>
-          <button type="button" class="nav-sub-btn" data-sched-view="logs">기록</button>
-        </div>
-      </div>
-      <button type="button" class="nav-btn" data-tab="explore" aria-label="탐색">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
-          <polygon points="15.8,8.2 13.7,13.7 8.2,15.8 10.3,10.3" />
-        </svg>
-        <span>탐색</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="my" aria-label="마이">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="8.5" r="4" />
-          <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
-        </svg>
-        <span>마이</span>
-      </button>
-    </nav>
-  </div>
-
-  <!-- 반 시트 (~58dvh): 급식 / 시간표 / 짧은 카드 빠른 확인 -->
-  <dialog id="halfSheet" class="sheet is-half" closedby="any" aria-labelledby="halfTitle">
-    <div class="sheet-inner">
-      <header class="sheet-header">
-        <div class="sheet-heading-wrap">
-          <span class="sheet-kicker" id="halfKicker"></span>
-          <h2 class="sheet-title" id="halfTitle">빠른 확인</h2>
-        </div>
-        <button type="button" class="sheet-close" id="halfCloseBtn" aria-label="닫기">✕</button>
-      </header>
-      <div class="sheet-body" id="halfBody"></div>
-    </div>
-  </dialog>
-
-  <!-- 풀 아티클 시트 (~92dvh): 블로그 글 / 스와이프 공지 / 숲 문서 열람 -->
-  <dialog id="fullSheet" class="sheet is-full" closedby="any" aria-labelledby="fullTitle">
-    <div class="sheet-inner is-full-inner">
-      <header class="sheet-header">
-        <div class="sheet-heading-wrap">
-          <span class="sheet-kicker" id="fullKicker"></span>
-          <h2 class="sheet-title" id="fullTitle">상세 보기</h2>
-        </div>
-        <button type="button" class="sheet-close" id="fullCloseBtn" aria-label="닫기">✕</button>
-      </header>
-      <div class="sheet-body" id="fullBody"></div>
-    </div>
-  </dialog>
-
-  <script src="./data.js?v=14"></script>
-  <script src="./widgets.js?v=28"></script>
-  <script src="./bento.js?v=6"></script>
-  <script src="./sync-config.js?v=4"></script>
-  <script src="./sync.js?v=18"></script>
-  <script src="./app.js?v=64"></script>
+  <main class="card">
+    <h1 class="brand">틈.</h1>
+    <h2>베타 테스트를 종료했습니다</h2>
+    <p>그동안 이용해 주셔서 감사합니다.</p>
+    <p>다시 돌아올 수도, 여기서 멈출 수도 있습니다.</p>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
+  </script>
 </body>
 </html>

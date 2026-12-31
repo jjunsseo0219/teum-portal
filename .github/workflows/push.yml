@@ -1,9 +1,10 @@
 name: Send Teum Schedule Push Notifications
 
 on:
-  schedule:
-    - cron: '30 22 * * 0-4' # 월~금 오전 07:30 KST
-    - cron: '0 11 * * 0-4'  # 일~목 오후 20:00 KST
+  # 베타 테스트 종료로 자동 푸시 일시 중지
+  # schedule:
+  #   - cron: '30 22 * * 0-4' # 월~금 오전 07:30 KST
+  #   - cron: '0 11 * * 0-4'  # 일~목 오후 20:00 KST
   workflow_dispatch:
     inputs:
       slot:
